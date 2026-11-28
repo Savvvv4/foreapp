@@ -1,17 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Fore! v2">
-<meta name="theme-color" content="#efebe4">
-<meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="icon" href="assets/icon-180.png">
-<title>Fore! · coach and golfer prototype</title>
-<script>(function(){var d=document.documentElement,sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(sa)d.classList.add('pwa');if(sa||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||innerWidth<500)d.classList.add('bleed')})()</script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fore! prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>/*
@@ -217,7 +206,7 @@ textarea.input{min-height:96px;resize:none;line-height:1.4;display:block}
 .banner .app{width:36px;height:36px;border-radius:10px;background:var(--ink);color:var(--orange);display:flex;align-items:center;justify-content:center;font:800 18px var(--disp);font-stretch:72%;flex:none}
 .reveal [data-go],.reveal [data-act],.reveal [data-back],.reveal [data-tab]{box-shadow:0 0 0 2px #2f6fe8aa!important;background-color:#2f6fe81a}
 /* media */
-.vid{position:relative;background:#000 url(assets/swing.jpg) center/cover;overflow:hidden}
+.vid{position:relative;background:#000 url(img/swing.jpg) center/cover;overflow:hidden}
 .vid.contain{background-size:contain;background-repeat:no-repeat}
 .vid .playb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#1b1917b3;color:#fff;display:flex;align-items:center;justify-content:center}
 .vid.playing{animation:kb 6s ease-in-out infinite alternate}
@@ -243,8 +232,8 @@ textarea.input{min-height:96px;resize:none;line-height:1.4;display:block}
 @keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .caption{position:absolute;left:16px;right:72px;bottom:16px;background:#000000a6;color:#fff;border-radius:12px;padding:8px 11px;font-size:13.5px;line-height:1.35}
 canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.thumb{border-radius:14px;background:#000 url(assets/swing.jpg) center 35%/cover;position:relative;overflow:hidden;flex:none}
-.thumb.p{background-image:url(assets/photo.jpg);background-position:center}
+.thumb{border-radius:14px;background:#000 url(img/swing.jpg) center 35%/cover;position:relative;overflow:hidden;flex:none}
+.thumb.p{background-image:url(img/photo.jpg);background-position:center}
 .thumb .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff}
 .qr{width:150px;height:150px;margin:0 auto;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(11,1fr);padding:14px;gap:2px}
 .qr i{background:var(--ink);border-radius:2px}.qr i.o{background:transparent}
@@ -276,133 +265,15 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 @media (max-width:1099px){#gtog{display:flex!important}}
 .dev .note{order:3}.dev>.devlab:last-child{order:4}
-/* ================= APP MODE (one phone, like the real app) ================= */
-body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
-.am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
-.am-cap{color:#a39b92;font-size:13px;display:flex;gap:10px;align-items:center}
-.am-cap b{color:#fff;font-weight:700}
-.am-cap .k{border:1px solid #ffffff2e;border-radius:6px;padding:1px 6px;font-size:11.5px;color:#d8d1c8}
-.devbox{position:relative;width:390px;height:844px;perspective:2200px;transform-origin:center center}
-.devbox .phone{position:absolute;inset:0;transform-origin:center center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .62s var(--ios),opacity 0s linear .26s;box-shadow:0 40px 90px #000a,0 0 0 1px #ffffff14}
-.devbox .phone.off{transform:rotateY(180deg);pointer-events:none;opacity:0}
-.devbox .phone.off.l{transform:rotateY(-180deg)}
-.devbox.noanim .phone{transition:none}
-
-/* floating switcher */
-.sw{position:absolute;right:10px;top:58%;z-index:400;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;border-radius:30px;background:#1b1917d9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 28px #0006,0 0 0 1px #ffffff1f;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .35s var(--ios),right .35s var(--ios),opacity .2s}
-.sw.drag{transition:none}
-.sw.left{right:auto;left:10px}
-.sw button{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
-.sw .who{background:#2e2a26;overflow:visible}
-.sw .who .face{width:40px;height:40px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font:800 15px var(--disp);font-stretch:80%;background:var(--orange);color:var(--ink)}
-.sw .who .face img{width:100%;height:100%;object-fit:cover}
-.sw .who .swap{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0004}
-.sw .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2px #1b1917}
-.sw .dot.on{display:flex}
-.sw .menu{width:44px;height:34px;color:#d8d1c8}
-.sw .lab{position:absolute;right:calc(100% + 8px);top:10px;white-space:nowrap;background:#1b1917;color:#fff;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:10px;box-shadow:0 6px 18px #0005;opacity:0;transform:translateX(6px);transition:.3s var(--ios);pointer-events:none}
-.sw.left .lab{right:auto;left:calc(100% + 8px);transform:translateX(-6px)}
-.sw .lab.show{opacity:1;transform:none}
-@keyframes swpulse{0%{box-shadow:0 0 0 0 #ee7a2f99}100%{box-shadow:0 0 0 14px #ee7a2f00}}
-.sw .who.pulse{animation:swpulse 1.2s ease-out 3}
-
-/* cross-role banner */
-.banner.x .app{background:#2e2a26;overflow:hidden;padding:0}
-.banner.x .app img{width:100%;height:100%;object-fit:cover}
-.banner.x .t3{background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:5px 10px;font-size:12px}
-
-/* who-am-i toast */
-.whoami{position:absolute;left:50%;top:50%;z-index:390;transform:translate(-50%,-50%) scale(.9);opacity:0;background:#1b1917eb;color:#fff;border-radius:22px;padding:16px 20px;display:flex;gap:12px;align-items:center;pointer-events:none;transition:.35s var(--ios);box-shadow:0 20px 50px #0007}
-.whoami.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.whoami .face{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 17px var(--disp);font-stretch:80%}
-.whoami .face img{width:100%;height:100%;object-fit:cover}
-.whoami b{display:block;font-size:16px}.whoami span{font-size:13px;color:#bdb5ab}
-
-/* demo menu + intro (outside the app, over the device) */
-.dm{position:absolute;inset:0;z-index:500;display:none}
-.dm.open{display:block}
-.dm .scrim{position:absolute;inset:0;background:#0009;opacity:0;transition:opacity .3s}
-.dm.show .scrim{opacity:1}
-.dm .panel{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#f8f6f2;color:var(--ink);border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .45s var(--ios);display:flex;flex-direction:column;overflow:hidden}
-.dm.show .panel{transform:none}
-.dm .ph{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
-.dm .ph h3{margin:0;font:800 22px/1 var(--disp);font-stretch:75%;text-transform:uppercase;flex:1}
-.dm .ph h3 i{color:var(--orange);font-style:normal}
-.dm .pb{overflow-y:auto;padding:6px 16px 34px;scrollbar-width:none}
-.dm .pb::-webkit-scrollbar{display:none}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
-.role{background:#fff;border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:var(--shadow);border:2px solid transparent;text-align:left}
-.role.on{border-color:var(--ink)}
-.role .face{width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 18px var(--disp);font-stretch:80%}
-.role .face img{width:100%;height:100%;object-fit:cover}
-.role b{font-size:15px;display:block}.role span{font-size:12.5px;color:var(--muted);display:block}
-.role .now{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fairway)}
-.dm .guide{width:auto;background:none;border:0;padding:0;overflow:visible;display:block!important;position:static!important;box-shadow:none!important}
-.dm .guide h2,.dm .guide .gl{display:none}
-.dm .guide .gsec:first-of-type{margin-top:12px}
-.dm .rowx{display:flex;gap:8px;margin-top:8px}
-.dm .rowx .btn{flex:1}
-.dm .tip{font-size:12.5px;color:var(--muted);line-height:1.45;margin:10px 4px 0}
-
-.intro{position:absolute;inset:0;border-radius:54px;z-index:600;background:linear-gradient(180deg,#1f4a32 0%,#14120f 78%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 40px;transition:opacity .4s,transform .5s var(--ios)}
-.intro.hide{opacity:0;transform:scale(1.04);pointer-events:none}
-.intro .logo{font:900 64px/0.9 var(--disp);font-stretch:72%;letter-spacing:.005em;margin-bottom:12px}
-.intro .logo i{color:var(--orange);font-style:normal}
-.intro p{color:#d8d1c8;font-size:15.5px;line-height:1.5;margin:0 0 22px}
-.intro .pick{display:flex;flex-direction:column;gap:10px}
-.intro .pick button{display:flex;gap:14px;align-items:center;background:#ffffff14;border:1px solid #ffffff1f;border-radius:20px;padding:14px;text-align:left;transition:background .2s}
-.intro .pick button:active{background:#ffffff26}
-.intro .pick .face{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 20px var(--disp);font-stretch:80%;flex:none}
-.intro .pick .face img{width:100%;height:100%;object-fit:cover}
-.intro .pick b{display:block;font-size:17px}.intro .pick span{display:block;color:#bdb5ab;font-size:13px;margin-top:2px}
-.intro .pick .go{margin-left:auto;color:var(--orange)}
-.intro .fine{font-size:12px;color:#8a837b;margin-top:16px;text-align:center}
-
-/* full-bleed on phones (and when installed to the home screen) */
-html.bleed body.appmode{background:var(--cream)}
-html.bleed .am-cap{display:none}
-html.bleed .am-stage{display:block}
-html.bleed .devbox{width:100vw!important;height:100vh;height:100dvh!important;transform:none!important;perspective:1600px}
-html.bleed .devbox .phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform-origin:center center}
-html.bleed .devbox .phone.off{transform:rotateY(180deg)!important}
-html.bleed .devbox .phone.off.l{transform:rotateY(-180deg)!important}
-html.bleed .devbox .phone:not(.off){transform:none!important}
-html.bleed .screen{border-radius:0;position:absolute;left:0;right:0;width:auto;top:-44px;height:auto;bottom:0}
-html.bleed .notch,html.bleed .homebar,html.bleed .sb>*{display:none}
-html.bleed .banner{top:52px}
-html.bleed .intro{border-radius:0;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-html.bleed .whoami,html.bleed .sw{position:fixed}
-html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-</style></head><body class="appmode">
-<div class="am-stage">
- <div class="devbox" id="devbox">
-  <div class="phone" id="app-coach"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div>
-  <div class="phone off" id="app-golfer"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div>
-  <div class="sw" id="sw" role="group" aria-label="Demo controls">
-   <button class="who" id="swWho" aria-label="Switch role"><span class="face" id="swFace"></span><span class="swap" aria-hidden="true"></span><span class="dot" id="swDot"></span></button>
-   <button class="menu" id="swMenu" aria-label="Demo menu"></button>
-   <span class="lab" id="swLab"></span>
-  </div>
-  <div class="whoami" id="whoami"></div>
-  <div class="dm" id="dm"><div class="scrim" data-dmclose></div><div class="panel">
-   <div class="ph"><h3>Fore<i>!</i> demo</h3><button class="cbtn" data-dmclose aria-label="Close" id="dmx"></button></div>
-   <div class="pb">
-    <div class="roles" id="roles"></div>
-    <p class="tip">Both people share one world: what Chiragh does reaches Savdeep's phone and the other way round. Tap a notification from the other side to jump to them.</p>
-    <aside class="guide" id="guide"></aside>
-    <div class="gsec">Tools</div>
-    <div class="rowx"><button class="btn ghost" id="rev">Show tap targets</button><a class="btn ghost" href="both.html" style="text-decoration:none">Side by side</a></div>
-   </div>
-  </div></div>
-  <div class="intro" id="intro">
-   <div class="logo">Fore<i>!</i></div>
-   <p>One app, two sides. Chiragh runs his coaching business on it, and Savdeep is one of his students. Pick who to be first. You can switch any time with the floating button.</p>
-   <div class="pick" id="pick"></div>
-   <div class="fine">Prototype · sample data · nothing is really sent or paid</div>
-  </div>
- </div>
- <div class="am-cap" id="cap"></div>
-</div>
+</style></head><body>
+<header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
+<div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
+<button class="tbtn hidem" id="rev">Show tap targets</button></header>
+<div class="main"><aside class="guide" id="guide" aria-label="Flows"></aside>
+<div class="stagewrap">
+ <div class="dev" id="dev-coach"><div class="devlab" id="coach-lab"></div><div class="phonebox"><div class="phone" id="app-coach"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div></div><div class="note" id="coach-note"></div><div class="devlab" style="font-weight:700;color:var(--ink)">Coach · Chiragh</div></div>
+ <div class="dev" id="dev-golfer"><div class="devlab" id="golfer-lab"></div><div class="phonebox"><div class="phone" id="app-golfer"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div></div><div class="note" id="golfer-note"></div><div class="devlab" style="font-weight:700;color:var(--ink)">Golfer · Savdeep</div></div>
+</div></div>
 <script>{
 /* ================= CORE ================= */
 const IC = {
@@ -598,7 +469,7 @@ function flashReveal(el){if(REVEAL)return;el.classList.add('reveal');setTimeout(
 
 /* ---------- shared UI helpers ---------- */
 const SB=(inv)=>`<div class="sb${inv?' inv':''}"><span>9:41</span><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".4"/></svg></span></div>`;
-const coachAv=(c='')=>`<span class="av ${c}"><img src="assets/coach.jpg" alt=""></span>`;
+const coachAv=(c='')=>`<span class="av ${c}"><img src="img/coach.jpg" alt=""></span>`;
 const stuAv=(s,c='')=>`<span class="av ${s.cls} ${c}">${esc(s.ini)}</span>`;
 const H0=(title,eyebrow,right='')=>`<div class="h0"><div><div class="eyebrow">${eyebrow||'&nbsp;'}</div><h1 class="t disp" style="margin:0">${title}</h1></div><div style="display:flex;gap:10px;align-items:center">${right}</div></div>`;
 const H1=(title='',right='',opt={})=>`<div class="h1">${opt.noback?'<span style="width:40px"></span>':`<button class="cbtn ${opt.glass?'glass':''}" data-back aria-label="Back">${ic(opt.x?'x':'back',20,2.2)}</button>`}<div class="tt">${title}</div><div class="r">${right||'<span style="width:40px"></span>'}</div></div>`;
@@ -683,8 +554,8 @@ function nextLesson(sid){return S.lessons.filter(l=>l.sid===sid&&(l.status==='co
 def('call',{lvl:'full',dark:true,code:'L3',name:'Online lesson call',note:'Built-in call for "Online call" lessons (room per lesson, private passes for coach and student). The same room also opens as a link in a browser.',
  init:()=>({mic:true,cam:true,t:0}),
  render(a,p,f){const coach=a.role==='coach';const l=lesson(p.id)||lesson('L2');const s=stu(l.sid);
-  const remote=coach?`<div class="tile" style="background:linear-gradient(160deg,#3b5a45,#1f2d24);display:flex;align-items:center;justify-content:center"><span class="av sand" style="width:120px;height:120px;font-size:40px">${s.ini}</span></div>`:`<div class="tile" style="background-image:url(assets/coach.jpg);background-size:cover;background-position:center;filter:saturate(.9)"></div>`;
-  const self=f.cam?(coach?`<div style="position:absolute;inset:0;background:url(assets/coach.jpg) center/cover"></div>`:`<span class="av sand l">${s.ini}</span>`):`<span class="t3" style="color:#ccc">Camera off</span>`;
+  const remote=coach?`<div class="tile" style="background:linear-gradient(160deg,#3b5a45,#1f2d24);display:flex;align-items:center;justify-content:center"><span class="av sand" style="width:120px;height:120px;font-size:40px">${s.ini}</span></div>`:`<div class="tile" style="background-image:url(img/coach.jpg);background-size:cover;background-position:center;filter:saturate(.9)"></div>`;
+  const self=f.cam?(coach?`<div style="position:absolute;inset:0;background:url(img/coach.jpg) center/cover"></div>`:`<span class="av sand l">${s.ini}</span>`):`<span class="t3" style="color:#ccc">Camera off</span>`;
   const mm=String(Math.floor(f.t/60)).padStart(2,'0')+':'+String(f.t%60).padStart(2,'0');
   return `${remote}${SB(true)}<div style="position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px"><span class="chip" style="background:#00000066;color:#fff;padding:6px 10px"><span class="dot" style="background:#7fd3a0"></span>${mm}</span><span class="grow" style="color:#fff;font-weight:700;text-shadow:0 1px 4px #0008">${coach?esc(s.name):'Chiragh Kumar'} · ${l.offer==='trial'?'Trial':'Single'} lesson</span></div>
   <div class="pip">${self}</div>
@@ -745,7 +616,7 @@ def('c.signup',{code:'NC23',name:'Sign up',note:'Phone first (works everywhere),
  <button class="btn w ink" data-go="c.ob1">Continue with Apple</button><button class="btn w ghost" style="margin-top:10px" data-go="c.ob1">Continue with Google</button><button class="btn w line" style="margin-top:10px" data-go="c.ob1">Use email instead</button></div>`}});
 const OBH=(n,title,sub)=>SB()+`<div><div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 0"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button><span class="step">Step ${n} of 4</span><span style="width:40px"></span></div><div class="progress" style="margin-top:12px"><i style="width:${n*25}%"></i></div><div class="pad" style="margin-top:20px"><h1 class="disp" style="font-size:32px;margin:0">${title}</h1><p class="t2" style="font-size:14.5px;margin:6px 0 0">${sub}</p></div></div>`;
 def('c.ob1',{code:'NC23',name:'Sign-up · you',note:'Only what we need now. Credentials are optional text you can add to your profile later.',
- render(){return OBH(1,'About you','This is what your students will see.')+`<div class="pad" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center"><span class="av l" style="width:72px;height:72px"><img src="assets/coach.jpg" alt=""></span><button class="btn sm line">Change photo</button></div>
+ render(){return OBH(1,'About you','This is what your students will see.')+`<div class="pad" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center"><span class="av l" style="width:72px;height:72px"><img src="img/coach.jpg" alt=""></span><button class="btn sm line">Change photo</button></div>
  <div class="lbl">Name</div><div class="input"><input value="Chiragh Kumar" aria-label="Name"></div>
  <div class="lbl">Country</div><button class="input" data-act="toastMsg" data-arg="Country picker"><span class="grow" style="text-align:left">🇮🇳 India</span>${CHEV}</button>
  <p class="t3" style="margin:10px 4px">Prices in ₹ INR · times in India time (IST). You can change these later.</p></div><div class="cta" style="position:absolute;left:0;right:0;bottom:0;padding:10px 16px 34px"><button class="btn w" data-go="c.ob2">Continue</button></div>`}});
@@ -965,7 +836,7 @@ def('c.studio',{lvl:'full',dark:true,code:'NC14',name:'Review studio',note:'L3 i
  render(a,p,f){const r=review(p.id),s=stu(r.sid);const mm=fmtT(f.t);
   return SB(true)+`<div style="display:flex;align-items:center;gap:10px;padding:6px 16px;position:relative;z-index:6"><button class="cbtn dark" data-back aria-label="Close">${ic('x',18,2.2)}</button><span class="grow"><span style="font-weight:700;display:block">${esc(s.name.split(' ')[0])} · ${r.club}</span><span class="ell" style="font-size:12.5px;color:#bbb;display:block">“${esc(r.q)}”</span></span><button class="cbtn ${f.cam?'':'dark'}" style="${f.cam?'background:#fff;color:#1b1917':''}" data-set="cam=${!f.cam}" aria-label="Face cam">${ic('cam',18,2)}</button><button class="btn sm" style="height:40px;border-radius:20px;${f.rec==='done'?'':'opacity:.45'}" data-act="studioNext">Next</button></div>
   <div class="vid ${f.playing?'playing':''}" style="position:absolute;left:0;right:0;top:110px;height:560px"><canvas class="draw"></canvas></div>${RAIL(f)}
-  ${f.cam?`<div style="position:absolute;left:16px;top:128px;width:84px;height:112px;border-radius:16px;overflow:hidden;border:2px solid #fff;background:url(assets/coach.jpg) center/cover;z-index:5"></div>`:''}
+  ${f.cam?`<div style="position:absolute;left:16px;top:128px;width:84px;height:112px;border-radius:16px;overflow:hidden;border:2px solid #fff;background:url(img/coach.jpg) center/cover;z-index:5"></div>`:''}
   <div style="position:absolute;left:0;right:0;bottom:150px;text-align:center;z-index:6">${f.rec==='rec'?`<button class="recpill" data-act="recStop"><span class="dot"></span>Recording · ${mm} · tap to stop</button>`:f.rec==='done'?`<span class="chip" style="background:#ffffff26;color:#fff;padding:8px 12px">${ic('check',14,2.4)} Voice-over ${mm} recorded</span> <button class="chip" style="background:#ffffff26;color:#fff;padding:8px 12px" data-act="recRedo">Redo</button>`:`<button class="recpill" style="background:#c8412b" data-act="recStart">${ic('mic',16,2)}Record voice-over</button><div style="font-size:12.5px;color:#ccc;margin-top:8px">Talk while you play, scrub and draw</div>`}</div>
   <div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:6" class="scrub" id="sc"><i style="width:${f.pos/8*100}%"></i><b style="left:${f.pos/8*100}%"></b></div>
   <div style="position:absolute;left:16px;right:16px;bottom:32px;display:flex;align-items:center;justify-content:space-between;z-index:6"><div style="display:flex;gap:10px;align-items:center"><button class="round" data-act="frame" data-arg="-1" aria-label="Back one frame">${ic('stepb',18,2)}</button><button class="round w" data-set="playing=${!f.playing}" aria-label="Play">${ic(f.playing?'pause':'play',22)}</button><button class="round" data-act="frame" data-arg="1" aria-label="Forward one frame">${ic('stepf',18,2)}</button></div><div class="speed">${[['⅛×',.125],['¼×',.25],['½×',.5],['1×',1]].map(([t,v])=>`<button class="${f.speed==v?'on':''}" data-set="speed=${v}">${t}</button>`).join('')}</div></div>`},
@@ -990,7 +861,7 @@ ACT.pickDemo=(a,arg,L)=>{S.draft.demo=arg==='phone'?{title:'Posture demo',dur:'0
 ACT.clearDemo=(a,_,L)=>{S.draft.demo=null;a.paint(L)};
 ACT.toSend=(a,_,L)=>{if(S.draft.demo&&L.f.title)S.draft.demo.title=L.f.title;a.replace('c.reviewSend',{id:L.p.id})};
 def('c.demoRec',{lvl:'full',dark:true,code:'NC14b',name:'Record a demo',init:()=>({st:'ready',t:0}),
- render(a,p,f){return `<div class="tile" style="background:url(assets/coach.jpg) center/cover;filter:saturate(.8)"></div>${SB(true)}<div style="position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px"><button class="cbtn dark" data-back aria-label="Close">${ic('x',18,2.2)}</button><span class="grow" style="font-weight:700;text-shadow:0 1px 4px #000a">Demo the fix</span><button class="cbtn dark" aria-label="Flip camera" data-act="toastMsg" data-arg="Switched camera">${ic('flip',18,2)}</button></div>
+ render(a,p,f){return `<div class="tile" style="background:url(img/coach.jpg) center/cover;filter:saturate(.8)"></div>${SB(true)}<div style="position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px"><button class="cbtn dark" data-back aria-label="Close">${ic('x',18,2.2)}</button><span class="grow" style="font-weight:700;text-shadow:0 1px 4px #000a">Demo the fix</span><button class="cbtn dark" aria-label="Flip camera" data-act="toastMsg" data-arg="Switched camera">${ic('flip',18,2)}</button></div>
  <div style="position:absolute;left:30px;right:30px;top:150px;bottom:230px;border:2px dashed #ffffffaa;border-radius:24px;z-index:2"></div><div style="position:absolute;left:0;right:0;top:118px;text-align:center;z-index:3;font-size:13px">Keep your whole body in the frame</div>
  <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:3">${f.st==='rec'?`<span class="recpill"><span class="dot"></span>${fmtT(f.t)}</span>`:''}<button class="round ${f.st==='rec'?'red':'w'}" style="width:74px;height:74px;border:4px solid #fff;${f.st==='rec'?'':'background:#c8412b'}" data-act="demoRec" aria-label="Record">${f.st==='rec'?'<span style="width:24px;height:24px;border-radius:5px;background:#fff;display:block"></span>':''}</button></div>`},
  mount(a,L){clearInterval(L.rt);if(L.f.st==='rec')L.rt=setInterval(()=>{if(!L.el.isConnected||L.f.st!=='rec'){clearInterval(L.rt);return}L.f.t++;const b=L.el.querySelector('.recpill');if(b)b.innerHTML=`<span class="dot"></span>${fmtT(L.f.t)}`},1000)}});
@@ -1012,7 +883,7 @@ ACT.sendReview=(a,_,L)=>{const r=review(L.p.id),d=S.draft||{};
  a.reset('c.inbox',{seg:'reviews'});a.toast('Sent · '+money(r.price)+' in Monday\'s payout')};
 def('c.videoLesson',{lvl:'sheet',code:'NC15',name:'Send a video lesson',note:'Coach-initiated online lesson: a drill or instruction to one or many students, free or added to their bill.',
  init:(p)=>({to:p.sid?[p.sid]:['sk'],mode:'free',title:'Tee drill for an in-to-out path',note:'Headcover just outside the ball. Miss it on the way down.',clip:true}),
- render(a,p,f){return SHEET('New video lesson',`<div class="vid" style="height:190px;border-radius:18px;background-image:url(assets/photo.jpg)"><span class="playb">${ic('play',22)}</span><span class="chip dark" style="position:absolute;right:10px;bottom:10px">2:10</span></div>
+ render(a,p,f){return SHEET('New video lesson',`<div class="vid" style="height:190px;border-radius:18px;background-image:url(img/photo.jpg)"><span class="playb">${ic('play',22)}</span><span class="chip dark" style="position:absolute;right:10px;bottom:10px">2:10</span></div>
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm line" style="background:var(--paper)" data-act="toastMsg" data-arg="Opens the camera">${ic('video',16,2)}Record new</button><button class="btn sm line" style="background:var(--paper)" data-act="toastMsg" data-arg="Opens your library">${ic('film',16,2)}From library</button></div>
  <div class="lbl">Title</div><input class="input" data-f="title" value="${esc(f.title)}" aria-label="Title">
  <div class="lbl">Note</div><textarea class="input" style="min-height:70px" data-f="note" aria-label="Note">${esc(f.note)}</textarea>
@@ -1118,7 +989,7 @@ const gNext=()=>myLessons().filter(l=>(l.status==='confirmed'||l.status==='reque
 
 /* ---- join via link ---- */
 def('g.landing',{lvl:'full',light:true,code:'NG01',name:'Invite link opens',note:'The coach\'s face and name first, so the golfer knows exactly who invited them and why.',
- render(){return SB()+`<div class="pad" style="padding-top:60px;text-align:center"><span class="av xl" style="margin:0 auto;box-shadow:var(--shadow);width:96px;height:96px"><img src="assets/coach.jpg" alt=""></span>
+ render(){return SB()+`<div class="pad" style="padding-top:60px;text-align:center"><span class="av xl" style="margin:0 auto;box-shadow:var(--shadow);width:96px;height:96px"><img src="img/coach.jpg" alt=""></span>
  <p class="t2" style="margin:16px 0 0;font-size:15px">Chiragh Kumar invited you to</p><div class="disp" style="font-size:64px;margin-top:2px">Fore<span style="color:var(--orange)">!</span></div>
  <p class="t2" style="font-size:15px;margin:8px 20px 0">Book lessons, pay, and send swings to your coach, all in one place.</p>
  <div class="listgap" style="text-align:left;margin:28px 10px 0">${[['cal','Your lessons with Chiragh, always up to date'],['play','Send a swing, get a voice-over and a demo back'],['wallet','See what you owe and pay in seconds']].map(([i,t])=>`<div style="display:flex;gap:12px;align-items:center"><span class="ico sm o">${ic(i,17,2)}</span><span class="t1" style="font-weight:500;font-size:14.5px">${t}</span></div>`).join('')}</div></div>
@@ -1280,7 +1151,7 @@ const VIDTAG=()=>S.vidURL?`<video src="${S.vidURL}" style="position:absolute;ins
 def('g.analyse',{lvl:'full',dark:true,code:'NG11',name:'Analyser',note:'L3 immersive: only ✕ and tools. Slow-mo, frame step and drawing tools (try them: line, arrow, circle, angle, pen).',
  init:()=>({tool:'line',playing:false,pos:0,speed:.25,cmp:false}),
  render(a,p,f){return SB(true)+`<div style="display:flex;align-items:center;gap:10px;padding:6px 16px;position:relative;z-index:6"><button class="cbtn dark" data-back aria-label="Close">${ic('x',18,2.2)}</button><span class="grow"><span style="font-weight:700;display:block">7-iron</span><span style="font-size:12.5px;color:#bbb">Private</span></span><button class="cbtn ${f.cmp?'':'dark'}" style="${f.cmp?'background:#fff;color:#1b1917':''}" data-set="cmp=${!f.cmp}" aria-label="Compare">${ic('compare',18,2)}</button><button class="btn sm" style="background:#fff;height:40px;border-radius:20px" data-act="toReview">${ic('share',16,2)}Send to coach</button></div>
- <div class="${f.cmp?'split':''}" style="position:absolute;left:0;right:0;top:110px;height:570px">${f.cmp?`<div class="vid ${f.playing?'playing':''}" style="height:100%"></div><div class="vid ${f.playing?'playing':''}" style="height:100%;background-image:url(assets/photo.jpg)"></div>`:`<div class="vid ${f.playing?'playing':''}" style="height:100%">${VIDTAG()}<canvas class="draw"></canvas></div>`}</div>${f.cmp?'':RAIL(f)}
+ <div class="${f.cmp?'split':''}" style="position:absolute;left:0;right:0;top:110px;height:570px">${f.cmp?`<div class="vid ${f.playing?'playing':''}" style="height:100%"></div><div class="vid ${f.playing?'playing':''}" style="height:100%;background-image:url(img/photo.jpg)"></div>`:`<div class="vid ${f.playing?'playing':''}" style="height:100%">${VIDTAG()}<canvas class="draw"></canvas></div>`}</div>${f.cmp?'':RAIL(f)}
  <div style="position:absolute;right:20px;bottom:116px;font-size:12px;color:#ccc;z-index:6" id="tm">${(f.pos/4).toFixed(2)} s</div>
  <div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:6" class="scrub" id="sc"><i style="width:${f.pos/8*100}%"></i><b style="left:${f.pos/8*100}%"></b></div>
  <div style="position:absolute;left:16px;right:16px;bottom:32px;display:flex;align-items:center;justify-content:space-between;z-index:6"><div style="display:flex;gap:10px;align-items:center"><button class="round" data-act="frame" data-arg="-1" aria-label="Back one frame">${ic('stepb',18,2)}</button><button class="round w" data-set="playing=${!f.playing}" aria-label="Play">${ic(f.playing?'pause':'play',22)}</button><button class="round" data-act="frame" data-arg="1" aria-label="Forward one frame">${ic('stepf',18,2)}</button></div><div class="speed">${[['⅛×',.125],['¼×',.25],['½×',.5],['1×',1]].map(([t,v])=>`<button class="${f.speed==v?'on':''}" data-set="speed=${v}">${t}</button>`).join('')}</div></div>`},
@@ -1305,10 +1176,10 @@ def('g.reply',{code:'NG13',name:'Review reply',note:'The coach\'s voice-over pla
   const caps=['Look at your chest here at the top…','…through impact it rises, so the club bottoms out early.','Keep your chest over the ball. Watch my demo next.'];const ci=Math.min(2,Math.floor(f.pos/2.7));const d=r.reply.demo;
   return SB()+H1('Chiragh replied',`<button class="cbtn" data-act="toastMsg" data-arg="Share sheet" aria-label="Share">${ic('share',19,2)}</button>`)+SCROLL(`<div class="vid ${f.playing?'playing':''}" style="position:relative;height:400px;margin:0 16px;border-radius:20px">
   <svg class="dl" viewBox="0 0 358 400" style="position:absolute;inset:0;opacity:${f.pos>1.2||!f.playing&&f.pos===0?1:0};transition:opacity .4s" aria-hidden="true"><path d="M140 140 L 180 320" stroke="#f5c542" stroke-width="3" stroke-dasharray="7 6"/><circle cx="176" cy="150" r="26" fill="none" stroke="#f5c542" stroke-width="3"/></svg>
-  <span style="position:absolute;left:12px;top:12px;width:64px;height:84px;border-radius:12px;border:2px solid #fff;background:url(assets/coach.jpg) center/cover"></span>
+  <span style="position:absolute;left:12px;top:12px;width:64px;height:84px;border-radius:12px;border:2px solid #fff;background:url(img/coach.jpg) center/cover"></span>
   ${f.playing?`<span class="caption" style="right:16px;bottom:62px">${caps[ci]}</span>`:''}
   <span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;color:#fff"><button class="round w" style="width:44px;height:44px" data-set="playing=${!f.playing}" aria-label="Play voice-over">${ic(f.playing?'pause':'play',18)}</button><span class="scrub grow" id="vo"><i style="width:${f.pos/8*100}%"></i><b style="left:${f.pos/8*100}%"></b></span><span style="font-size:12px">${r.reply.dur}</span></span></div>
-  <div class="pad" style="margin-top:12px">${d?`<div class="lbl" style="margin-top:6px">Chiragh's demo <span>· the fix</span></div><div class="card" style="padding:0;overflow:hidden"><div class="vid ${f.demo?'playing':''}" style="height:190px;background-image:url(assets/photo.jpg)">${f.demo?'':`<button class="playb" data-set="demo=true" aria-label="Play demo">${ic('play',24)}</button>`}${f.demo?`<span style="position:absolute;left:12px;right:12px;bottom:12px" class="scrub" id="dm"><i style="width:${f.dpos/6*100}%"></i><b style="left:${f.dpos/6*100}%"></b></span>`:''}</div><div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span><span class="t1" style="display:block">${esc(d.title)}</span><span class="t2">${d.dur} · do this 10 times before each range session</span></span><button class="cbtn" data-act="toastMsg" data-arg="Saved to your swings" aria-label="Save demo">${ic('plus',18,2)}</button></div></div>`:''}
+  <div class="pad" style="margin-top:12px">${d?`<div class="lbl" style="margin-top:6px">Chiragh's demo <span>· the fix</span></div><div class="card" style="padding:0;overflow:hidden"><div class="vid ${f.demo?'playing':''}" style="height:190px;background-image:url(img/photo.jpg)">${f.demo?'':`<button class="playb" data-set="demo=true" aria-label="Play demo">${ic('play',24)}</button>`}${f.demo?`<span style="position:absolute;left:12px;right:12px;bottom:12px" class="scrub" id="dm"><i style="width:${f.dpos/6*100}%"></i><b style="left:${f.dpos/6*100}%"></b></span>`:''}</div><div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span><span class="t1" style="display:block">${esc(d.title)}</span><span class="t2">${d.dur} · do this 10 times before each range session</span></span><button class="cbtn" data-act="toastMsg" data-arg="Saved to your swings" aria-label="Save demo">${ic('plus',18,2)}</button></div></div>`:''}
   <div class="lbl">Chiragh's summary</div><div class="card" style="font-size:15px;line-height:1.45">${esc(r.reply.summary)}</div>
   <div class="lbl">You asked</div><div class="card t2" style="font-size:14px">“${esc(r.q)}”</div></div>`,102,'pb-bar')+ABAR(`<button class="btn ghost" ${goA('g.followup',{id:r.id})}>${ic('msg',18,2)}Ask a follow-up</button>`,`<button class="btn ink" data-act="saveReply">${ic('check',18,2.2)}Save</button>`)},
  mount(a,L){const r=review(L.p.id);if(r&&r.status==='replied'&&!r.watched){r.watched=true}playerTick(L,'#vo',8,L=>{const c=L.el.querySelector('.caption');const caps=['Look at your chest here at the top…','…through impact it rises, so the club bottoms out early.','Keep your chest over the ball. Watch my demo next.'];if(c)c.textContent=caps[Math.min(2,Math.floor(L.f.pos/2.7))];const s=L.el.querySelector('svg.dl');if(s)s.style.opacity=L.f.pos>1.2?1:0});
@@ -1319,7 +1190,7 @@ def('g.followup',{lvl:'sheet',short:true,code:'NG13',name:'Follow-up question',i
 ACT.followup=(a,_,L)=>{commit(()=>{chatPush('sk',{k:'ev',ic:'play',t:'Follow-up on your swing review',s:'7-iron'});chatPush('sk',{k:'g',t:L.f.t})},{to:'coach',ic:'msg',t:'Savdeep asked a follow-up',s:L.f.t.slice(0,50),go:['chat',{sid:'sk'}]});a.back();a.toast('Sent · it\'s in your chat with Chiragh')};
 def('g.video',{code:'NG10',name:'Video lesson',init:()=>({playing:false,pos:0}),
  render(a,p,f){const v=S.videos.find(x=>x.id===p.id)||{title:'Tee drill for an in-to-out path',note:'Headcover just outside the ball.',date:'Today'};
-  return SB()+H1('Video lesson')+SCROLL(`<div class="vid ${f.playing?'playing':''}" style="height:420px;margin:0 16px;border-radius:20px;background-image:url(assets/photo.jpg)">${f.playing?'':`<button class="playb" data-set="playing=true" aria-label="Play">${ic('play',24)}</button>`}<span style="position:absolute;left:12px;right:12px;bottom:12px" class="scrub" id="vv"><i style="width:${f.pos/8*100}%"></i><b style="left:${f.pos/8*100}%"></b></span></div>
+  return SB()+H1('Video lesson')+SCROLL(`<div class="vid ${f.playing?'playing':''}" style="height:420px;margin:0 16px;border-radius:20px;background-image:url(img/photo.jpg)">${f.playing?'':`<button class="playb" data-set="playing=true" aria-label="Play">${ic('play',24)}</button>`}<span style="position:absolute;left:12px;right:12px;bottom:12px" class="scrub" id="vv"><i style="width:${f.pos/8*100}%"></i><b style="left:${f.pos/8*100}%"></b></span></div>
   <div class="pad" style="margin-top:14px"><div class="eyebrow">From Chiragh · ${v.date}</div><h1 class="disp" style="font-size:28px;margin:4px 0 0">${esc(v.title)}</h1><p style="font-size:15px;line-height:1.45">${esc(v.note)}</p>${v.paid?chip(money(500)+' added to your bill','due'):chip('Free','ok')}</div>`,102,'pb-bar')+ABAR(`<button class="btn ghost" ${goA('chat',{sid:'sk'})}>${ic('msg',18,2)}Reply</button>`,`<button class="btn" ${goA('g.capture',{mode:'review'})}>Send my attempt</button>`)},
  mount(a,L){const v=S.videos.find(x=>x.id===L.p.id);if(v)v.fresh=false;playerTick(L,'#vv',8)}});
 
@@ -1347,94 +1218,20 @@ def('g.payments',{code:'NG16',name:'Payments',note:'The golfer\'s side of the sh
  <div class="lbl">Activity</div><div class="card tight">${ls.map(l=>row(`<span class="ico ${l.pay==='paid'?'g':l.pay==='requested'?'o':''}">${ic(l.pay==='paid'?'check':l.pay==='direct'?'cash':'card',18,2)}</span>`,'Lesson · '+fdate(l.date),l.pay==='paid'?'Paid in the app':l.pay==='direct'?'Paid directly · '+(l.method||'cash').toLowerCase()+' · marked by Chiragh':l.pay==='requested'?'Requested by Chiragh':'Not requested yet',`<span class="t1">${money(l.price)}</span>`,goA('g.lesson',{id:l.id}))).join('')}${S.reviews.filter(r=>r.sid==='sk').map(r=>rowS(`<span class="ico g">${ic('check',18,2.4)}</span>`,'Swing review',r.status==='declined'?'Refunded':'Paid by UPI · '+r.sent,`<span class="t1">${money(r.price)}</span>`)).join('')}</div>
  <p class="t3" style="margin:12px 4px">Something not right? <button style="color:var(--orange-deep);font-weight:600" ${goA('chat',{sid:'sk'})}>Message Chiragh</button></p></div>`,102)}});
 
-/* ================= APP MODE BOOT: one phone, switch between coach and golfer ================= */
-let VIEW='coach',ACTIVE='coach',UNSEEN={coach:0,golfer:0};
-const PEOPLE={coach:{name:'Chiragh',role:'Coach',face:'<img src="assets/coach.jpg" alt="">',desc:'Runs his lessons, students and payments'},
- golfer:{name:'Savdeep',role:'Golfer',face:'SK',desc:'One of Chiragh’s students'}};
-const other=r=>r==='coach'?'golfer':'coach';
-const store={get(k){try{return localStorage.getItem('forev2.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('forev2.'+k,v)}catch(e){}}};
-
-function paintSwitcher(){const o=other(ACTIVE);$('#swFace').innerHTML=PEOPLE[o].face;
- $('#swWho').setAttribute('aria-label',`Switch to ${PEOPLE[o].name} (${PEOPLE[o].role.toLowerCase()})`);
- const n=UNSEEN[o];$('#swDot').textContent=n;$('#swDot').classList.toggle('on',n>0);
- $('#roles').innerHTML=['coach','golfer'].map(r=>`<button class="role ${r===ACTIVE?'on':''}" data-role="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${PEOPLE[r].name}</b><span>${PEOPLE[r].role} · ${PEOPLE[r].desc}</span></span>${r===ACTIVE?'<span class="now">You are here</span>':UNSEEN[r]?`<span class="now" style="color:var(--red)">${UNSEEN[r]} new</span>`:''}</button>`).join('');
- $('#cap').innerHTML=`Viewing as <b>${PEOPLE[ACTIVE].name}</b> · ${PEOPLE[ACTIVE].role.toLowerCase()} <span class="k">S</span> switch <span class="k">Esc</span> back`;}
-
-function label(t){const l=$('#swLab');l.textContent=t;l.classList.add('show');clearTimeout(label._t);label._t=setTimeout(()=>l.classList.remove('show'),1600)}
-function whoami(r){const w=$('#whoami');w.innerHTML=`<span class="face">${PEOPLE[r].face}</span><span><b>${PEOPLE[r].name}</b><span>${PEOPLE[r].role}</span></span>`;w.classList.add('show');clearTimeout(whoami._t);whoami._t=setTimeout(()=>w.classList.remove('show'),900)}
-
-function switchTo(r,instant){if(r!=='coach'&&r!=='golfer')return;
- const box=$('#devbox'),cur=$('#app-'+ACTIVE),nxt=$('#app-'+r);
- if(r===ACTIVE){paintSwitcher();return}
- // park the incoming phone on the far side without animating, then flip both
- box.classList.add('noanim');nxt.classList.add('off');nxt.classList.remove('l');void nxt.offsetWidth;box.classList.remove('noanim');
- if(instant)box.classList.add('noanim');
- cur.classList.add('off','l');nxt.classList.remove('off','l');
- if(instant){void nxt.offsetWidth;box.classList.remove('noanim')}
- ACTIVE=VIEW=r;UNSEEN[r]=0;store.set('role',r);paintSwitcher();
- if(!instant)setTimeout(()=>whoami(r),260);
- APPS[r].refresh();}
-
-/* startFlow (core) calls setView; in app mode that means "be this person" */
-function setView(v){if(v==='coach'||v==='golfer')switchTo(v)}
-function fit(){if(document.documentElement.classList.contains('bleed'))return;
- const s=Math.min(1,(innerHeight-70)/844,(innerWidth-40)/390);const b=$('#devbox');b.style.transform=`scale(${s})`;b.style.margin=`${(844*s-844)/2}px ${(390*s-390)/2}px`}
-
-/* notifications for the person you are not looking at show up here, tap to jump */
-const _banner=App.prototype.banner;
-App.prototype.banner=function(t,s,go){
- if(this.role===ACTIVE)return _banner.call(this,t,s,go);
- const from=this.role,me=APPS[ACTIVE];UNSEEN[from]++;paintSwitcher();$('#swWho').classList.remove('pulse');void $('#swWho').offsetWidth;$('#swWho').classList.add('pulse');
- const sc=me.el.querySelector('.screen');let el=sc.querySelector('.banner');if(!el){el=document.createElement('button');el.className='banner';sc.appendChild(el)}
- el.classList.add('x');
- el.innerHTML=`<span class="app">${PEOPLE[from].face}</span><span class="grow"><span class="t1" style="display:block;font-size:13px;color:var(--muted);font-weight:600">${PEOPLE[from].name}’s phone</span><span class="t1" style="display:block;font-size:14px">${esc(t)}</span><span class="t2" style="display:block">${esc(s)}</span></span><span class="t3">Switch</span>`;
- el.onclick=()=>{el.classList.remove('show');switchTo(from);if(go)setTimeout(()=>APPS[from].open(go[0],go[1]||{}),380)};
- requestAnimationFrame(()=>el.classList.add('show'));clearTimeout(me._bt);me._bt=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.classList.remove('x'),500)},5200);};
-/* a normal banner on the active phone must not keep the cross-role look */
-const _b2=App.prototype.banner;App.prototype.banner=function(t,s,go){if(this.role===ACTIVE){const el=this.el.querySelector('.screen .banner');if(el)el.classList.remove('x')}return _b2.call(this,t,s,go)};
-
-/* the first screen of a flow tells us whose phone to show */
-const _startFlow=startFlow;
-startFlow=function(i){_startFlow(i);const f=FLOWS[i];let r=f.start[0];
- if(r==='both'){const first=f.steps[0][0];r=first.startsWith('g.')?'golfer':'coach'}
- closeMenu();setTimeout(()=>switchTo(r),200);};
-
-/* demo menu */
-function openMenu(){const d=$('#dm');d.classList.add('open');requestAnimationFrame(()=>d.classList.add('show'));paintSwitcher()}
-function closeMenu(){const d=$('#dm');d.classList.remove('show');setTimeout(()=>d.classList.remove('open'),420)}
-
-/* draggable switcher: tap = switch, drag = move it out of the way */
-function mountSwitcher(){const sw=$('#sw');let st=null;
- const saved=store.get('swpos');if(saved){try{const p=JSON.parse(saved);sw.style.top=p.top;sw.style.bottom='auto';sw.classList.toggle('left',!!p.left)}catch(e){}}
- sw.addEventListener('pointerdown',e=>{const r=sw.getBoundingClientRect(),pr=sw.offsetParent?sw.offsetParent.getBoundingClientRect():{top:0,left:0,width:innerWidth,height:innerHeight};
-  st={y:e.clientY,x:e.clientX,top:r.top-pr.top,moved:false,pr,scale:pr.height/(sw.offsetParent?sw.offsetParent.offsetHeight:innerHeight)||1,target:e.target.closest('button')};});
- addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y,dx=e.clientX-st.x;if(!st.moved&&Math.hypot(dx,dy)<7)return;
-  if(!st.moved){st.moved=true;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId)}catch(_){}}
-  const H=st.pr.height/st.scale,h=sw.offsetHeight;let top=(st.top+dy)/st.scale;top=Math.max(54,Math.min(H-h-20,top));sw.style.top=top+'px';sw.style.bottom='auto';
-  sw.classList.toggle('left',e.clientX<st.pr.left+st.pr.width/2);});
- addEventListener('pointerup',()=>{if(!st)return;const s=st;st=null;sw.classList.remove('drag');
-  if(s.moved){store.set('swpos',JSON.stringify({top:sw.style.top,left:sw.classList.contains('left')}));return}
-  if(!s.target)return;if(s.target.id==='swWho')switchTo(other(ACTIVE));else if(s.target.id==='swMenu')openMenu();});
- $('#swWho').addEventListener('click',e=>{if(e.detail===0)switchTo(other(ACTIVE))});$('#swMenu').addEventListener('click',e=>{if(e.detail===0)openMenu()});
- addEventListener('pointercancel',()=>{st=null;sw.classList.remove('drag')});}
-
+/* ================= BOOT ================= */
+function setView(v,keep){VIEW=v;$$('.seg-d button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#dev-coach').style.display=v==='golfer'?'none':'';$('#dev-golfer').style.display=v==='coach'?'none':'';fit()}
+let VIEW='both';
+function fit(){const st=$('.stagewrap');const H=st.clientHeight-(innerWidth<600?20:110),W=st.clientWidth-40;const n=VIEW==='both'?2:1;
+ let s=Math.min(1,H/866,(W-(n-1)*40)/(n*412));if(innerWidth<600){s=Math.min(innerWidth/412,(innerHeight-70)/866)}s=Math.max(.45,s);
+ $$('.phone').forEach(p=>{p.style.transform=`scale(${s})`;p.parentElement.style.width=412*s+'px';p.parentElement.style.height=866*s+'px'})}
 function boot(){
  APPS.coach=new App('coach',$('#app-coach'));APPS.golfer=new App('golfer',$('#app-golfer'));
  APPS.coach.reset('c.today');APPS.golfer.reset('g.home');buildGuide();
- $('.swap').innerHTML=ic('flip',12,2.4);$('#swMenu').innerHTML=ic('more',20,2.2);$('#dmx').innerHTML=ic('x',18,2.2);
- $('#pick').innerHTML=['coach','golfer'].map(r=>`<button data-pick="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${r==='coach'?'I’m the coach':'I’m the golfer'}</b><span>${PEOPLE[r].name} · ${PEOPLE[r].desc.charAt(0).toLowerCase()+PEOPLE[r].desc.slice(1)}</span></span><span class="go">${ic('chev',20,2.4)}</span></button>`).join('');
- $('#pick').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;switchTo(b.dataset.pick,true);store.set('seen','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
- $('#roles').onclick=e=>{const b=e.target.closest('[data-role]');if(!b)return;closeMenu();setTimeout(()=>switchTo(b.dataset.role),220)};
- $('#dm').addEventListener('click',e=>{if(e.target.closest('[data-dmclose]'))closeMenu()});
+ $$('.seg-d button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
  $('#rev').onclick=()=>{REVEAL=!REVEAL;$('#rev').classList.toggle('on',REVEAL);$$('.phone').forEach(p=>p.classList.toggle('reveal',REVEAL))};
- const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{o();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
- mountSwitcher();
- const r0=new URLSearchParams(location.search).get('as')||store.get('role')||'coach';switchTo(r0==='golfer'?'golfer':'coach',true);paintSwitcher();
- if(store.get('seen')||new URLSearchParams(location.search).get('as'))$('#intro').classList.add('hide');
- addEventListener('resize',fit);fit();
- addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
-  if(e.key==='Escape'){if($('#dm').classList.contains('open')){closeMenu();return}const a=APPS[ACTIVE];if(a.stack.length>1)a.back()}
-  if(e.key==='s'||e.key==='S')switchTo(other(ACTIVE));if(e.key==='m'||e.key==='M')openMenu();});
+ $('#gtog').onclick=()=>$('#guide').classList.toggle('open');
+ addEventListener('resize',fit);setView(innerWidth<1100?'golfer':'both');
+ addEventListener('keydown',e=>{if(e.key==='Escape'){const a=APPS[VIEW==='coach'?'coach':'golfer'];if(a.stack.length>1)a.back()}});
 }
 boot();
 
