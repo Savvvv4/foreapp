@@ -95,3 +95,6 @@ html.bleed .banner{top:52px}
 html.bleed .intro{border-radius:0;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 html.bleed .whoami,html.bleed .sw{position:fixed}
 html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.sw.tuck{top:38%!important;bottom:auto!important;opacity:.6;transform:scale(.86);transform-origin:right center}
+.sw.tuck.left{transform-origin:left center}
+.sw.tuck:hover,.sw.tuck:active{opacity:1}

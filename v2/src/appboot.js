@@ -80,6 +80,8 @@ function boot(){
  $('#rev').onclick=()=>{REVEAL=!REVEAL;$('#rev').classList.toggle('on',REVEAL);$$('.phone').forEach(p=>p.classList.toggle('reveal',REVEAL))};
  const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{o();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
  mountSwitcher();
+ // on full-screen tools (analyser, compare, studio, camera) tuck the switcher up over the video so it never covers the controls
+ setInterval(()=>{const ls=$('#app-'+ACTIVE).querySelectorAll('.layer');const t=ls[ls.length-1];$('#sw').classList.toggle('tuck',!!t&&t.classList.contains('lv-full'))},250);
  const r0=new URLSearchParams(location.search).get('as')||store.get('role')||'coach';switchTo(r0==='golfer'?'golfer':'coach',true);paintSwitcher();
  if(store.get('seen')||new URLSearchParams(location.search).get('as'))$('#intro').classList.add('hide');
  addEventListener('resize',fit);fit();
@@ -88,3 +90,4 @@ function boot(){
   if(e.key==='s'||e.key==='S')switchTo(other(ACTIVE));if(e.key==='m'||e.key==='M')openMenu();});
 }
 boot();
+window.__fore={APPS,get S(){return S}};

@@ -76,3 +76,5 @@ ACT.clearDraw=(a,_,L)=>{L.f.shapes=[];L.redraw&&L.redraw()};
 function playerTick(L,sel,dur,onTick){clearInterval(L.pt);if(!L.f.playing)return;L.pt=setInterval(()=>{if(!L.el.isConnected||!L.f.playing){clearInterval(L.pt);return}
  L.f.pos=(L.f.pos||0)+0.25*(L.f.speed||1);if(L.f.pos>=dur){L.f.pos=0;L.f.playing=false;clearInterval(L.pt)}onTick&&onTick(L);const s=L.el.querySelector(sel);if(s){s.querySelector('i').style.width=(L.f.pos/dur*100)+'%';s.querySelector('b').style.left=(L.f.pos/dur*100)+'%'}},250)}
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+const swT=r=>r.club&&r.club!=='Swing'?r.club:'Swing';
