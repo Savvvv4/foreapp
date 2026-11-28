@@ -1,0 +1,13 @@
+# Builds the v2 coach + golfer prototype into dist/v2/ (index.html = app mode, both.html = side by side).
+import os,shutil
+here=os.path.dirname(os.path.abspath(__file__));src=os.path.join(here,'src');out=os.path.join(here,'..','dist','v2')
+r=lambda f:open(os.path.join(src,f),encoding='utf-8').read()
+css=r('style.css');core=['core.js','shared.js','coach.js','golfer.js']
+js=lambda fs:'{\n'+'\n'.join(r(f) for f in fs)+'\n}'
+os.makedirs(os.path.join(out,'assets'),exist_ok=True)
+for f in os.listdir(os.path.join(here,'assets')):shutil.copy(os.path.join(here,'assets',f),os.path.join(out,'assets',f))
+for f in ['icon-180.png','icon-512.png']:shutil.copy(os.path.join(here,'..','host',f),os.path.join(out,'assets',f))
+open(os.path.join(out,'both.html'),'w',encoding='utf-8').write(r('shell.html').replace('/*CSS*/',css).replace('/*JS*/',js(core+['boot.js'])))
+open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(r('appshell.html').replace('/*CSS*/',css+r('app.css')).replace('/*JS*/',js(core+['appboot.js'])))
+open(os.path.join(out,'manifest.json'),'w').write('{"name":"Fore! v2","short_name":"Fore! v2","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#efebe4","theme_color":"#efebe4","icons":[{"src":"assets/icon-180.png","sizes":"180x180","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}')
+print('built dist/v2')

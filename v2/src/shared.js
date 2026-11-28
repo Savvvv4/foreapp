@@ -1,0 +1,78 @@
+/* ================= SHARED SCREENS ================= */
+const row=(left,t1,t2='',right='',attrs='')=>`<button class="row" ${attrs}>${left}<span class="grow"><span class="t1 ell" style="display:block">${t1}</span>${t2?`<span class="t2 ell" style="display:block">${t2}</span>`:''}</span>${right}</button>`;
+const rowS=(left,t1,t2='',right='')=>`<div class="row">${left}<span class="grow"><span class="t1 ell" style="display:block">${t1}</span>${t2?`<span class="t2" style="display:block">${t2}</span>`:''}</span>${right}</div>`;
+const CHEV=`<span class="chev">${ic('chev',18,2)}</span>`;
+const goA=(id,p)=>`data-go="${id}"${p?` data-p='${JSON.stringify(p)}'`:''}`;
+const otherRole=r=>r==='coach'?'golfer':'coach';
+
+/* ---------- chat (shared, L1) ---------- */
+function chatPush(sid,item,notifyTo){S.chats[sid]=S.chats[sid]||[];S.chats[sid].push(item);}
+def('chat',{code:'NC12',name:'Chat with event cards',note:'Every lesson, money and review change lands here as an event card, so the conversation and the schedule never drift apart.',
+ render(a,p,f){const sid=p.sid||'sk';const s=stu(sid);const coach=a.role==='coach';const msgs=S.chats[sid]||[];
+  const head=coach?`${stuAv(s,'s')}<span class="grow" style="text-align:left"><span class="t1" style="display:block">${esc(s.name)}</span><span class="t3">${balance(sid)?'Owes '+money(balance(sid))+' · ':''}${nextLesson(sid)?'next '+fdate(nextLesson(sid).date):'no lesson booked'}</span></span>`:`${coachAv('s')}<span class="grow" style="text-align:left"><span class="t1" style="display:block">Chiragh Kumar</span><span class="t3">Your coach</span></span>`;
+  const mine=coach?'c':'g';
+  const body=msgs.map(m=>{if(m.k==='ts')return `<div class="ts">${m.t}</div>`;
+   if(m.k==='ev'){let acts='';if(m.move&&m.move.state==='asked'&&coach)acts=`<span style="display:flex;gap:6px;margin-top:7px"><button class="btn sm" style="height:30px" data-act="acceptMove" data-arg="${m.move.lid}">Accept</button><button class="btn sm line" style="height:30px" data-go="c.change" data-p='{"id":"${m.move.lid}"}'>Other time</button></span>`;
+    if(m.pay&&!coach&&lesson(m.pay)?.pay==='requested')acts=`<span style="display:flex;gap:6px;margin-top:7px"><button class="btn sm" style="height:30px" data-go="g.pay" data-p='{"ids":["${m.pay}"]}'>Pay ${money(lesson(m.pay).price)}</button></span>`;
+    return `<div class="ev ${m.hl?'hl':''}">${ic(m.ic||'cal',18,2)}<span class="grow"><span class="t1" style="display:block;font-size:13.5px">${esc(m.t)}</span>${m.s?`<span class="t3" style="display:block">${esc(m.s)}</span>`:''}${acts}</span></div>`}
+   return `<div class="bub ${m.k===mine?'me':'them'}">${esc(m.t)}</div>`}).join('');
+  const quick=coach?`<button class="chip mute" style="padding:7px 10px" data-go="c.addLesson" data-p='{"sid":"${sid}"}'>${ic('plus',12,2.4)} Add lesson</button><button class="chip mute" style="padding:7px 10px" data-go="c.request" data-p='{"sid":"${sid}"}'>${ic('card',12,2)} Request payment</button><button class="chip mute" style="padding:7px 10px" data-go="c.videoLesson" data-p='{"sid":"${sid}"}'>${ic('video',12,2)} Send video</button>`:`<button class="chip mute" style="padding:7px 10px" data-go="g.book">${ic('cal',12,2)} Book a lesson</button><button class="chip mute" style="padding:7px 10px" data-go="g.capture" data-p='{"mode":"review"}'>${ic('play',12,2)} Send a swing</button>`;
+  return SB()+`<div class="h1"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button><button style="display:flex;gap:10px;align-items:center;flex:1;margin-left:10px" ${coach?goA('c.student',{id:sid}):goA('g.coach')}>${head}</button><button class="cbtn" aria-label="More" data-act="toastMsg" data-arg="Mute, block and unlink live here">${ic('more',20,2)}</button></div>
+  <div class="scroll-y" style="top:102px;bottom:122px;padding-bottom:10px" data-chat>${body}</div>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:8px 12px 28px;background:var(--cream);z-index:5"><div class="pills nw" style="margin:0 -12px 8px;padding:0 12px">${quick}</div>
+  <form class="input" style="border-radius:24px;padding:8px 8px 8px 16px" data-act-submit="sendMsg"><input data-f="msg" value="${esc(f.msg||'')}" placeholder="Message" aria-label="Message"><button type="button" class="cbtn" style="width:36px;height:36px;background:var(--orange);box-shadow:none" data-act="sendMsg" aria-label="Send">${ic('chev',18,2.4)}</button></form></div>`},
+ mount(a,L){const c=L.el.querySelector('[data-chat]');if(c)c.scrollTop=c.scrollHeight;const fm=L.el.querySelector('form');if(fm)fm.onsubmit=e=>{e.preventDefault();ACT.sendMsg(a,null,L)};
+  const sid=L.p.sid||'sk';if(a.role==='coach')S.unread.coach[sid]=0;else S.unread.golfer=0;}
+});
+ACT.sendMsg=(a,_,L)=>{const t=(L.f.msg||'').trim();if(!t)return;const sid=L.p.sid||'sk';L.f.msg='';
+ commit(()=>{chatPush(sid,{k:a.role==='coach'?'c':'g',t});if(a.role==='coach'&&sid==='sk')S.unread.golfer++;if(a.role==='golfer')S.unread.coach.sk++},
+  sid==='sk'?{to:otherRole(a.role),ic:'msg',t:a.role==='coach'?'Chiragh Kumar':'Savdeep Kadian',s:t,go:['chat',{sid}]}:null)};
+ACT.toastMsg=(a,arg)=>a.toast(arg);
+function nextLesson(sid){return S.lessons.filter(l=>l.sid===sid&&(l.status==='confirmed'||l.status==='requested')&&(l.date+l.time)>=(iso(NOW)+'17:00')).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))[0]}
+
+/* ---------- online call (shared, L3) ---------- */
+def('call',{lvl:'full',dark:true,code:'L3',name:'Online lesson call',note:'Built-in call for "Online call" lessons (room per lesson, private passes for coach and student). The same room also opens as a link in a browser.',
+ init:()=>({mic:true,cam:true,t:0}),
+ render(a,p,f){const coach=a.role==='coach';const l=lesson(p.id)||lesson('L2');const s=stu(l.sid);
+  const remote=coach?`<div class="tile" style="background:linear-gradient(160deg,#3b5a45,#1f2d24);display:flex;align-items:center;justify-content:center"><span class="av sand" style="width:120px;height:120px;font-size:40px">${s.ini}</span></div>`:`<div class="tile" style="background-image:url(assets/coach.jpg);background-size:cover;background-position:center;filter:saturate(.9)"></div>`;
+  const self=f.cam?(coach?`<div style="position:absolute;inset:0;background:url(assets/coach.jpg) center/cover"></div>`:`<span class="av sand l">${s.ini}</span>`):`<span class="t3" style="color:#ccc">Camera off</span>`;
+  const mm=String(Math.floor(f.t/60)).padStart(2,'0')+':'+String(f.t%60).padStart(2,'0');
+  return `${remote}${SB(true)}<div style="position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px"><span class="chip" style="background:#00000066;color:#fff;padding:6px 10px"><span class="dot" style="background:#7fd3a0"></span>${mm}</span><span class="grow" style="color:#fff;font-weight:700;text-shadow:0 1px 4px #0008">${coach?esc(s.name):'Chiragh Kumar'} · ${l.offer==='trial'?'Trial':'Single'} lesson</span></div>
+  <div class="pip">${self}</div>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 40px;background:linear-gradient(to top,#000c,#0000);display:flex;justify-content:space-around;align-items:center;z-index:4">
+   <button class="round" data-set="mic=${!f.mic}" aria-label="Microphone">${ic(f.mic?'mic':'micoff',20,2)}</button>
+   <button class="round" data-set="cam=${!f.cam}" aria-label="Camera">${ic('video',20,2)}</button>
+   <button class="round" data-act="toastMsg" data-arg="Camera flipped" aria-label="Flip camera">${ic('flip',20,2)}</button>
+   ${coach?`<button class="round" data-act="toastMsg" data-arg="Screen and swing share coming next" aria-label="Share a swing">${ic('swing',20,2)}</button>`:''}
+   <button class="round red" data-act="endCall" aria-label="End call">${ic('phone',22,2)}</button></div>`},
+ mount(a,L){clearInterval(L.tm);L.tm=setInterval(()=>{if(!L.el.isConnected){clearInterval(L.tm);return}L.f.t++;const c=L.el.querySelector('.chip');if(c)c.lastChild.textContent=String(Math.floor(L.f.t/60)).padStart(2,'0')+':'+String(L.f.t%60).padStart(2,'0')},1000)},
+});
+ACT.endCall=(a,_,L)=>{const id=L.p.id||'L2';a.back();if(a.role==='coach'){setTimeout(()=>a.open('c.finish',{id}),300)}else a.toast('Call ended · Chiragh will send a note')};
+
+/* ---------- coming soon (shared, L1) ---------- */
+def('soon',{code:'NG17',name:'Coming soon',note:'Parked features stay visible with their own Notify me switch, so they set expectations without cluttering the core flows.',
+ render(a){const it=[['rounds','flag','g','Rounds & strokes gained','See where you lose shots'],['drills','swing','o','Drills','Practice plans from your coach'],['tee','clock','','Tee times','Book a tee time at your club'],['find','search','',a.role==='coach'?'Find new students':'Find a new coach',a.role==='coach'?'Get discovered by golfers near you':'Browse coaches near you']];
+  return SB()+H1('Coming soon')+`<div class="scroll-y" style="top:102px"><div class="pad"><p class="t2" style="font-size:14.5px;margin:0 4px 14px">We're building these next. Turn on the ones you want to hear about first.</p>
+  ${it.map(([k,i,c,t,d])=>`<button class="opt" data-act="toggleNotify" data-arg="${k}"><span class="ico ${c}">${ic(i,20,2)}</span><span class="grow"><span class="t1" style="display:block">${t}</span><span class="t2" style="display:block">${d}</span></span><span class="toggle ${S.notify[k]?'on':''}" role="switch" aria-checked="${!!S.notify[k]}"></span></button>`).join('')}
+  <p class="t3" style="margin:14px 4px;text-align:center">We'll send one notification when it's ready.</p></div></div>`}});
+ACT.toggleNotify=(a,k)=>{S.notify[k]=!S.notify[k];a.refresh();if(S.notify[k])a.toast("We'll let you know")};
+
+/* ---------- analyser / studio drawing ---------- */
+const RAIL=(f)=>`<div class="rail" role="toolbar" aria-label="Drawing tools">${[['hand','Move and zoom'],['line','Line'],['arrow','Arrow'],['circle','Circle'],['angle','Angle'],['pen','Draw']].map(([t,l])=>`<button class="${f.tool===t?'on':''}" data-set="tool=${t}" aria-label="${l}">${ic(t,20,2)}</button>`).join('')}<hr><button data-act="undoDraw" aria-label="Undo">${ic('undo',20,2)}</button><button data-act="clearDraw" aria-label="Clear">${ic('trash',20,2)}</button></div>`;
+function mountDraw(L){const cv=L.el.querySelector('canvas.draw');if(!cv)return;const r=cv.getBoundingClientRect();const sc=cv.offsetWidth?cv.offsetWidth:390;
+ cv.width=cv.offsetWidth*2;cv.height=cv.offsetHeight*2;const g=cv.getContext('2d');L.f.shapes=L.f.shapes||[];
+ const draw=()=>{g.clearRect(0,0,cv.width,cv.height);g.lineWidth=6;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#f5c542';g.fillStyle='#f5c542';g.font='bold 28px Figtree,sans-serif';
+  for(const s of L.f.shapes){g.beginPath();const [a,b]=[s.p[0],s.p[s.p.length-1]];
+   if(s.t==='pen'){s.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
+   else if(s.t==='line'||s.t==='arrow'){g.setLineDash(s.t==='line'?[14,12]:[]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);if(s.t==='arrow'){const an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-24*Math.cos(an-.5),b[1]-24*Math.sin(an-.5));g.lineTo(b[0]-24*Math.cos(an+.5),b[1]-24*Math.sin(an+.5));g.closePath();g.fill()}}
+   else if(s.t==='circle'){g.arc(a[0],a[1],Math.hypot(b[0]-a[0],b[1]-a[1]),0,7);g.stroke()}
+   else if(s.t==='angle'){const c=[a[0],b[1]];g.moveTo(b[0],b[1]);g.lineTo(a[0],b[1]);g.lineTo(a[0],a[1]);g.moveTo(a[0],b[1]);g.lineTo(b[0],a[1]);g.stroke();const deg=Math.round(Math.abs(Math.atan2(a[1]-b[1],b[0]-a[0])*180/Math.PI));g.fillText(deg+'°',a[0]+14,b[1]-14)}}};
+ draw();L.redraw=draw;let cur=null;const pt=e=>{const R=cv.getBoundingClientRect();return [(e.clientX-R.left)*cv.width/R.width,(e.clientY-R.top)*cv.height/R.height]};
+ cv.onpointerdown=e=>{const t=L.f.tool||'line';if(t==='hand')return;cv.setPointerCapture(e.pointerId);cur={t,p:[pt(e),pt(e)]};L.f.shapes.push(cur);draw()};
+ cv.onpointermove=e=>{if(!cur)return;if(cur.t==='pen')cur.p.push(pt(e));else cur.p[1]=pt(e);draw()};
+ cv.onpointerup=()=>{cur=null};}
+ACT.undoDraw=(a,_,L)=>{(L.f.shapes||[]).pop();L.redraw&&L.redraw()};
+ACT.clearDraw=(a,_,L)=>{L.f.shapes=[];L.redraw&&L.redraw()};
+function playerTick(L,sel,dur,onTick){clearInterval(L.pt);if(!L.f.playing)return;L.pt=setInterval(()=>{if(!L.el.isConnected||!L.f.playing){clearInterval(L.pt);return}
+ L.f.pos=(L.f.pos||0)+0.25*(L.f.speed||1);if(L.f.pos>=dur){L.f.pos=0;L.f.playing=false;clearInterval(L.pt)}onTick&&onTick(L);const s=L.el.querySelector(sel);if(s){s.querySelector('i').style.width=(L.f.pos/dur*100)+'%';s.querySelector('b').style.left=(L.f.pos/dur*100)+'%'}},250)}
+const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

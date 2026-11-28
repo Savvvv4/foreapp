@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fore! v2">
+<meta name="theme-color" content="#efebe4">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-180.png">
+<title>Fore! · coach and golfer prototype</title>
+<script>(function(){var d=document.documentElement,sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(sa)d.classList.add('pwa');if(sa||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||innerWidth<500)d.classList.add('bleed')})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>/*CSS*/</style></head><body class="appmode">
+<div class="am-stage">
+ <div class="devbox" id="devbox">
+  <div class="phone" id="app-coach"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div>
+  <div class="phone off" id="app-golfer"><div class="screen"><div class="notch"></div><div class="homebar"></div></div></div>
+  <div class="sw" id="sw" role="group" aria-label="Demo controls">
+   <button class="who" id="swWho" aria-label="Switch role"><span class="face" id="swFace"></span><span class="swap" aria-hidden="true"></span><span class="dot" id="swDot"></span></button>
+   <button class="menu" id="swMenu" aria-label="Demo menu"></button>
+   <span class="lab" id="swLab"></span>
+  </div>
+  <div class="whoami" id="whoami"></div>
+  <div class="dm" id="dm"><div class="scrim" data-dmclose></div><div class="panel">
+   <div class="ph"><h3>Fore<i>!</i> demo</h3><button class="cbtn" data-dmclose aria-label="Close" id="dmx"></button></div>
+   <div class="pb">
+    <div class="roles" id="roles"></div>
+    <p class="tip">Both people share one world: what Chiragh does reaches Savdeep's phone and the other way round. Tap a notification from the other side to jump to them.</p>
+    <aside class="guide" id="guide"></aside>
+    <div class="gsec">Tools</div>
+    <div class="rowx"><button class="btn ghost" id="rev">Show tap targets</button><a class="btn ghost" href="both.html" style="text-decoration:none">Side by side</a></div>
+   </div>
+  </div></div>
+  <div class="intro" id="intro">
+   <div class="logo">Fore<i>!</i></div>
+   <p>One app, two sides. Chiragh runs his coaching business on it, and Savdeep is one of his students. Pick who to be first. You can switch any time with the floating button.</p>
+   <div class="pick" id="pick"></div>
+   <div class="fine">Prototype · sample data · nothing is really sent or paid</div>
+  </div>
+ </div>
+ <div class="am-cap" id="cap"></div>
+</div>
+<script>/*JS*/</script></body></html>

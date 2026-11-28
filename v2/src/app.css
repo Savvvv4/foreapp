@@ -1,0 +1,97 @@
+/* ================= APP MODE (one phone, like the real app) ================= */
+body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
+.am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.am-cap{color:#a39b92;font-size:13px;display:flex;gap:10px;align-items:center}
+.am-cap b{color:#fff;font-weight:700}
+.am-cap .k{border:1px solid #ffffff2e;border-radius:6px;padding:1px 6px;font-size:11.5px;color:#d8d1c8}
+.devbox{position:relative;width:390px;height:844px;perspective:2200px;transform-origin:center center}
+.devbox .phone{position:absolute;inset:0;transform-origin:center center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .62s var(--ios),opacity 0s linear .26s;box-shadow:0 40px 90px #000a,0 0 0 1px #ffffff14}
+.devbox .phone.off{transform:rotateY(180deg);pointer-events:none;opacity:0}
+.devbox .phone.off.l{transform:rotateY(-180deg)}
+.devbox.noanim .phone{transition:none}
+
+/* floating switcher */
+.sw{position:absolute;right:10px;top:58%;z-index:400;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;border-radius:30px;background:#1b1917d9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 28px #0006,0 0 0 1px #ffffff1f;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .35s var(--ios),right .35s var(--ios),opacity .2s}
+.sw.drag{transition:none}
+.sw.left{right:auto;left:10px}
+.sw button{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.sw .who{background:#2e2a26;overflow:visible}
+.sw .who .face{width:40px;height:40px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font:800 15px var(--disp);font-stretch:80%;background:var(--orange);color:var(--ink)}
+.sw .who .face img{width:100%;height:100%;object-fit:cover}
+.sw .who .swap{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0004}
+.sw .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2px #1b1917}
+.sw .dot.on{display:flex}
+.sw .menu{width:44px;height:34px;color:#d8d1c8}
+.sw .lab{position:absolute;right:calc(100% + 8px);top:10px;white-space:nowrap;background:#1b1917;color:#fff;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:10px;box-shadow:0 6px 18px #0005;opacity:0;transform:translateX(6px);transition:.3s var(--ios);pointer-events:none}
+.sw.left .lab{right:auto;left:calc(100% + 8px);transform:translateX(-6px)}
+.sw .lab.show{opacity:1;transform:none}
+@keyframes swpulse{0%{box-shadow:0 0 0 0 #ee7a2f99}100%{box-shadow:0 0 0 14px #ee7a2f00}}
+.sw .who.pulse{animation:swpulse 1.2s ease-out 3}
+
+/* cross-role banner */
+.banner.x .app{background:#2e2a26;overflow:hidden;padding:0}
+.banner.x .app img{width:100%;height:100%;object-fit:cover}
+.banner.x .t3{background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:5px 10px;font-size:12px}
+
+/* who-am-i toast */
+.whoami{position:absolute;left:50%;top:50%;z-index:390;transform:translate(-50%,-50%) scale(.9);opacity:0;background:#1b1917eb;color:#fff;border-radius:22px;padding:16px 20px;display:flex;gap:12px;align-items:center;pointer-events:none;transition:.35s var(--ios);box-shadow:0 20px 50px #0007}
+.whoami.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.whoami .face{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 17px var(--disp);font-stretch:80%}
+.whoami .face img{width:100%;height:100%;object-fit:cover}
+.whoami b{display:block;font-size:16px}.whoami span{font-size:13px;color:#bdb5ab}
+
+/* demo menu + intro (outside the app, over the device) */
+.dm{position:absolute;inset:0;z-index:500;display:none}
+.dm.open{display:block}
+.dm .scrim{position:absolute;inset:0;background:#0009;opacity:0;transition:opacity .3s}
+.dm.show .scrim{opacity:1}
+.dm .panel{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#f8f6f2;color:var(--ink);border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .45s var(--ios);display:flex;flex-direction:column;overflow:hidden}
+.dm.show .panel{transform:none}
+.dm .ph{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
+.dm .ph h3{margin:0;font:800 22px/1 var(--disp);font-stretch:75%;text-transform:uppercase;flex:1}
+.dm .ph h3 i{color:var(--orange);font-style:normal}
+.dm .pb{overflow-y:auto;padding:6px 16px 34px;scrollbar-width:none}
+.dm .pb::-webkit-scrollbar{display:none}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.role{background:#fff;border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:var(--shadow);border:2px solid transparent;text-align:left}
+.role.on{border-color:var(--ink)}
+.role .face{width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 18px var(--disp);font-stretch:80%}
+.role .face img{width:100%;height:100%;object-fit:cover}
+.role b{font-size:15px;display:block}.role span{font-size:12.5px;color:var(--muted);display:block}
+.role .now{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fairway)}
+.dm .guide{width:auto;background:none;border:0;padding:0;overflow:visible;display:block!important;position:static!important;box-shadow:none!important}
+.dm .guide h2,.dm .guide .gl{display:none}
+.dm .guide .gsec:first-of-type{margin-top:12px}
+.dm .rowx{display:flex;gap:8px;margin-top:8px}
+.dm .rowx .btn{flex:1}
+.dm .tip{font-size:12.5px;color:var(--muted);line-height:1.45;margin:10px 4px 0}
+
+.intro{position:absolute;inset:0;border-radius:54px;z-index:600;background:linear-gradient(180deg,#1f4a32 0%,#14120f 78%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 40px;transition:opacity .4s,transform .5s var(--ios)}
+.intro.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.intro .logo{font:900 64px/0.9 var(--disp);font-stretch:72%;letter-spacing:.005em;margin-bottom:12px}
+.intro .logo i{color:var(--orange);font-style:normal}
+.intro p{color:#d8d1c8;font-size:15.5px;line-height:1.5;margin:0 0 22px}
+.intro .pick{display:flex;flex-direction:column;gap:10px}
+.intro .pick button{display:flex;gap:14px;align-items:center;background:#ffffff14;border:1px solid #ffffff1f;border-radius:20px;padding:14px;text-align:left;transition:background .2s}
+.intro .pick button:active{background:#ffffff26}
+.intro .pick .face{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 20px var(--disp);font-stretch:80%;flex:none}
+.intro .pick .face img{width:100%;height:100%;object-fit:cover}
+.intro .pick b{display:block;font-size:17px}.intro .pick span{display:block;color:#bdb5ab;font-size:13px;margin-top:2px}
+.intro .pick .go{margin-left:auto;color:var(--orange)}
+.intro .fine{font-size:12px;color:#8a837b;margin-top:16px;text-align:center}
+
+/* full-bleed on phones (and when installed to the home screen) */
+html.bleed body.appmode{background:var(--cream)}
+html.bleed .am-cap{display:none}
+html.bleed .am-stage{display:block}
+html.bleed .devbox{width:100vw!important;height:100vh;height:100dvh!important;transform:none!important;perspective:1600px}
+html.bleed .devbox .phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform-origin:center center}
+html.bleed .devbox .phone.off{transform:rotateY(180deg)!important}
+html.bleed .devbox .phone.off.l{transform:rotateY(-180deg)!important}
+html.bleed .devbox .phone:not(.off){transform:none!important}
+html.bleed .screen{border-radius:0;position:absolute;left:0;right:0;width:auto;top:-44px;height:auto;bottom:0}
+html.bleed .notch,html.bleed .homebar,html.bleed .sb>*{display:none}
+html.bleed .banner{top:52px}
+html.bleed .intro{border-radius:0;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html.bleed .whoami,html.bleed .sw{position:fixed}
+html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}

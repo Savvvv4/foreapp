@@ -7,4 +7,5 @@ V=$(date -u +%Y%m%d%H%M%S)
 mkdir -p dist/assets; cp assets/* dist/assets/; cp host/manifest.json dist/; cp host/icon-*.png dist/assets/
 { cat host/head.html; sed -n '1,/<\/style>/p' src/1.html; cat host/host.css; echo '</head><body>'; sed '1,/<\/style>/d' src/1.html; echo "<script>window.__BUILD='$V';"; cat $JS host/pwa.js; echo '</script></body></html>'; } > dist/index.html
 echo "$V" > dist/version.txt
+python3 v2/build.py
 echo "built $V"
