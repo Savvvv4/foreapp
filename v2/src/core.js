@@ -83,7 +83,7 @@ function seed(){
   coach:{name:'Chiragh Kumar',first:'Chiragh',code:'CHK-4K2',link:'fore.app/c/chiragh',since:2014,pitch:'Simple, feel-first coaching for juniors and mid handicappers. Strike first, then distance.',
    specs:['Ball striking','Short game','Juniors','Course management'],payouts:false,bank:'HDFC Bank ••4821',onboarded:true,online:'fore',
    cc:COACH_CC,payIn:'direct',direct:COACH_FRESH?[]:(()=>{try{return JSON.parse(JSON.stringify(DIRECT_SEED[COACH_CC]))}catch(e){return null}})(),
-   reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:LOC[COACH_CC].n,tz:LOC[COACH_CC].tz},
+   reviewPay:'upfront',replyAvg:14,replyN:23,rules:{who:'Only my students',approve:true,cancel:'24 h'},country:LOC[COACH_CC].n,tz:LOC[COACH_CC].tz},
   places:[{id:'dgc',name:LOC[COACH_CC].pl[0][0],short:LOC[COACH_CC].pl[0][1],addr:LOC[COACH_CC].pl[0][2],color:'#ee7a2f'},{id:'qgc',name:LOC[COACH_CC].pl[1][0],short:LOC[COACH_CC].pl[1][1],addr:LOC[COACH_CC].pl[1][2],color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
   offers:[
    {id:'plan1',kind:'plan',name:'Monthly',price:4999,lessons:1,reviews:2,min:1,carry:false,best:'Keeping your game ticking over',inc:['1 lesson a month, 60 min','2 swing reviews a month','Message Chiragh any time','Lesson notes after every lesson']},
@@ -101,13 +101,13 @@ function seed(){
    {id:'L2',sid:'sk',date:'2026-11-28',time:'17:30',dur:60,place:'online',offer:'single',price:3500,status:'confirmed',pay:'unpaid'},
    {id:'L3',sid:'sk',date:'2026-11-29',time:'07:00',dur:60,place:'dgc',offer:'single',price:3500,status:'confirmed',pay:'unpaid',gnote:'Driver keeps slicing. Want to sort the path before the club event.'},
    {id:'L4',sid:'mp',date:'2026-11-29',time:'09:00',dur:45,place:'qgc',offer:'trial',price:1500,status:'confirmed',pay:'paid'},
-   {id:'L5',sid:'mp',date:'2026-12-03',time:'07:00',dur:60,place:'qgc',offer:'single',price:3500,status:'requested',pay:'unpaid',gnote:'Bunker shots please!'},
+   {id:'L5',sid:'mp',date:'2026-12-03',time:'07:00',dur:60,place:'qgc',offer:'single',price:3500,status:'requested',pref:true,pay:'unpaid',gnote:'Bunker shots please!'},
    {id:'L6',sid:'it',date:'2026-12-02',time:'17:30',dur:60,place:'dgc',offer:'single',price:3500,status:'confirmed',pay:'unpaid'},
    {id:'L9',sid:'sk',date:'2026-11-25',time:'18:30',dur:60,place:'online',offer:'single',price:3500,status:'done',pay:'unpaid',note:'Takeaway: club stays outside the hands until hip height.'},
    {id:'L0',sid:'sk',date:'2026-11-21',time:'07:00',dur:60,place:'dgc',offer:'single',price:3500,status:'done',pay:'direct',method:'Cash',note:'Same pace back and through on every putt.',rated:5},
   ],
   reviews:[{id:'R1',sid:'rm',club:'7-iron',angle:'Down the line',ball:'Thin',q:'Contact feels thin with my irons. Am I standing up through impact?',price:500,status:'sent',sent:'Today, 3:25 PM',due:'Mon 30 Nov, 3:25 PM',left:'43 h'},
-   {id:'R2',sid:'sk',club:'Driver',ball:'Slice',q:'Driver keeps slicing when I swing harder. What changes?',price:500,paid:false,pay:'unlock',status:'replied',sent:'Thu 26 Nov',replied:'Today',watched:false,
+   {id:'R2',sid:'sk',club:'Driver',ball:'Slice',q:'Driver keeps slicing when I swing harder. What changes?',price:500,paid:true,status:'replied',sent:'Thu 26 Nov',replied:'Today',watched:false,
     reply:{summary:'When you swing harder your right shoulder throws out first, so the path cuts across. Start down with your lead hip and keep your back to the target a beat longer.',dur:'2:05',demo:{title:'Pump drill',dur:'0:41'}}},
    {id:'R0',sid:'sk',club:'7-iron',angle:'Face on',ball:'Pull',q:'Why does my 7-iron start left?',price:500,status:'replied',sent:'Mon 23 Nov',replied:'Tue 24 Nov',watched:true,
     reply:{summary:'Your shoulders are open at address, so the path goes left. Square them to the target line and feel the club exit right of you.',dur:'1:42',demo:{title:'Alignment stick drill',dur:'0:38'}}}],
@@ -125,7 +125,9 @@ function seed(){
 }
 seed();
 const stu=id=>S.students.find(s=>s.id===id);
-const place=id=>S.places.find(p=>p.id===id);
+const place=id=>S.places.find(p=>p.id===id)||(id&&String(id).startsWith('x:')?{id,name:String(id).slice(2),short:String(id).slice(2),addr:'',color:'#8a5cc7',custom:true}:{id:'tbc',name:'Place to agree',short:'Place TBC',addr:'Agree in chat',color:'#a39b92',tbc:true});
+/* where a lesson happens: one line for both sides. A golfer's suggestion stays a preference until the coach confirms it */
+const whereTxt=(l,who)=>{const p=place(l.place);if(p.tbc)return who==='coach'?'Place not set · agree it in chat':'Place to agree with Chiragh in chat';const n=p.online?'Online call':p.name;return l.pref?n+(who==='coach'?' · '+stu(l.sid).name.split(' ')[0]+'’s preference':' · your preference, Chiragh will confirm'):n};
 const offer=id=>S.offers.find(o=>o.id===id);
 const lesson=id=>S.lessons.find(l=>l.id===id);
 const review=id=>S.reviews.find(r=>r.id===id);
@@ -235,12 +237,11 @@ const FLOWS=[
  {k:'b',prep:()=>{stu('sk').status='invited';S.golfer.joined=false;S.justJoined=null},t:'Pairing a student',d:'Coach shares a code → golfer joins',start:['both','c.invite','g.landing'],steps:[['c.invite','Coach: invite sheet'],['g.landing','Golfer: link opens'],['g.signup','Sign up'],['g.otp','Code'],['g.join','Join Chiragh?'],['g.home','Golfer home'],['c.students','Coach sees “joined”']]},
  {k:'g',t:'Book a live lesson',d:'Profile → lesson & place → time → confirm',start:['both','c.today','g.coach'],steps:[['g.coach','Coach profile (L1)'],['g.book','Book sheet (L2)'],['g.lesson','Lesson page'],['c.lesson','Coach approves']]},
  {k:'c',t:'Run the day',d:'Today → join call → finish → note + payment',start:['coach','c.today'],steps:[['c.today','Today'],['call','Online call (L3)'],['c.finish','Finish lesson'],['c.student','Student ledger']]},
- {k:'c',t:'Add a lesson & availability',d:'Schedule → add → hours per place',start:['coach','c.schedule'],steps:[['c.schedule','Schedule'],['c.addLesson','Add lesson'],['c.lesson','Lesson page'],['c.availability','Availability'],['c.change','Move or cancel']]},
+ {k:'c',t:'Add a lesson & availability',d:'Schedule → add → one set of weekly hours',start:['coach','c.schedule'],steps:[['c.schedule','Schedule'],['c.addLesson','Add lesson'],['c.lesson','Lesson page'],['c.availability','Availability'],['c.change','Move or cancel']]},
  {k:'b',t:'Request payment → golfer pays',d:'Money → request → golfer pays → ledgers match',start:['both','c.money','g.home'],steps:[['c.money','Money'],['c.request','Request sheet'],['g.pay','Golfer pays'],['g.payments','Golfer ledger'],['c.markPaid','Mark paid directly'],['c.payouts','Weekly payouts']]},
  {k:'b',t:'Swing review with demo clip',d:'Golfer sends → coach records + demo → golfer watches',start:['both','c.inbox','g.swings'],steps:[['g.swings','Swings'],['g.capture','Filming guide'],['g.send','Send for review'],['c.reviewReq','Coach: request'],['c.studio','Studio: voice-over'],['c.demo','Add demo clip'],['c.reviewSend','Review & send'],['g.reply','Golfer: reply + demo']]},
  {k:'g',t:'Analyse my own swing',d:'Analyser with drawing tools',start:['golfer','g.swings'],steps:[['g.capture','Filming guide'],['g.analyse','Analyser (L3)']]},
  {k:'g',t:'Compare two swings',d:'Side by side or stacked → line up → link',start:['golfer','g.compare'],steps:[['g.compare','Compare (L3)']]},
- {k:'b',t:'Send free, pay to unlock',d:'Coach picks pay to unlock → golfer sends free → unlocks the reply',start:['both','c.offers','g.swings'],steps:[['c.offers','Coach: how golfers pay for reviews'],['g.swings','Swings: locked reply'],['g.reply','Unlock for ₹500'],['c.reviewReq','Coach sees it paid']]},
  {k:'c',t:'Set up how you get paid',d:'UK coach: directly (bank, SumUp link with Apple Pay) and/or in the app',start:['coach','c.today'],steps:[['c.getPaid','How you get paid'],['c.directPay','Directly: add bank, SumUp…'],['c.payoutSetup','In the app: payouts']]},
  {k:'b',t:'Pay the coach directly',d:'Golfer pays by UPI in one tap → says paid → coach confirms',start:['both','c.money','g.home'],prep:()=>{const l=lesson('L9');if(l)l.pay='requested';if(!S.coach.direct.length)S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[S.coach.cc]))},steps:[['g.pay','Pay sheet · directly'],['c.confirmPay','Coach: did it arrive?'],['c.directPay','Coach: how golfers pay you']]},
  {k:'b',t:'Start a monthly plan',d:'Golfer subscribes → books from the plan → coach sees it',start:['both','c.offers','g.coach'],steps:[['g.offer','Plan page'],['g.plan','Your plan: what’s left'],['g.book','Book · included in plan'],['g.planCancel','Pause or cancel'],['c.offerEdit','Coach: build a plan']]},
