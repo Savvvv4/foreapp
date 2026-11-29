@@ -302,6 +302,57 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .paypick button{background:var(--paper);border-radius:16px;padding:12px;border:2px solid transparent;box-shadow:var(--shadow);text-align:left}
 .paypick button.on{border-color:var(--ink)}
 .paypick b{display:block;font-size:14.5px}.paypick span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+/* offers */
+.ocard{display:block;width:100%;text-align:left;background:var(--paper);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.osamp{position:relative;display:block;height:150px;background:#1b1917;overflow:hidden}
+.osamp video{width:100%;height:100%;object-fit:cover;display:block}
+.osamp .pl{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#ffffffe6;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.osamp.sm{width:72px;height:72px;border-radius:14px;flex:none}.osamp.sm .pl{width:30px;height:30px;margin:-15px 0 0 -15px}
+.otag{position:absolute;left:10px;bottom:10px;background:#000b;color:#fff;font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px}
+.obody{display:block;padding:14px 16px 14px}
+.otype{display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--fairway)}
+.otype.online{color:var(--orange-deep)}
+.otop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-top:4px}
+.onm{font-size:17px}
+.opr{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}.opr b{font-size:17px;font-weight:800}.opr span{font-size:12px;color:var(--muted)}
+.opr.big b{font-size:24px}
+.obest{display:block;font-size:13.5px;color:var(--ink2,#4a4540);margin-top:4px}
+.oinc{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.oinc>span{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.35}
+.oinc>span svg{color:var(--green);flex:none;margin-top:1px}
+.oinc .more{color:var(--muted);padding-left:23px;font-size:12.5px}
+.oinc.big{margin-top:0;gap:12px;padding:16px}.oinc.big>span{font-size:15px}
+.ofoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#0000000f);font-size:12.5px;color:var(--muted)}
+.ogo{display:flex;align-items:center;gap:2px;color:var(--ink);font-weight:700;font-size:13.5px}
+.ohero{position:relative;height:340px;background:#1b1917;overflow:hidden}
+.ohero video{width:100%;height:100%;object-fit:cover;display:block}
+.ohplay{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#ffffffeb;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:opacity .25s,transform .25s}
+.ohplay.hide{opacity:0;transform:scale(.8);pointer-events:none}
+.ohcap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,#000c);color:#fff;font-size:13px;display:flex;gap:8px;align-items:center}
+.ohcap .otag{position:static}
+.osteps{display:flex;flex-direction:column;gap:14px;padding:16px}
+.osteps>div{display:flex;gap:12px;align-items:flex-start}
+.osteps .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.osteps b{display:block;font-size:15px}.osteps span span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.ofacts{display:flex;flex-direction:column;gap:11px;padding:14px 16px}
+.ofacts>div{display:flex;gap:10px;align-items:center;font-size:14px}.ofacts svg{color:var(--muted);flex:none}
+.ocoach{display:block;width:100%}
+.incrow{display:flex;gap:10px;align-items:center;padding:10px 12px 10px 14px;font-size:14.5px;border-bottom:1px solid var(--line,#0000000f)}
+.incrow>svg{color:var(--green);flex:none}
+.cbtn.sm{width:30px;height:30px;box-shadow:none;background:var(--fill)}
+.incadd{display:flex;gap:8px;padding:10px 10px 10px 14px}
+.incadd input{flex:1;border:0;background:none;font:inherit;font-size:14.5px;outline:none;min-width:0}
+.samp-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:20px 16px}
+.samp-empty .ico{margin-bottom:6px}
+.paypick.one{grid-template-columns:1fr 1fr}
+.paypick.one button{box-shadow:none;background:var(--fill)}
+.paypick.one button.on{background:var(--paper);box-shadow:var(--shadow)}
+.ohdr{position:absolute;top:0;left:0;right:0;z-index:6;transition:background .25s,box-shadow .25s}
+.ohdr .tt{opacity:0;transition:opacity .2s}
+.ohdr.solid{background:var(--cream);box-shadow:0 1px 0 #0000000f}
+.ohdr.solid .tt{opacity:1}
+.ohdr.solid .cbtn.glass{background:var(--paper);color:var(--ink);backdrop-filter:none}
+.otag{white-space:nowrap}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -387,9 +438,14 @@ function seed(){
  S={
   coach:{name:'Chiragh Kumar',first:'Chiragh',code:'CHK-4K2',link:'fore.app/c/chiragh',since:2014,pitch:'Simple, feel-first coaching for juniors and mid handicappers. Strike first, then distance.',
    specs:['Ball striking','Short game','Juniors','Course management'],payouts:false,bank:'HDFC Bank ••4821',onboarded:true,online:'fore',
-   rules:{who:'Only my students',approve:true,cancel:'24 h'},country:'India',tz:'India time (IST)'},
+   reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:'India',tz:'India time (IST)'},
   places:[{id:'dgc',name:'Delhi Golf Club',short:'Delhi GC',addr:'Dr Zakir Hussain Marg, New Delhi',color:'#ee7a2f'},{id:'qgc',name:'Qutab Golf Course',short:'Qutab',addr:'Lado Sarai, New Delhi',color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
-  offers:[{id:'single',kind:'live',name:'Single lesson',dur:60,price:3500,pay:'after',desc:'60 min · in person or online call'},{id:'trial',kind:'live',name:'Trial lesson',dur:45,price:1500,pay:'after',desc:'45 min · new students only'},{id:'pack5',kind:'live',name:'5-lesson pack',dur:60,price:16000,pay:'now',desc:'Save ₹1,500 · uses credits'},{id:'review',kind:'online',name:'Swing review',price:500,payWhen:'unlock',desc:'Voice-over reply within 48 h'},{id:'rev4',kind:'online',name:'4 reviews pack',price:1800,desc:'Credits never expire'}],
+  offers:[
+   {id:'single',kind:'live',name:'Single lesson',dur:60,price:3500,pay:'after',best:'Fixing one thing at a time',inc:['One-to-one on the range','Swing filmed and analysed on the spot','Lesson notes in the app afterwards','A follow-up question in chat'],sample:{src:'img/sample-demo.mp4',title:'A lesson at DLF Golf & CC',dur:'0:41'}},
+   {id:'trial',kind:'live',name:'First lesson',dur:45,price:1500,pay:'after',best:'New students',inc:['Full swing assessment','Your one priority to work on','A plan for your next 4 weeks']},
+   {id:'pack5',kind:'live',pack:5,name:'5-lesson pack',dur:60,price:16000,pay:'now',valid:'3 months',best:'Steady progress over a season',inc:['5 one-to-one lessons, 60 min','Book any free time','Lesson notes after each one','Save ₹1,500']},
+   {id:'review',kind:'online',name:'Swing review',price:500,turn:48,best:'A quick fix between lessons',inc:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary to reread','One follow-up question'],sample:{src:'img/sample-swing.mp4',title:'7-iron · pull',dur:'1:42',from:'R0',consent:'Shared with Savdeep’s permission'}},
+   {id:'rev4',kind:'online',pack:4,name:'4 reviews',price:1800,turn:48,best:'Working on one change over a month',inc:['4 swing reviews','Credits never expire','Same reply as a single review']}],
   students:[{id:'sk',name:'Savdeep Kadian',ini:'SK',cls:'sand',status:'active',level:'Mid handicap',since:'Nov 2026',phone:'+91 98765 43210'},
    {id:'it',name:'Itish',ini:'I',cls:'o',status:'active',level:'Beginner',since:'Oct 2026'},{id:'mp',name:'Meera Pillai',ini:'MP',cls:'ink',status:'active',level:'Junior · 14',since:'Sep 2026'},
    {id:'rm',name:'Rohan Malhotra',ini:'RM',cls:'',status:'active',level:'Handicap 18',since:'Aug 2026'},{id:'gb',name:'Golfer B',ini:'GB',cls:'ink',status:'invited',level:'',since:''}],
@@ -536,7 +592,8 @@ const FLOWS=[
  {k:'b',t:'Swing review with demo clip',d:'Golfer sends → coach records + demo → golfer watches',start:['both','c.inbox','g.swings'],steps:[['g.swings','Swings'],['g.capture','Filming guide'],['g.send','Send for review'],['c.reviewReq','Coach: request'],['c.studio','Studio: voice-over'],['c.demo','Add demo clip'],['c.reviewSend','Review & send'],['g.reply','Golfer: reply + demo']]},
  {k:'g',t:'Analyse my own swing',d:'Analyser with drawing tools',start:['golfer','g.swings'],steps:[['g.capture','Filming guide'],['g.analyse','Analyser (L3)']]},
  {k:'g',t:'Compare two swings',d:'Side by side or stacked → line up → link',start:['golfer','g.compare'],steps:[['g.compare','Compare (L3)']]},
- {k:'b',t:'Send free, pay to unlock',d:'Golfer sends free → coach replies → golfer unlocks',start:['both','c.inbox','g.swings'],steps:[['g.swings','Swings: locked reply'],['g.reply','Unlock for ₹500'],['c.reviewReq','Coach sees it paid'],['c.offerEdit','Coach: payment setting']]},
+ {k:'b',t:'Send free, pay to unlock',d:'Coach picks pay to unlock → golfer sends free → unlocks the reply',start:['both','c.offers','g.swings'],steps:[['c.offers','Coach: how golfers pay for reviews'],['g.swings','Swings: locked reply'],['g.reply','Unlock for ₹500'],['c.reviewReq','Coach sees it paid']]},
+ {k:'b',t:'Offers: show what you get',d:'Coach builds an offer with a sample → golfer reads it and books',start:['both','c.offers','g.coach'],steps:[['c.offers','Coach: offers'],['c.offerEdit','Edit offer: included + sample'],['c.offerPreview','Preview as golfer'],['g.coach','Golfer: offer cards'],['g.offer','Offer page'],['g.book','Book it']]},
  {k:'c',t:'Send a video lesson',d:'Coach records a drill → lands in golfer Swings',start:['both','c.student','g.swings'],sp:{id:'sk'},steps:[['c.videoLesson','Video lesson sheet'],['g.video','Golfer watches']]},
  {k:'g',t:'Change, cancel, rate',d:'Lesson → change sheet → chat event',start:['golfer','g.lessons'],steps:[['g.lessons','Lessons'],['g.lesson','Lesson page'],['g.change','Change sheet'],['g.rate','Rate a lesson'],['chat','Chat with events']]},
  {k:'c',t:'Profile, places & offers',d:'Hub → preview as golfer → edit offers',start:['coach','c.hub'],steps:[['c.hub','Profile hub'],['c.preview','Preview as golfer'],['c.places','Places'],['c.offers','Offers & prices'],['c.offerEdit','Edit an offer'],['c.reviews','Reviews & replies']]},
@@ -639,6 +696,28 @@ function playerTick(L,sel,dur,onTick){clearInterval(L.pt);if(!L.f.playing)return
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 const swT=r=>r.club&&r.club!=='Swing'?r.club:'Swing';
+/* ---- offers: one anatomy everywhere (Skillest pattern): price + cadence, best for, what's included, sample, how it works ---- */
+const cad=o=>o.pack?`for ${o.pack} ${o.kind==='live'?'lessons':'reviews'}`:o.kind==='live'?'per lesson':'per swing';
+const offerType=o=>o.kind==='live'?(o.pack?'Lesson pack':'Live lesson'):(o.pack?'Review pack':'Swing review');
+const offerMeta=o=>o.kind==='live'?`${o.dur} min${o.pack?' each':''} · in person or online call`:`Reply within ${o.turn||48} h`;
+const unlockOn=()=>S.coach.reviewPay==='unlock';
+const payLine=o=>o.pack?'Pay when you buy · '+(o.kind==='live'?'each lesson uses one credit':'credits never expire'):o.kind==='live'?(o.pay==='now'?'Pay when you book':'Pay after the lesson'):unlockOn()?'Send free · pay to unlock the reply':'Pay when you send · refunded if no reply';
+const HOW=o=>{const c=S.coach.name.split(' ')[0];
+ if(o.pack)return o.kind==='live'?[['Buy the pack','You get '+o.pack+' lesson credits'],['Book whenever','Pick any free time, at any of '+c+'’s places'],['Each lesson uses a credit','Use them within '+(o.valid||'3 months')]]:[['Buy the pack','You get '+o.pack+' review credits'],['Send a swing when you need one','Film it, say what the ball did'],[c+' replies within '+(o.turn||48)+' h','Each reply uses one credit']];
+ if(o.kind==='live')return [['Pick a place and time',S.places.map(p=>p.short).join(', ')],[S.coach.rules.approve?c+' confirms':'It’s booked straight away',S.coach.rules.approve?'Usually within a few hours':'You get a confirmation'],[o.pay==='now'?'Pay when you book':'Pay after the lesson','Free cancellation until '+S.coach.rules.cancel+' before']];
+ return [['Film your swing','The camera guide helps you frame it'],['Say what the ball did','And add a short note'],[c+' replies within '+(o.turn||48)+' h','Voice-over, drawings and a demo of the fix'],[unlockOn()?'Pay to unlock the reply':'Pay when you send',unlockOn()?money(o.price)+' when you want to watch it. Sending is free':'Refunded automatically if he doesn’t reply']]};
+const OFFER_SUG={live:['One-to-one on the range','Swing filmed and analysed on the spot','Lesson notes in the app afterwards','A follow-up question in chat','Drills to practise at home','Launch monitor numbers','Full swing assessment','Your one priority to work on','A plan for your next 4 weeks'],
+ online:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary to reread','One follow-up question','Side by side with your last swing','A practice plan for the week','Credits never expire']};
+const offerCard=(o,attrs)=>`<button class="ocard" ${attrs}>
+ ${o.sample?`<span class="osamp"><video src="${o.sample.src}#t=0.6" muted playsinline preload="metadata"></video><span class="pl">${ic('play',16)}</span><span class="otag">Sample · ${o.sample.dur}</span></span>`:''}
+ <span class="obody"><span class="otype ${o.kind}">${ic(o.kind==='live'?'cal':'play',12,2.2)}${offerType(o)}</span>
+ <span class="otop"><span class="t1 onm">${esc(o.name)}</span><span class="opr"><b>${money(o.price)}</b><span>${cad(o)}</span></span></span>
+ ${o.best?`<span class="obest">Best for ${esc(o.best.charAt(0).toLowerCase()+o.best.slice(1))}</span>`:''}
+ <span class="oinc">${(o.inc||[]).slice(0,3).map(t=>`<span>${ic('check',14,2.6)}${esc(t)}</span>`).join('')}${(o.inc||[]).length>3?`<span class="more">+${o.inc.length-3} more</span>`:''}</span>
+ <span class="ofoot"><span>${offerMeta(o)}</span><span class="ogo">View ${ic('chev',14,2.4)}</span></span></span></button>`;
+
+/* L1 pages with a photo header: the header turns solid (and shows the title) once you scroll past the photo */
+document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('scroll-y'))return;const h=sc.parentElement&&sc.parentElement.querySelector(':scope>.ohdr');if(h)h.classList.toggle('solid',sc.scrollTop>220)},true);
 
 /* ================= COACH ================= */
 const cBadges=()=>{const u=Object.values(S.unread.coach).reduce((a,b)=>a+b,0)+S.reviews.filter(r=>r.status==='sent').length+S.updates.coach.filter(x=>x.fresh).length;return {Inbox:u||0}};
@@ -980,7 +1059,7 @@ ACT.payoutStep=(a,_,L)=>{if(L.f.st<2){L.f.st++;a.paint(L);return}commit(()=>S.co
 def('c.hub',{code:'NC19',name:'Profile & settings',note:'Behind the avatar. Preview and Share sit on top; every setting lives in exactly one place.',
  render(){return SB()+H1('')+SCROLL(`<div class="pad"><div style="display:flex;gap:14px;align-items:center;margin:0 4px 16px">${coachAv('l')}<div><h1 class="disp" style="font-size:28px;margin:0">Chiragh Kumar</h1><div class="t2">fore.app/c/chiragh</div></div></div>
  <div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1;height:46px;font-size:14px" data-go="c.preview">${ic('eye',16,2)}Preview</button><button class="btn ghost" style="flex:1;height:46px;font-size:14px" data-go="c.invite">${ic('share',16,2)}Share</button></div>
- <div class="lbl">Your business</div><div class="card tight">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Public profile','About, photo, specialities',CHEV,'data-go="c.editProfile"')}${row(`<span class="ico">${ic('pin',18,2)}</span>`,'Places',S.places.filter(p=>!p.online).length+' venues · online call',CHEV,'data-go="c.places"')}${row(`<span class="ico">${ic('card',18,2)}</span>`,'Offers & prices',S.offers.length+' offers · booking rules',CHEV,'data-go="c.offers"')}${row(`<span class="ico">${ic('clock',18,2)}</span>`,'Availability','Weekly hours per place',CHEV,'data-go="c.availability"')}${row(`<span class="ico">${ic('star',18,2)}</span>`,'Reviews','5.0 · 2 reviews',CHEV,'data-go="c.reviews"')}${row(`<span class="ico">${ic('bank',18,2)}</span>`,'Payouts',S.coach.payouts?'Weekly · '+S.coach.bank:'Not set up',CHEV,'data-go="c.payouts"')}</div>
+ <div class="lbl">Your business</div><div class="card tight">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Public profile','About, photo, specialities',CHEV,'data-go="c.editProfile"')}${row(`<span class="ico">${ic('pin',18,2)}</span>`,'Places',S.places.filter(p=>!p.online).length+' venues · online call',CHEV,'data-go="c.places"')}${row(`<span class="ico">${ic('card',18,2)}</span>`,'Offers',S.offers.filter(o=>o.id!=='__pv').length+' offers · how golfers pay · booking rules',CHEV,'data-go="c.offers"')}${row(`<span class="ico">${ic('clock',18,2)}</span>`,'Availability','Weekly hours per place',CHEV,'data-go="c.availability"')}${row(`<span class="ico">${ic('star',18,2)}</span>`,'Reviews','5.0 · 2 reviews',CHEV,'data-go="c.reviews"')}${row(`<span class="ico">${ic('bank',18,2)}</span>`,'Payouts',S.coach.payouts?'Weekly · '+S.coach.bank:'Not set up',CHEV,'data-go="c.payouts"')}</div>
  <div class="lbl">Account</div><div class="card tight">${row(`<span class="ico">${ic('bell',18,2)}</span>`,'Notifications','',CHEV,'data-go="c.settings"')}${row(`<span class="ico">${ic('globe',18,2)}</span>`,'Country, currency, time zone','India · ₹ · IST',CHEV,'data-go="c.settings"')}${row(`<span class="ico">${ic('sun',18,2)}</span>`,'Coming soon','Rounds, drills, new students',CHEV,'data-go="soon"')}${row(`<span class="ico">${ic('help',18,2)}</span>`,'Help','',CHEV,'data-act="toastMsg" data-arg="Help centre and chat"')}${row(`<span class="ico">${ic('refresh',18,2)}</span>`,'Restart coach sign-up','Prototype: replay onboarding',CHEV,'data-go="c.welcome"')}</div></div>`,102)}});
 def('c.preview',{code:'NG03',name:'Preview as golfer',note:'The coach sees exactly what golfers see (an old gap: "See your profile as golfers do" was marked SOON).',render(a,p){return SCREENS['g.coach'].render(a,{preview:true},{})}});
 def('c.editProfile',{code:'NC20',name:'Edit public profile',init:()=>({specs:[...S.coach.specs]}),
@@ -1000,16 +1079,59 @@ def('c.placeEdit',{lvl:'sheet',short:true,code:'NC21',name:'Edit place',init:(p)
  return SHEET(pl?pl.name:'Add a place',`<div class="input">${ic('search',18,2)}<input value="${pl?esc(pl.name):''}" placeholder="Search a golf club, range or park" aria-label="Search"></div><div class="lbl">Colour</div><div class="pills">${['#ee7a2f','#2f7a4f','#3b6fd4','#8a5cc7','#c8412b'].map(c=>`<button class="pill sm" aria-label="Colour"><span class="dot" style="background:${c};width:16px;height:16px"></span></button>`).join('')}</div>`,`<button class="btn w" data-act="closeToast" data-arg="Place saved">Save</button>`)}});
 ACT.saveOnline=(a,_,L)=>{commit(()=>S.coach.online=L.f.how);a.back();a.toast('Saved')};
 ACT.closeToast=(a,m)=>{a.back();a.toast(m)};
-def('c.offers',{code:'NC22',name:'Offers & prices',render(){const r=o=>row(`<span class="ico ${o.kind==='live'?'g':'o'}">${ic(o.kind==='live'?'cal':'play',o.kind==='live'?18:16,2)}</span>`,o.name,(o.dur?o.dur+' min · ':'')+money(o.price)+(o.kind==='live'?' · pay '+(o.pay==='now'?'when booking':'after'):''),CHEV,goA('c.offerEdit',{id:o.id}));
- return SB()+H1('Offers & prices',`<button class="cbtn" data-go="c.offerEdit" aria-label="Add offer">${ic('plus',20,2.2)}</button>`)+SCROLL(`<div class="pad"><div class="lbl">Live lessons</div><div class="card tight">${S.offers.filter(o=>o.kind==='live').map(r).join('')}</div><div class="lbl">Online lessons</div><div class="card tight">${S.offers.filter(o=>o.kind==='online').map(r).join('')}</div>
+def('c.offers',{code:'NC22',name:'Offers',note:'Every offer uses one anatomy, like Skillest: price and cadence, who it\'s best for, what\'s included, a sample. One payment rule for all swing reviews: pay when sending or pay to unlock, never both.',
+ render(){const card=o=>{const n=(o.inc||[]).length;return `<button class="card ocoach" ${goA('c.offerEdit',{id:o.id})}><span style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;text-align:left"><span><span class="otype ${o.kind}">${ic(o.kind==='live'?'cal':'play',12,2.2)}${offerType(o)}</span><span class="t1" style="display:block;margin-top:4px">${esc(o.name)}</span><span class="t2" style="display:block">${o.best?'Best for '+esc(o.best.charAt(0).toLowerCase()+o.best.slice(1)):'<span style="color:var(--orange-deep)">Add who it’s best for</span>'}</span></span><span class="opr"><b>${money(o.price)}</b><span>${cad(o)}</span></span></span>
+  <span style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${chip(ic('check',11,2.6)+' '+n+' included',n>=3?'ok':'due')}${o.sample?chip(ic('play',9)+' Sample','ok'):chip(ic('plus',11,2.4)+' Add a sample','due')}${o.kind==='live'&&!o.pack?chip(o.pay==='now'?'Pay when booking':'Pay after'):''}</span></button>`};
+ const ul=unlockOn();
+ return SB()+H1('Offers',`<button class="cbtn" data-go="c.offerEdit" aria-label="New offer">${ic('plus',20,2.2)}</button>`)+SCROLL(`<div class="pad">
+ <p class="t2" style="margin:2px 4px 6px">Golfers see each of these on your profile with what's included and a sample. Offers with a sample get booked more.</p>
+ <div class="lbl">Live lessons</div><div class="listgap">${S.offers.filter(o=>o.kind==='live'&&o.id!=='__pv').map(card).join('')}</div>
+ <div class="lbl">Online</div><div class="listgap">${S.offers.filter(o=>o.kind==='online'&&o.id!=='__pv').map(card).join('')}</div>
+ <div class="lbl">How golfers pay for swing reviews</div>
+ <div class="card"><div class="paypick one"><button class="${!ul?'on':''}" data-act="setRevPay" data-arg="upfront"><b>Upfront</b><span>They pay when they send. No reply in 48 h and they're refunded.</span></button><button class="${ul?'on':''}" data-act="setRevPay" data-arg="unlock"><b>Pay to unlock</b><span>They send free. Your reply stays locked until they pay.</span></button></div>
+ <p class="t3" style="margin:10px 2px 0">One rule for all your reviews, so golfers always know where they stand. Review packs are always paid upfront.</p></div>
  <div class="lbl">Booking rules</div><div class="card tight">${row('','Who can book',S.coach.rules.who,CHEV,'data-go="c.rules"')}${row('','New bookings',S.coach.rules.approve?'Approve each one':'Instant',CHEV,'data-go="c.rules"')}${row('','Free cancellation until',S.coach.rules.cancel+' before',CHEV,'data-go="c.rules"')}</div></div>`,102)}});
-def('c.offerEdit',{lvl:'sheet',code:'NC22',name:'Edit offer',init:(p)=>{const o=p.id?offer(p.id):{kind:'live',name:'',dur:60,price:3500,pay:'after'};return {...o}},
- render(a,p,f){return SHEET(p.id?'Edit offer':'New offer',`<div class="seg"><button class="${f.kind==='live'?'on':''}" data-set="kind=live">${ic('cal',14,2)} Live lesson</button><button class="${f.kind==='online'?'on':''}" data-set="kind=online">${ic('play',12)} Online</button></div>
- <div class="lbl">Name</div><input class="input" data-f="name" value="${esc(f.name)}" placeholder="e.g. Single lesson" aria-label="Name">
- ${f.kind==='live'?`<div class="lbl">Length</div><div class="pills">${[30,45,60,90].map(d=>`<button class="pill sm ${+f.dur===d?'on':''}" data-set="dur=${d}">${d} min</button>`).join('')}</div>`:''}
- <div class="lbl">Price</div><div class="input"><span class="t2">₹</span><input data-f="price" value="${f.price}" inputmode="numeric" aria-label="Price"></div>
- ${f.kind==='live'?`<div class="lbl">Where</div><div class="pills">${S.places.map(p=>`<button class="pill sm on">${p.short}</button>`).join('')}</div><div class="lbl">When do they pay?</div><div class="seg"><button class="${f.pay==='after'?'on':''}" data-set="pay=after">After the lesson</button><button class="${f.pay==='now'?'on':''}" data-set="pay=now">When booking</button></div>`:`<div class="lbl">When do they pay?</div><div class="seg"><button class="${f.payWhen!=='unlock'?'on':''}" data-set="payWhen=send">When they send</button><button class="${f.payWhen==='unlock'?'on':''}" data-set="payWhen=unlock">To unlock my reply</button></div><p class="t3" style="margin:10px 4px">${f.payWhen==='unlock'?'Your students can send for free and choose to pay now or when you reply. Your reply stays locked until they pay. Golfers you haven\'t paired with always pay when they send.':'They pay when they send. Reply within 48 h, or they\'re refunded automatically.'}</p>`}`,`<button class="btn w" data-act="saveOffer">Save offer</button>`)}});
-ACT.saveOffer=(a,_,L)=>{const f=L.f;commit(()=>{if(L.p.id){Object.assign(offer(L.p.id),{name:f.name,dur:+f.dur,price:+f.price,pay:f.pay,kind:f.kind,payWhen:f.payWhen})}else S.offers.push({id:nid('o'),kind:f.kind,name:f.name||'New offer',dur:+f.dur,price:+f.price,pay:f.pay,desc:''})});a.back();a.toast('Offer saved · golfers see it now')};
+ACT.setRevPay=(a,v)=>{if(S.coach.reviewPay===v)return;commit(()=>{S.coach.reviewPay=v},{to:'golfer',ic:'play',t:'Chiragh changed how reviews work',s:v==='unlock'?'Send swings free · pay to unlock his reply':'Pay when you send · refunded if no reply in 48 h',go:['g.offer',{id:'review'}]});a.toast(v==='unlock'?'Golfers now send free and pay to unlock':'Golfers now pay when they send')};
+def('c.offerEdit',{code:'NC22',name:'Edit offer',note:'One screen per offer: the basics, who it\'s for, what\'s included (suggestions you tap, or your own), and a sample that shows what golfers actually get. Preview shows the golfer\'s offer page.',
+ init:(p)=>{const o=p.id?offer(p.id):{kind:'live',name:'',dur:60,price:3500,pay:'after',best:'',inc:[]};return {...o,inc:[...(o.inc||[])],sample:o.sample?{...o.sample}:null,isPack:!!o.pack,pack:o.pack||5,turn:o.turn||48,add:''}},
+ render(a,p,f){const k=f.kind,sug=OFFER_SUG[k].filter(t=>!f.inc.includes(t));
+  const pk=k==='live'?[3,5,10]:[3,4,6];
+  return SB()+H1(p.id?'Edit offer':'New offer',`<button class="cbtn" data-act="previewOffer" aria-label="Preview as golfer">${ic('eye',19,2)}</button>`)+SCROLL(`<div class="pad">
+  <div class="seg"><button class="${k==='live'?'on':''}" data-set="kind=live">${ic('cal',14,2)} Live lesson</button><button class="${k==='online'?'on':''}" data-set="kind=online">${ic('play',12)} Swing review</button></div>
+  <div class="lbl">Name</div><input class="input" data-f="name" value="${esc(f.name)}" placeholder="${k==='live'?'e.g. Single lesson':'e.g. Swing review'}" aria-label="Name">
+  <div class="lbl">Best for</div><input class="input" data-f="best" value="${esc(f.best||'')}" placeholder="e.g. Fixing one thing at a time" aria-label="Best for">
+  <div class="lbl">Single or pack</div><div class="seg"><button class="${!f.isPack?'on':''}" data-set="isPack=false">Single</button><button class="${f.isPack?'on':''}" data-set="isPack=true">Pack</button></div>
+  ${f.isPack?`<div class="pills" style="margin-top:10px">${pk.map(n=>`<button class="pill sm ${+f.pack===n?'on':''}" data-set="pack=${n}">${n} ${k==='live'?'lessons':'reviews'}</button>`).join('')}</div>`:''}
+  <div class="lbl">Price${f.isPack?' for the pack':''}</div><div class="input"><span class="t2">₹</span><input data-f="price" value="${f.price}" inputmode="numeric" aria-label="Price"></div>
+  ${k==='live'?`<div class="lbl">Length</div><div class="pills">${[30,45,60,90].map(d=>`<button class="pill sm ${+f.dur===d?'on':''}" data-set="dur=${d}">${d} min</button>`).join('')}</div>
+   ${f.isPack?'':`<div class="lbl">When do they pay?</div><div class="seg"><button class="${f.pay==='after'?'on':''}" data-set="pay=after">After the lesson</button><button class="${f.pay==='now'?'on':''}" data-set="pay=now">When booking</button></div>`}`
+  :`<div class="lbl">You reply within</div><div class="pills">${[24,48,72].map(h=>`<button class="pill sm ${+f.turn===h?'on':''}" data-set="turn=${h}">${h} h</button>`).join('')}</div>
+   ${f.isPack?'':`<button class="card flat" style="margin-top:12px;display:flex;gap:10px;align-items:center;padding:12px 14px" data-go="c.offers"><span class="ico sm">${ic('card',16,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block;font-size:14px">${unlockOn()?'Pay to unlock':'Upfront'}</span><span class="t3">Your rule for all reviews · change it on Offers</span></span>${CHEV}</button>`}`}
+  <div class="lbl">What's included</div>
+  <div class="card tight">${f.inc.length?f.inc.map((t,i)=>`<div class="incrow">${ic('check',16,2.6)}<span class="grow">${esc(t)}</span><button class="cbtn sm" data-act="incDel" data-arg="${i}" aria-label="Remove">${ic('x',14,2.4)}</button></div>`).join(''):`<div class="t3" style="padding:14px">Tap suggestions below or add your own. 3 to 5 is plenty.</div>`}
+   <div class="incadd"><input data-f="add" value="${esc(f.add)}" placeholder="Add your own" aria-label="Add an item"><button class="btn sm" data-act="incAdd">Add</button></div></div>
+  ${sug.length?`<div class="pills" style="margin-top:10px">${sug.slice(0,6).map(t=>`<button class="pill sm" data-act="incSug" data-arg="${esc(t)}">${ic('plus',12,2.4)} ${esc(t)}</button>`).join('')}</div>`:''}
+  <div class="lbl">Show what they get</div>
+  ${f.sample?`<div class="card" style="display:flex;gap:12px;align-items:center"><span class="osamp sm"><video src="${f.sample.src}#t=0.6" muted playsinline preload="metadata"></video><span class="pl">${ic('play',14)}</span></span><span class="grow"><span class="t1" style="display:block">${esc(f.sample.title)}</span><span class="t3" style="display:block">${f.sample.dur}${f.sample.consent?' · '+esc(f.sample.consent):''}</span></span><button class="cbtn sm" data-act="sampleDel" aria-label="Remove sample">${ic('trash',15,2)}</button></div>`
+   :`<div class="card samp-empty"><span class="ico o">${ic('film',20,2)}</span><div class="t1">Add a sample</div><div class="t2">${k==='live'?'A 30-second clip from a lesson shows golfers how you teach.':'A past reply shows exactly what they’ll get back.'}</div>
+    <div style="display:flex;gap:8px;margin-top:12px;width:100%">${k==='online'?`<button class="btn sm grow" data-go="c.samplePick">Use a past reply</button>`:`<button class="btn sm grow" data-act="sampleUp" data-arg="rec">${ic('cam',15,2)}Record</button>`}<button class="btn sm ghost grow" data-act="sampleUp" data-arg="pick">${ic('upload',15,2)}Upload</button></div></div>`}
+  ${p.id?`<button class="t3" style="display:block;margin:22px auto 0;color:var(--red)" data-act="toastMsg" data-arg="Hidden from your profile">Hide this offer</button>`:''}
+  </div>`,102,'pb-bar')+ABAR(`<button class="btn ghost" data-act="previewOffer">${ic('eye',17,2)}Preview</button>`,`<button class="btn" data-act="saveOffer">Save</button>`)}});
+const offerFromForm=f=>({kind:f.kind,name:f.name||'New offer',best:f.best,price:+f.price||0,dur:+f.dur,pay:f.pay,turn:+f.turn,inc:[...f.inc],sample:f.sample,pack:f.isPack?+f.pack:undefined,valid:f.isPack&&f.kind==='live'?'3 months':undefined});
+ACT.incSug=(a,t,L)=>{L.f.inc.push(t);a.paint(L)};
+ACT.incDel=(a,i,L)=>{L.f.inc.splice(+i,1);a.paint(L)};
+ACT.incAdd=(a,_,L)=>{const t=(L.f.add||'').trim();if(!t){a.toast('Type something first');return}L.f.inc.push(t);L.f.add='';a.paint(L)};
+ACT.sampleDel=(a,_,L)=>{L.f.sample=null;a.paint(L)};
+ACT.sampleUp=(a,how,L)=>{const live=L.f.kind==='live';a.toast(how==='rec'?'Camera opens · recorded 0:32':'Chose a video from your phone');L.f.sample={src:live?'img/sample-demo.mp4':'img/sample-swing.mp4',title:live?'Lesson clip':'Sample reply',dur:'0:32'};a.paint(L)};
+ACT.previewOffer=(a,_,L)=>{const f=L.f;const id='__pv';S.offers=S.offers.filter(o=>o.id!==id);S.offers.push({id,...offerFromForm(f)});a.open('c.offerPreview',{id})};
+ACT.saveOffer=(a,_,L)=>{const f=L.f;const o=offerFromForm(f);commit(()=>{S.offers=S.offers.filter(x=>x.id!=='__pv');if(L.p.id)Object.assign(offer(L.p.id),o,{pack:o.pack});else S.offers.push({id:nid('o'),...o})});a.back();a.toast('Saved · golfers see it on your profile')};
+def('c.offerPreview',{code:'NG03b',name:'Preview offer',note:'The coach sees the golfer\'s offer page exactly as golfers will.',render(a,p,f){return SCREENS['g.offer'].render(a,{...p,preview:true},f)},mount(a,L){SCREENS['g.offer'].mount(a,L)}});
+def('c.samplePick',{lvl:'sheet',code:'NC22',name:'Use a past reply',init:()=>({}),
+ render(a,p,f){const rs=S.reviews.filter(r=>r.status==='replied');
+  return SHEET('Use a past reply',`<p class="t2" style="margin:0 2px 10px">Pick a reply to show on your profile. The golfer is asked first; their name is never shown.</p><div class="card tight">${rs.map(r=>{const s=stu(r.sid);const ok=r.id==='R0';return row(`<span class="thumb" style="width:52px;height:52px;border-radius:12px"><span class="pl" style="transform:scale(.7)">${ic('play',16)}</span></span>`,`${esc(s.name.split(' ')[0])}’s ${swT(r).toLowerCase()}${r.ball?' · '+r.ball.toLowerCase():''}`,ok?'Allowed · '+(r.reply.dur||'')+(r.reply.demo?' + demo':''):'Asks '+esc(s.name.split(' ')[0])+' first',ok?chip('Use','ok'):chip('Ask','due'),`data-act="samplePickGo" data-arg="${r.id}"`)}).join('')}</div>`,'')}});
+ACT.samplePickGo=(a,id)=>{const r=review(id);const s=stu(r.sid),ok=id==='R0';const ed=a.stack.slice().reverse().find(L=>L.id==='c.offerEdit');
+ if(!ok){a.back();a.toast('Asked '+s.name.split(' ')[0]+' · it shows once they say yes');return}
+ if(ed)ed.f.sample={src:'img/sample-swing.mp4',title:swT(r)+(r.ball?' · '+r.ball.toLowerCase():''),dur:r.reply.dur||'1:42',from:id,consent:'Shared with the golfer’s permission'};a.back();a.toast('Sample added')};
 def('c.rules',{lvl:'sheet',short:true,code:'NC22',name:'Booking rules',init:()=>({...S.coach.rules}),
  render(a,p,f){return SHEET('Booking rules',`<div class="lbl">Who can book</div><div class="seg"><button class="${f.who==='Only my students'?'on':''}" data-set="who=Only my students">Only my students</button><button class="${f.who==='Anyone'?'on':''}" data-set="who=Anyone">Anyone</button></div>
  <div class="lbl">New bookings</div><div class="seg"><button class="${f.approve?'on':''}" data-set="approve=true">I approve each</button><button class="${!f.approve?'on':''}" data-set="approve=false">Instant</button></div>
@@ -1075,19 +1197,17 @@ def('g.home',{lvl:'tab',code:'NG02',name:'Home',note:'L0 tab root. The next less
 
 /* ---- COACH PROFILE (golfer view) ---- */
 def('g.coach',{code:'NG03',name:'Coach profile',note:'L1: the tab bar is replaced by Message | Book a lesson. The header carries back, share and favourite. Proof before price, and no empty stats.',
- render(a,p){const pv=p.preview;const live=S.offers.filter(o=>o.kind==='live'),onl=S.offers.filter(o=>o.kind==='online');const rv=PUBREV();
-  const offerCard=o=>`<button class="card" style="margin-bottom:10px" ${pv?'data-act="toastMsg" data-arg="Preview only"':o.kind==='live'?goA('g.book',{off:o.id}):goA('g.capture',{mode:'review'})}><span style="display:flex;justify-content:space-between;align-items:flex-start;text-align:left"><span><span class="t1" style="display:block">${esc(o.name)}</span><span class="t2" style="display:block">${o.kind==='live'?o.dur+' min · in person or online call':esc(o.desc)}</span></span><span style="text-align:right"><span class="t1" style="display:block">${money(o.price)}</span><span class="t3">${o.id==='pack5'?'5 lessons':o.id==='rev4'?'4 reviews':o.kind==='live'?'per lesson':'per swing'}</span></span></span><span style="display:flex;gap:6px;margin-top:10px">${o.kind==='live'?chip(ic('cal',12,2)+' Live','ok'):chip(ic('play',10)+' Online','due')}${o.kind==='live'?chip(o.pay==='now'?'Pay when booking':'Pay after the lesson'):''}</span></button>`;
+ render(a,p){const pv=p.preview;const vis=S.offers.filter(o=>o.id!=='__pv');const live=vis.filter(o=>o.kind==='live'),onl=vis.filter(o=>o.kind==='online');const rv=PUBREV();
+  const oc=o=>offerCard(o,goA(pv?'c.offerPreview':'g.offer',{id:o.id}));
   return `<div class="scroll-y pb-bar"><div style="position:relative;height:310px">${course(310,'day',250,150)}<div style="position:absolute;left:20px;bottom:16px;right:20px;color:#fff;display:flex;align-items:flex-end;gap:14px">${coachAv('xl')}<div><div class="eyebrow" style="color:#ffffffd9">Golf coach · coaching since ${S.coach.since}</div><h1 class="disp" style="font-size:32px;margin:0">Chiragh Kumar</h1></div></div></div>
   <div class="pad" style="margin-top:14px"><p style="font-size:15px;line-height:1.45;margin:0 4px">${esc(S.coach.pitch)}</p>
   <div class="pills" style="margin-top:12px">${S.places.map(p=>chip(ic(p.online?'video':'pin',12,2)+' '+p.name)).join('')}</div>
-  <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Lessons</h2></div>${live.map(offerCard).join('')}
-  <div class="sec" style="margin-top:14px"><h2 class="disp" style="margin:0;font-size:21px">Online reviews</h2></div>${onl.map(offerCard).join('')}
-  <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Sample review</h2></div>
-  <button class="card" style="display:flex;gap:12px;align-items:center" ${pv?'':goA('g.reply',{id:'R0'})}><span class="thumb" style="width:84px;height:84px"><span class="pl">${ic('play',22)}</span></span><span class="grow" style="text-align:left"><span class="t1" style="display:block">7-iron · face on</span><span class="t2" style="display:block">Voice-over 1:42 + alignment drill demo</span><span class="t3">Shared with Savdeep's permission</span></span></button>
+  <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Lessons</h2><span class="t3">In person or online call</span></div><div class="listgap">${live.map(oc).join('')}</div>
+  <div class="sec" style="margin-top:14px"><h2 class="disp" style="margin:0;font-size:21px">Online</h2><span class="t3">${unlockOn()?'Send free · pay to unlock':'Reply in 48 h or refunded'}</span></div><div class="listgap">${onl.map(oc).join('')}</div>
   <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Specialities</h2></div><div class="pills">${S.coach.specs.map(s=>`<span class="pill sm">${s}</span>`).join('')}</div>
   <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Reviews</h2><span class="t3">2 so far</span></div><div class="listgap">${rv.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between"><span class="t1">${r.by}</span><span style="color:var(--orange);display:flex">${ic('star',13).repeat(r.stars)}</span></div><div style="font-size:14.5px;margin-top:4px">${esc(r.t)}</div>${r.reply?`<div style="margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--fill);font-size:13.5px"><b>Chiragh</b> · ${esc(r.reply)}</div>`:''}</div>`).join('')}</div>
   <button class="t3" style="display:block;margin:18px auto 0" data-act="toastMsg" data-arg="Report this profile">Report profile</button></div></div>
-  <div style="position:absolute;top:0;left:0;right:0;z-index:6">${SB()}${H1('',pv?'':`<button class="cbtn glass" data-act="toastMsg" data-arg="Share sheet: fore.app/c/chiragh" aria-label="Share">${ic('share',19,2)}</button><button class="cbtn glass ${S.golfer.fav?'on':''}" data-act="fav" aria-label="Favourite">${ic(S.golfer.fav?'heartf':'heart',19,2)}</button>`,{glass:true})}</div>
+  <div class="ohdr">${SB()}${H1('Chiragh Kumar',pv?'':`<button class="cbtn glass" data-act="toastMsg" data-arg="Share sheet: fore.app/c/chiragh" aria-label="Share">${ic('share',19,2)}</button><button class="cbtn glass ${S.golfer.fav?'on':''}" data-act="fav" aria-label="Favourite">${ic(S.golfer.fav?'heartf':'heart',19,2)}</button>`,{glass:true})}</div>
   ${pv?`<div class="prev-banner" style="top:104px">${ic('eye',16,2)}Preview · this is what golfers see</div>`:''}
   ${ABAR(`<button class="btn ghost" ${pv?'data-act="toastMsg" data-arg="Preview only"':goA('chat',{sid:'sk'})}>${ic('msg',18,2)}Message</button>`,`<button class="btn" ${pv?'data-act="toastMsg" data-arg="Preview only"':'data-go="g.book"'}>Book a lesson</button>`)}`}});
 ACT.fav=a=>{S.golfer.fav=!S.golfer.fav;a.refresh();a.toast(S.golfer.fav?'Saved to favourites':'Removed from favourites')};
@@ -1201,19 +1321,19 @@ def('g.analyse',{lvl:'full',dark:true,code:'NG11',name:'Analyser',note:'L3 immer
  mount(a,L){mountDraw(L);const v=L.el.querySelector('video');if(v){v.playbackRate=L.f.speed;if(L.f.playing)v.play().catch(()=>{});}playerTick(L,'#sc',8,L=>{const t=L.el.querySelector('#tm');if(t)t.textContent=(L.f.pos/4).toFixed(2)+' s'})}});
 ACT.toReview=a=>a.replace('g.send',{});
 const revOffer=()=>S.offers.find(o=>o.id==='review');
-const unlockOK=()=>revOffer().payWhen==='unlock'&&S.golfer.joined!==false;
-def('g.send',{code:'NG12',name:'Send for review',note:'Only what the coach can\'t see in the video: what the ball did and a short note. Club and camera angle are obvious once he watches. Pay now, or (if the coach allows it for his students) send free and pay to unlock the reply.',
- init:()=>({ball:'Thin',q:'Contact feels thin. Am I standing up through impact?',st:'form',pay:unlockOK()?'unlock':'now'}),
- render(a,p,f){const price=revOffer().price,ul=f.pay==='unlock';
+const unlockOK=()=>unlockOn();
+def('g.send',{code:'NG12',name:'Send for review',note:'Only what the coach can\'t see in the video: what the ball did and a short note. How you pay is the coach\'s rule: pay when you send, or send free and pay to unlock his reply.',
+ init:()=>({ball:'Thin',q:'Contact feels thin. Am I standing up through impact?',st:'form'}),
+ render(a,p,f){const price=revOffer().price,cr=(S.golfer.credits||{}).reviews||0,ul=!cr&&unlockOK();
   if(f.st==='proc')return SB()+`<div class="success" style="padding-top:240px"><div class="spin"></div><p class="t2" style="margin-top:16px">Uploading your swing${ul?'':' · paying '+money(price)}</p></div>`;
   return SB()+H1('Send your swing','',{x:true})+SCROLL(`<div class="pad"><div class="vid contain" style="height:220px;border-radius:18px">${VIDTAG()}</div>
   <div class="lbl">What did the ball do?</div><div class="pills">${['Straight','Slice','Hook','Thin','Fat','Push','Pull','Not sure'].map(c=>`<button class="pill sm ${f.ball===c?'on':''}" data-set="ball=${c}">${c}</button>`).join('')}</div>
   <div class="lbl">Note for Chiragh</div><textarea class="input" style="min-height:84px" data-f="q" aria-label="Note for Chiragh" placeholder="What are you working on, or what feels off?">${esc(f.q)}</textarea>
-  ${unlockOK()?`<div class="lbl">Payment</div><div class="paypick"><button class="${!ul?'on':''}" data-set="pay=now"><b>Pay now</b><span>${money(price)} · reply in 48 h or refunded</span></button><button class="${ul?'on':''}" data-set="pay=unlock"><b>Pay when he replies</b><span>Free to send · ${money(price)} to unlock the reply</span></button></div>`:''}
-  <div class="card flat" style="margin-top:12px;display:flex;gap:12px;align-items:center;padding:12px 14px">${coachAv('s')}<span class="grow"><span class="t1" style="display:block;font-size:14px">Chiragh Kumar</span><span class="t3">${ul?'You only pay if you want to see his reply':money(price)+' · reply within 48 h or you\'re refunded'}</span></span></div></div>`,102,'pb-bar')+ABAR('',`<button class="btn" data-act="sendSwing">${ul?'Send to Chiragh':'Pay '+money(price)+' and send'}</button>`)}});
-ACT.sendSwing=(a,_,L)=>{L.f.st='proc';a.paint(L);setTimeout(()=>{const f=L.f;const id=nid('R'),price=revOffer().price,ul=f.pay==='unlock';
- commit(()=>{S.reviews.unshift({id,sid:'sk',club:'Swing',ball:f.ball==='Not sure'?'':f.ball,q:f.q,price,paid:!ul,pay:ul?'unlock':'now',status:'sent',sent:'Today, 5:12 PM',due:'Mon 30 Nov, 5:12 PM',left:'48 h'});S.swings.unshift({id:nid('W'),club:'Swing',angle:'',when:'Today',rid:id});chatPush('sk',{k:'ev',ic:'play',t:'Swing sent for review',s:ul?'Pay to unlock the reply · '+money(price):money(price)+' paid'})},
-  {to:'coach',ic:'play',t:'Savdeep sent a swing',s:(ul?'Pays on unlock · ':'')+'“'+f.q.slice(0,40)+'…”',go:['c.reviewReq',{id}]});a.reset('g.swings');a.toast(ul?'Sent · free until you unlock the reply':'Sent · Chiragh replies within 48 h')},1300)};
+
+  <div class="card flat" style="margin-top:12px;display:flex;gap:12px;align-items:center;padding:12px 14px">${coachAv('s')}<span class="grow"><span class="t1" style="display:block;font-size:14px">Chiragh Kumar</span><span class="t3">${cr?'Uses 1 of your '+cr+' review credits':ul?'Free to send · '+money(price)+' to unlock his reply':money(price)+' · reply within 48 h or you\'re refunded'}</span></span></div></div>`,102,'pb-bar')+ABAR('',`<button class="btn" data-act="sendSwing">${cr||ul?'Send to Chiragh':'Pay '+money(price)+' and send'}</button>`)}});
+ACT.sendSwing=(a,_,L)=>{L.f.st='proc';a.paint(L);setTimeout(()=>{const f=L.f;const id=nid('R'),price=revOffer().price,cr=(S.golfer.credits||{}).reviews||0,ul=!cr&&unlockOK();
+ commit(()=>{if(cr)S.golfer.credits.reviews--;S.reviews.unshift({id,sid:'sk',club:'Swing',ball:f.ball==='Not sure'?'':f.ball,q:f.q,price,paid:!ul,pay:ul?'unlock':'now',status:'sent',sent:'Today, 5:12 PM',due:'Mon 30 Nov, 5:12 PM',left:'48 h'});S.swings.unshift({id:nid('W'),club:'Swing',angle:'',when:'Today',rid:id});chatPush('sk',{k:'ev',ic:'play',t:'Swing sent for review',s:cr?'Used 1 review credit':ul?'Pay to unlock the reply · '+money(price):money(price)+' paid'})},
+  {to:'coach',ic:'play',t:'Savdeep sent a swing',s:(cr?'Paid with a credit · ':ul?'Pays on unlock · ':'')+'“'+f.q.slice(0,40)+'…”',go:['c.reviewReq',{id}]});a.reset('g.swings');a.toast(ul?'Sent · free until you unlock the reply':'Sent · Chiragh replies within 48 h')},1300)};
 def('g.reply',{code:'NG13',name:'Review reply',note:'The coach\'s voice-over plays with the drawings in sync, then the demo clip shows the fix. Written summary underneath; one follow-up included.',
  init:()=>({playing:false,pos:0,demo:false,dpos:0}),
  render(a,p,f){const r=review(p.id);if(r.status==='sent')return SB()+H1('In review')+SCROLL(`<div class="pad"><div class="card" style="text-align:center;padding:24px"><span class="ico o" style="margin:0 auto;width:56px;height:56px;border-radius:18px">${ic('clock',24,2)}</span><div class="t1" style="font-size:17px;margin-top:12px">Chiragh has your swing</div><p class="t2">He replies by ${r.due}. ${r.paid===false?'You pay only if you want to watch his reply.':'If he doesn\'t, you\'re refunded automatically.'}</p></div><div class="lbl">Your note</div><div class="card">“${esc(r.q)}”${r.ball?`<div style="display:flex;gap:6px;margin-top:10px">${chip('Ball: '+r.ball.toLowerCase())}</div>`:''}</div></div>`,102);
@@ -1321,6 +1441,30 @@ ACT.cmpLink=(a,_,L)=>{const f=L.f;f.linked=!f.linked;f.playing=false;a.paint(L);
 ACT.cmpReset=(a,i,L)=>{L.f.pan[+i]={x:0,y:0,z:1};a.paint(L)};
 ACT.unlockReview=(a,id)=>{const r=review(id);const L=a.top();L.el.querySelector('.abar .btn').innerHTML='<span class="spin sm"></span>Paying '+money(r.price);
  setTimeout(()=>{commit(()=>{r.paid=true;r.watched=false;chatPush('sk',{k:'ev',ic:'card',t:'Swing review unlocked',s:money(r.price)+' paid'})},{to:'coach',ic:'card',t:'Savdeep unlocked your swing review',s:money(r.price)+' · in Monday\'s payout',go:['c.reviewReq',{id}]});a.toast('Unlocked · it\'s yours to keep')},1100)};
+/* ---- OFFER PAGE (L1): what you get, a real sample, how it works ---- */
+def('g.offer',{code:'NG03b',name:'Offer',note:'L1 from the coach profile. Sample first (what you actually get), then price, what\'s included, how it works and the rules. Action bar: Message | the one thing this offer does.',
+ render(a,p){const o=offer(p.id),pv=p.preview,c=S.coach.name.split(' ')[0];const how=HOW(o);
+  const cta=o.pack?`Buy for ${money(o.price)}`:o.kind==='live'?'Book this lesson':unlockOn()?'Send a swing · free':`Send a swing · ${money(o.price)}`;
+  const act=pv?'data-act="toastMsg" data-arg="Preview only"':o.pack?`data-act="buyPack" data-arg="${o.id}"`:o.kind==='live'?goA('g.book',{off:o.id}):goA('g.capture',{mode:'review'});
+  const facts=[...(o.kind==='live'?[['clock',o.dur+' min'+(o.pack?' each':'')],['pin',S.places.map(p=>p.short).join(' · ')]]:[['clock','Reply within '+(o.turn||48)+' h']]),['card',payLine(o)],...(o.kind==='live'&&!o.pack?[['refresh','Free cancellation until '+S.coach.rules.cancel+' before']]:[]),...(o.valid?[['cal','Use within '+o.valid]]:[])];
+  return `<div class="scroll-y pb-bar">
+  <div class="ohero">${o.sample?`<video src="${o.sample.src}#t=0.6" muted playsinline loop preload="auto"></video><button class="ohplay" data-act="ohPlay" aria-label="Play sample">${ic('play',26)}</button><div class="ohcap"><span class="otag">Sample · ${o.sample.dur}</span><span>${esc(o.sample.title)}${o.sample.consent?' · '+esc(o.sample.consent):''}</span></div>`:course(300,o.kind==='live'?'day':'sunset',250,150)}</div>
+  <div class="pad" style="margin-top:16px">
+   <div class="otype ${o.kind}">${ic(o.kind==='live'?'cal':'play',12,2.2)}${offerType(o)} · with ${c}</div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px"><h1 class="disp" style="margin:0;font-size:30px;line-height:1">${esc(o.name)}</h1><div class="opr big"><b>${money(o.price)}</b><span>${cad(o)}</span></div></div>
+   ${o.best?`<p class="obest" style="margin:10px 0 0;font-size:14.5px">Best for ${esc(o.best.charAt(0).toLowerCase()+o.best.slice(1))}</p>`:''}
+   <div class="lbl">What you get</div><div class="card oinc big">${(o.inc||[]).map(t=>`<span>${ic('check',16,2.6)}${esc(t)}</span>`).join('')}</div>
+   <div class="lbl">How it works</div><div class="card osteps">${how.map((h,i)=>`<div><span class="n">${i+1}</span><span><b>${esc(h[0])}</b><span>${esc(h[1])}</span></span></div>`).join('')}</div>
+   <div class="lbl">Good to know</div><div class="card ofacts">${facts.map(f=>`<div>${ic(f[0],16,2)}<span>${esc(f[1])}</span></div>`).join('')}</div>
+   ${o.kind==='online'&&!o.pack&&S.offers.find(x=>x.id==='rev4')?`<button class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center" ${pv?'':goA('g.offer',{id:'rev4'})}><span class="ico o">${ic('tag',18,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Sending a few?</span><span class="t2" style="display:block">4 reviews for ${money(offer('rev4').price)}, save ${money(o.price*4-offer('rev4').price)}</span></span>${CHEV}</button>`:''}
+  </div></div>
+  <div class="ohdr">${SB()}${H1(esc(o.name),pv?'':`<button class="cbtn glass" data-act="toastMsg" data-arg="Share sheet: fore.app/c/chiragh/${o.id}" aria-label="Share">${ic('share',19,2)}</button>`,{glass:true})}</div>
+  ${pv?`<div class="prev-banner" style="top:104px">${ic('eye',16,2)}Preview · this is what golfers see</div>`:''}
+  ${ABAR(`<button class="btn ghost" ${pv?'data-act="toastMsg" data-arg="Preview only"':goA('chat',{sid:'sk'})} aria-label="Message">${ic('msg',18,2)}</button>`,`<button class="btn" ${act}>${cta}</button>`)}`},
+ mount(a,L){const v=L.el.querySelector('.ohero video');if(v)v.addEventListener('click',()=>ACT.ohPlay(a,null,L))}});
+ACT.ohPlay=(a,_,L)=>{const v=L.el.querySelector('.ohero video'),b=L.el.querySelector('.ohplay');if(!v)return;if(v.paused){v.play().catch(()=>{});b.classList.add('hide')}else{v.pause();b.classList.remove('hide')}};
+ACT.buyPack=(a,id)=>{const o=offer(id);const L=a.top();const b=L.el.querySelector('.abar .btn:last-child');b.innerHTML='<span class="spin sm"></span>Paying '+money(o.price);
+ setTimeout(()=>{commit(()=>{S.golfer.credits=S.golfer.credits||{};const k=o.kind==='live'?'lessons':'reviews';S.golfer.credits[k]=(S.golfer.credits[k]||0)+o.pack;chatPush('sk',{k:'ev',ic:'card',t:o.name+' bought',s:money(o.price)+' paid · '+o.pack+' credits'})},{to:'coach',ic:'card',t:'Savdeep bought '+o.name,s:money(o.price)+' · in Monday’s payout',go:['c.student',{id:'sk'}]});a.back();a.toast(o.pack+' credits added · '+money(o.price)+' paid')},1100)};
 
 /* ================= BOOT ================= */
 function setView(v,keep){VIEW=v;$$('.seg-d button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#dev-coach').style.display=v==='golfer'?'none':'';$('#dev-golfer').style.display=v==='coach'?'none':'';fit()}

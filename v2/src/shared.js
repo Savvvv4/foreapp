@@ -78,3 +78,25 @@ function playerTick(L,sel,dur,onTick){clearInterval(L.pt);if(!L.f.playing)return
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 const swT=r=>r.club&&r.club!=='Swing'?r.club:'Swing';
+/* ---- offers: one anatomy everywhere (Skillest pattern): price + cadence, best for, what's included, sample, how it works ---- */
+const cad=o=>o.pack?`for ${o.pack} ${o.kind==='live'?'lessons':'reviews'}`:o.kind==='live'?'per lesson':'per swing';
+const offerType=o=>o.kind==='live'?(o.pack?'Lesson pack':'Live lesson'):(o.pack?'Review pack':'Swing review');
+const offerMeta=o=>o.kind==='live'?`${o.dur} min${o.pack?' each':''} · in person or online call`:`Reply within ${o.turn||48} h`;
+const unlockOn=()=>S.coach.reviewPay==='unlock';
+const payLine=o=>o.pack?'Pay when you buy · '+(o.kind==='live'?'each lesson uses one credit':'credits never expire'):o.kind==='live'?(o.pay==='now'?'Pay when you book':'Pay after the lesson'):unlockOn()?'Send free · pay to unlock the reply':'Pay when you send · refunded if no reply';
+const HOW=o=>{const c=S.coach.name.split(' ')[0];
+ if(o.pack)return o.kind==='live'?[['Buy the pack','You get '+o.pack+' lesson credits'],['Book whenever','Pick any free time, at any of '+c+'’s places'],['Each lesson uses a credit','Use them within '+(o.valid||'3 months')]]:[['Buy the pack','You get '+o.pack+' review credits'],['Send a swing when you need one','Film it, say what the ball did'],[c+' replies within '+(o.turn||48)+' h','Each reply uses one credit']];
+ if(o.kind==='live')return [['Pick a place and time',S.places.map(p=>p.short).join(', ')],[S.coach.rules.approve?c+' confirms':'It’s booked straight away',S.coach.rules.approve?'Usually within a few hours':'You get a confirmation'],[o.pay==='now'?'Pay when you book':'Pay after the lesson','Free cancellation until '+S.coach.rules.cancel+' before']];
+ return [['Film your swing','The camera guide helps you frame it'],['Say what the ball did','And add a short note'],[c+' replies within '+(o.turn||48)+' h','Voice-over, drawings and a demo of the fix'],[unlockOn()?'Pay to unlock the reply':'Pay when you send',unlockOn()?money(o.price)+' when you want to watch it. Sending is free':'Refunded automatically if he doesn’t reply']]};
+const OFFER_SUG={live:['One-to-one on the range','Swing filmed and analysed on the spot','Lesson notes in the app afterwards','A follow-up question in chat','Drills to practise at home','Launch monitor numbers','Full swing assessment','Your one priority to work on','A plan for your next 4 weeks'],
+ online:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary to reread','One follow-up question','Side by side with your last swing','A practice plan for the week','Credits never expire']};
+const offerCard=(o,attrs)=>`<button class="ocard" ${attrs}>
+ ${o.sample?`<span class="osamp"><video src="${o.sample.src}#t=0.6" muted playsinline preload="metadata"></video><span class="pl">${ic('play',16)}</span><span class="otag">Sample · ${o.sample.dur}</span></span>`:''}
+ <span class="obody"><span class="otype ${o.kind}">${ic(o.kind==='live'?'cal':'play',12,2.2)}${offerType(o)}</span>
+ <span class="otop"><span class="t1 onm">${esc(o.name)}</span><span class="opr"><b>${money(o.price)}</b><span>${cad(o)}</span></span></span>
+ ${o.best?`<span class="obest">Best for ${esc(o.best.charAt(0).toLowerCase()+o.best.slice(1))}</span>`:''}
+ <span class="oinc">${(o.inc||[]).slice(0,3).map(t=>`<span>${ic('check',14,2.6)}${esc(t)}</span>`).join('')}${(o.inc||[]).length>3?`<span class="more">+${o.inc.length-3} more</span>`:''}</span>
+ <span class="ofoot"><span>${offerMeta(o)}</span><span class="ogo">View ${ic('chev',14,2.4)}</span></span></span></button>`;
+
+/* L1 pages with a photo header: the header turns solid (and shows the title) once you scroll past the photo */
+document.addEventListener('scroll',e=>{const sc=e.target;if(!sc.classList||!sc.classList.contains('scroll-y'))return;const h=sc.parentElement&&sc.parentElement.querySelector(':scope>.ohdr');if(h)h.classList.toggle('solid',sc.scrollTop>220)},true);
