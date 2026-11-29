@@ -382,3 +382,9 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ps-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ps-two .pmeth{flex-direction:column;align-items:flex-start}
 .input.demo{display:flex;align-items:center;color:var(--ink);font-weight:600;letter-spacing:.02em}
 .ps-ok{display:flex;gap:6px;align-items:center;color:var(--green);font-size:13px;font-weight:600;margin:6px 4px 0}
+/* pay directly */
+.handoff{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 4px 8px}
+.hand-app{width:72px;height:72px;border-radius:22px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;animation:pop .5s var(--spring)}
+.dl{display:block;margin-top:10px;font-size:10.5px;color:var(--muted);word-break:break-all;background:var(--fill);border-radius:8px;padding:6px 8px;text-align:left}
+.qrbox{width:76px;height:76px;flex:none;display:block}.qrbox .qr{width:76px!important;height:76px!important;padding:5px}
+.opts3 .opt{margin-bottom:8px}

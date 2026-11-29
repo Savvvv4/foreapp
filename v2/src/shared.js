@@ -109,3 +109,16 @@ const myPlan=()=>S.golfer.plan&&offer(S.golfer.plan.id);
 const lessonCover=()=>{const p=S.golfer.plan,o=myPlan();if(o&&p.left.lessons>0)return {k:'plan',t:`Included in your plan · ${p.left.lessons} of ${o.lessons} left this month`};const c=(S.golfer.credits||{}).lessons||0;if(c>0)return {k:'credit',t:`Uses 1 of your ${c} lesson credits`};return null};
 const reviewCover=()=>{const p=S.golfer.plan,o=myPlan();if(o&&p.left.reviews>0)return {k:'plan',t:`Included in your plan · ${p.left.reviews} of ${o.reviews} left this month`};const c=(S.golfer.credits||{}).reviews||0;if(c>0)return {k:'credit',t:`Uses 1 of your ${c} review credits`};return null};
 const useCover=(cv,what)=>{if(!cv)return;if(cv.k==='plan')S.golfer.plan.left[what]--;else S.golfer.credits[what]--};
+
+/* ---- PAY THE COACH DIRECTLY: the app hands off to the golfer's own payment app with the amount and note filled in, the golfer taps "I've paid", the coach confirms. Money never touches Fore!. ---- */
+const DIRECT={upi:{n:'UPI',ic:'phone',ph:'name@bank',hint:'Opens GPay, PhonePe, Paytm or any UPI app with the amount filled in',cc:['IN']},
+ paypal:{n:'PayPal',ic:'globe',ph:'paypal.me/yourname',hint:'Opens PayPal with the amount filled in'},
+ venmo:{n:'Venmo',ic:'phone',ph:'@yourname',hint:'Opens Venmo with the amount filled in',cc:['US']},
+ revolut:{n:'Revolut',ic:'card',ph:'revolut.me/yourname',hint:'Opens Revolut with the amount filled in'},
+ wise:{n:'Wise',ic:'globe',ph:'wise.com/pay/me/yourname',hint:'Opens Wise with the amount filled in'},
+ bank:{n:'Bank transfer',ic:'bank',ph:'Bank · account number · IFSC / sort code / IBAN',hint:'Copy the details into your banking app'},
+ cash:{n:'Cash',ic:'cash',ph:'',hint:'Hand it over at your next lesson'}};
+const directLink=(k,v,amt,note)=>k==='upi'?`upi://pay?pa=${encodeURIComponent(v)}&pn=${encodeURIComponent(S.coach.name)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`:k==='paypal'?`https://${v}/${amt}INR`:k==='revolut'?`https://${v}`:k==='wise'?`https://${v}`:'';
+const directOn=()=>S.coach.payIn!=='app'&&S.coach.direct.length>0;
+const lcm=m=>m==='UPI'||m==='PayPal'?m:m.toLowerCase();
+const appOn=()=>S.coach.payIn!=='direct'&&S.coach.payouts;

@@ -73,6 +73,7 @@ function seed(){
  S={
   coach:{name:'Chiragh Kumar',first:'Chiragh',code:'CHK-4K2',link:'fore.app/c/chiragh',since:2014,pitch:'Simple, feel-first coaching for juniors and mid handicappers. Strike first, then distance.',
    specs:['Ball striking','Short game','Juniors','Course management'],payouts:false,bank:'HDFC Bank ••4821',onboarded:true,online:'fore',
+   payIn:'direct',direct:[{k:'upi',v:'chiragh@okhdfc'},{k:'bank',v:'HDFC Bank · 50100234564821 · HDFC0001234'},{k:'cash',v:''}],
    reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:'India',tz:'India time (IST)'},
   places:[{id:'dgc',name:'Delhi Golf Club',short:'Delhi GC',addr:'Dr Zakir Hussain Marg, New Delhi',color:'#ee7a2f'},{id:'qgc',name:'Qutab Golf Course',short:'Qutab',addr:'Lado Sarai, New Delhi',color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
   offers:[
@@ -123,6 +124,7 @@ let uid=100;const nid=p=>p+(uid++);
 const balance=sid=>S.lessons.filter(l=>l.sid===sid&&l.status!=='cancelled'&&(l.status==='done'||l.pay==='requested')&&(l.pay==='unpaid'||l.pay==='requested')).reduce((a,l)=>a+l.price,0);
 const toCollect=()=>S.lessons.filter(l=>l.status==='done'&&(l.pay==='unpaid'||l.pay==='requested')||l.pay==='requested');
 const golferDue=()=>S.lessons.filter(l=>l.sid==='sk'&&l.pay==='requested'&&l.status!=='cancelled');
+const toConfirm=()=>S.lessons.filter(l=>l.pay==='claimed');
 
 /* ---------- apps & router ---------- */
 const SCREENS={}, ACT={};
@@ -208,7 +210,7 @@ const H1=(title='',right='',opt={})=>`<div class="h1">${opt.noback?'<span style=
 const ABAR=(a,b)=>`<div class="abar">${a||''}${b||''}</div>`;
 const SHEET=(title,body,cta,opt={})=>`<div class="sheet"><div class="grab"></div><div class="sh">${opt.back?`<button class="cbtn" data-act="${opt.back}" aria-label="Back">${ic('back',18,2.2)}</button>`:`<button class="cbtn" data-close aria-label="Close">${ic('x',18,2.2)}</button>`}<div class="tt">${title}</div><div class="step">${opt.step||''}</div></div><div class="sbody">${body}</div>${cta?`<div class="cta">${cta}</div>`:''}</div>`;
 const chip=(t,c='mute')=>`<span class="chip ${c}">${t}</span>`;
-const payChip=l=>({unpaid:l.status==='done'?chip('Unpaid','due'):chip(S.offers.find(o=>o.id===l.offer)?.pay==='now'?'Pay now':'Pay after','mute'),requested:chip('Payment requested','due'),paid:chip('Paid','ok'),direct:chip('Paid directly'+(l.method?' · '+l.method.toLowerCase():''),'ok'),package:chip('Package credit','ok'),free:chip('Free','mute')}[l.pay]);
+const payChip=l=>({unpaid:l.status==='done'?chip('Unpaid','due'):chip(S.offers.find(o=>o.id===l.offer)?.pay==='now'?'Pay now':'Pay after','mute'),requested:chip('Payment requested','due'),claimed:chip('Paid · to confirm'+(l.method?' · '+l.method:''),'due'),paid:chip('Paid','ok'),direct:chip('Paid directly'+(l.method?' · '+l.method.toLowerCase():''),'ok'),package:chip('Package credit','ok'),free:chip('Free','mute')}[l.pay]);
 const stChip=l=>({confirmed:chip('Confirmed','ok'),requested:chip('Requested','mute'),done:chip('Done','ok'),cancelled:chip('Cancelled','red')}[l.status]);
 const placeDot=id=>`<span class="dot" style="background:${place(id).color}"></span>`;
 const course=(h=214,v='dusk',fx=300,sx=318)=>{const sky={sunset:['#f3c8a0','#ee8a45'],day:['#e9e1d4','#d9cbb6'],dusk:['#f0b386','#d8692a']}[v];const id='g'+Math.random().toString(36).slice(2,7);
@@ -230,6 +232,7 @@ const FLOWS=[
  {k:'g',t:'Analyse my own swing',d:'Analyser with drawing tools',start:['golfer','g.swings'],steps:[['g.capture','Filming guide'],['g.analyse','Analyser (L3)']]},
  {k:'g',t:'Compare two swings',d:'Side by side or stacked → line up → link',start:['golfer','g.compare'],steps:[['g.compare','Compare (L3)']]},
  {k:'b',t:'Send free, pay to unlock',d:'Coach picks pay to unlock → golfer sends free → unlocks the reply',start:['both','c.offers','g.swings'],steps:[['c.offers','Coach: how golfers pay for reviews'],['g.swings','Swings: locked reply'],['g.reply','Unlock for ₹500'],['c.reviewReq','Coach sees it paid']]},
+ {k:'b',t:'Pay the coach directly',d:'Golfer pays by UPI in one tap → says paid → coach confirms',start:['both','c.money','g.home'],prep:()=>{const l=lesson('L9');if(l)l.pay='requested'},steps:[['g.pay','Pay sheet · directly'],['c.confirmPay','Coach: did it arrive?'],['c.directPay','Coach: how golfers pay you']]},
  {k:'b',t:'Start a monthly plan',d:'Golfer subscribes → books from the plan → coach sees it',start:['both','c.offers','g.coach'],steps:[['g.offer','Plan page'],['g.plan','Your plan: what’s left'],['g.book','Book · included in plan'],['g.planCancel','Pause or cancel'],['c.offerEdit','Coach: build a plan']]},
  {k:'b',t:'Offers: show what you get',d:'Coach builds an offer with a sample → golfer reads it and books',start:['both','c.offers','g.coach'],steps:[['c.offers','Coach: offers'],['c.offerEdit','Edit offer: included + sample'],['c.offerPreview','Preview as golfer'],['g.coach','Golfer: offer cards'],['g.offer','Offer page'],['g.book','Book it']]},
  {k:'c',t:'Send a video lesson',d:'Coach records a drill → lands in golfer Swings',start:['both','c.student','g.swings'],sp:{id:'sk'},steps:[['c.videoLesson','Video lesson sheet'],['g.video','Golfer watches']]},
