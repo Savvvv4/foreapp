@@ -367,3 +367,18 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .plan-ed{display:flex;flex-direction:column;gap:14px;padding:14px 16px}
 .plan-ed>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .plan-ed .pills{flex-wrap:nowrap}
+/* payout setup */
+.ps-top{display:flex;align-items:center;gap:12px;padding:6px 16px}
+.ps-prog{flex:1;display:flex;gap:4px}.ps-prog i{flex:1;height:4px;border-radius:2px;background:var(--fill2,#e4dfd6)}.ps-prog i.on{background:var(--ink)}
+.ps-body{position:absolute;left:0;right:0;top:104px;bottom:110px;overflow-y:auto;padding:8px 18px 20px;scrollbar-width:none}
+.ps-body::-webkit-scrollbar{display:none}
+.ps-h{font:800 28px/1.05 var(--disp);font-stretch:75%;text-transform:uppercase;margin:6px 2px 8px}
+.ps-p{font-size:15px;color:var(--muted);margin:0 2px 16px;line-height:1.45}
+.ps-cta{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 34px;background:linear-gradient(transparent,var(--cream) 30%)}
+.opt.flat{box-shadow:none;border-bottom:1px solid var(--sep,#0000000d)}
+.flag{font-size:24px;width:34px;text-align:center}
+.pmeth{display:flex;gap:12px;align-items:center;width:100%;background:var(--paper);border-radius:18px;padding:14px;border:2px solid transparent;box-shadow:var(--shadow);text-align:left}
+.pmeth.on{border-color:var(--ink)}
+.ps-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ps-two .pmeth{flex-direction:column;align-items:flex-start}
+.input.demo{display:flex;align-items:center;color:var(--ink);font-weight:600;letter-spacing:.02em}
+.ps-ok{display:flex;gap:6px;align-items:center;color:var(--green);font-size:13px;font-weight:600;margin:6px 4px 0}
