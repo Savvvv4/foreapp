@@ -71,14 +71,20 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const relDay=s=>{const d=pdate(s),t=D(2026,11,28);const n=Math.round((d-t)/864e5);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':fdate(s)};
 
 /* ---------- shared store ---------- */
-let S;let COACH_CC='IN';
+let S;let COACH_CC='GB',COACH_FRESH=true;
+/* everything that changes with the coach's country: time zone, phone format, clubs, city */
+const LOC={IN:{tz:'India time (IST)',ph:'+91',f:'🇮🇳',n:'India',num:'98765 43210',cnum:'98765 01234',city:'New Delhi',pl:[['Delhi Golf Club','Delhi GC','Dr Zakir Hussain Marg, New Delhi'],['Qutab Golf Course','Qutab','Lado Sarai, New Delhi']],sugg:['Delhi Golf Club','Delhi Golf Club · Driving range','DLF Golf & Country Club','Qutab Golf Course','Classic Golf Resort'],cred:'PGA of India, Level 2'},
+ GB:{tz:'UK time (GMT)',ph:'+44',f:'🇬🇧',n:'United Kingdom',num:'7700 900123',cnum:'7700 900456',city:'London',pl:[['Richmond Park Golf','Richmond Park','Roehampton Gate, London SW15'],['Mill Hill Golf Club','Mill Hill','Barnet Way, London NW7']],sugg:['Richmond Park Golf','Mill Hill Golf Club','Brent Valley Golf Course','Dukes Meadows Golf','Wentworth Club'],cred:'PGA Professional (UK)'},
+ US:{tz:'Eastern time (ET)',ph:'+1',f:'🇺🇸',n:'United States',num:'(212) 555 0143',cnum:'(212) 555 0177',city:'New York',pl:[['Chelsea Piers Golf','Chelsea Piers','Pier 59, New York'],['Van Cortlandt Park Golf','Van Cortlandt','Bronx, New York']],sugg:['Chelsea Piers Golf','Van Cortlandt Park Golf','Randall’s Island Golf Center','Dyker Beach Golf Course'],cred:'PGA of America Member'},
+ DE:{tz:'German time (CET)',ph:'+49',f:'🇩🇪',n:'Germany',num:'1512 3456789',cnum:'1512 3456700',city:'Munich',pl:[['Golfclub München-Riem','Riem','Graf-Lehndorff-Str., München'],['Golfpark Gut Häusern','Gut Häusern','Markt Indersdorf']],sugg:['Golfclub München-Riem','Golfpark Gut Häusern','Golfanlage Thailing','Golfclub Feldafing'],cred:'PGA of Germany'}};
+const loc=()=>LOC[(typeof S!=='undefined'&&S&&S.coach&&S.coach.cc)||COACH_CC];
 function seed(){
  S={
   coach:{name:'Chiragh Kumar',first:'Chiragh',code:'CHK-4K2',link:'fore.app/c/chiragh',since:2014,pitch:'Simple, feel-first coaching for juniors and mid handicappers. Strike first, then distance.',
    specs:['Ball striking','Short game','Juniors','Course management'],payouts:false,bank:'HDFC Bank ••4821',onboarded:true,online:'fore',
-   cc:COACH_CC,payIn:'direct',direct:(()=>{try{return JSON.parse(JSON.stringify(DIRECT_SEED[COACH_CC]))}catch(e){return null}})(),
-   reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:'India',tz:'India time (IST)'},
-  places:[{id:'dgc',name:'Delhi Golf Club',short:'Delhi GC',addr:'Dr Zakir Hussain Marg, New Delhi',color:'#ee7a2f'},{id:'qgc',name:'Qutab Golf Course',short:'Qutab',addr:'Lado Sarai, New Delhi',color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
+   cc:COACH_CC,payIn:'direct',direct:COACH_FRESH?[]:(()=>{try{return JSON.parse(JSON.stringify(DIRECT_SEED[COACH_CC]))}catch(e){return null}})(),
+   reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:LOC[COACH_CC].n,tz:LOC[COACH_CC].tz},
+  places:[{id:'dgc',name:LOC[COACH_CC].pl[0][0],short:LOC[COACH_CC].pl[0][1],addr:LOC[COACH_CC].pl[0][2],color:'#ee7a2f'},{id:'qgc',name:LOC[COACH_CC].pl[1][0],short:LOC[COACH_CC].pl[1][1],addr:LOC[COACH_CC].pl[1][2],color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
   offers:[
    {id:'plan1',kind:'plan',name:'Monthly',price:4999,lessons:1,reviews:2,min:1,carry:false,best:'Keeping your game ticking over',inc:['1 lesson a month, 60 min','2 swing reviews a month','Message Chiragh any time','Lesson notes after every lesson']},
    {id:'plan2',kind:'plan',name:'Monthly Plus',price:8999,lessons:2,reviews:4,min:3,carry:true,popular:true,best:'Making a real change this season',inc:['2 lessons a month, 60 min','4 swing reviews a month','Message Chiragh any time','A practice plan every week','Priority booking'],sample:{src:'assets/sample-demo.mp4',title:'What a month looks like',dur:'0:41'}},
@@ -87,7 +93,7 @@ function seed(){
    {id:'pack5',kind:'live',pack:5,name:'5-lesson pack',dur:60,price:16000,pay:'now',valid:'3 months',best:'Steady progress over a season',inc:['5 one-to-one lessons, 60 min','Book any free time','Lesson notes after each one','Save ₹1,500']},
    {id:'review',kind:'online',name:'Swing review',price:500,turn:48,best:'A quick fix between lessons',inc:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary to reread','One follow-up question'],sample:{src:'assets/sample-swing.mp4',title:'7-iron · pull',dur:'1:42',from:'R0',consent:'Shared with Savdeep’s permission'}},
    {id:'rev4',kind:'online',pack:4,name:'4 reviews',price:1800,turn:48,best:'Working on one change over a month',inc:['4 swing reviews','Credits never expire','Same reply as a single review']}],
-  students:[{id:'sk',name:'Savdeep Kadian',ini:'SK',cls:'sand',status:'active',level:'Mid handicap',since:'Nov 2026',phone:'+91 98765 43210'},
+  students:[{id:'sk',name:'Savdeep Kadian',ini:'SK',cls:'sand',status:'active',level:'Mid handicap',since:'Nov 2026',phone:LOC[COACH_CC].ph+' '+LOC[COACH_CC].num},
    {id:'it',name:'Itish',ini:'I',cls:'o',status:'active',level:'Beginner',since:'Oct 2026'},{id:'mp',name:'Meera Pillai',ini:'MP',cls:'ink',status:'active',level:'Junior · 14',since:'Sep 2026'},
    {id:'rm',name:'Rohan Malhotra',ini:'RM',cls:'',status:'active',level:'Handicap 18',since:'Aug 2026'},{id:'gb',name:'Golfer B',ini:'GB',cls:'ink',status:'invited',level:'',since:''}],
   lessons:[
@@ -235,7 +241,8 @@ const FLOWS=[
  {k:'g',t:'Analyse my own swing',d:'Analyser with drawing tools',start:['golfer','g.swings'],steps:[['g.capture','Filming guide'],['g.analyse','Analyser (L3)']]},
  {k:'g',t:'Compare two swings',d:'Side by side or stacked → line up → link',start:['golfer','g.compare'],steps:[['g.compare','Compare (L3)']]},
  {k:'b',t:'Send free, pay to unlock',d:'Coach picks pay to unlock → golfer sends free → unlocks the reply',start:['both','c.offers','g.swings'],steps:[['c.offers','Coach: how golfers pay for reviews'],['g.swings','Swings: locked reply'],['g.reply','Unlock for ₹500'],['c.reviewReq','Coach sees it paid']]},
- {k:'b',t:'Pay the coach directly',d:'Golfer pays by UPI in one tap → says paid → coach confirms',start:['both','c.money','g.home'],prep:()=>{const l=lesson('L9');if(l)l.pay='requested'},steps:[['g.pay','Pay sheet · directly'],['c.confirmPay','Coach: did it arrive?'],['c.directPay','Coach: how golfers pay you']]},
+ {k:'c',t:'Set up how you get paid',d:'UK coach: directly (bank, SumUp link with Apple Pay) and/or in the app',start:['coach','c.today'],steps:[['c.getPaid','How you get paid'],['c.directPay','Directly: add bank, SumUp…'],['c.payoutSetup','In the app: payouts']]},
+ {k:'b',t:'Pay the coach directly',d:'Golfer pays by UPI in one tap → says paid → coach confirms',start:['both','c.money','g.home'],prep:()=>{const l=lesson('L9');if(l)l.pay='requested';if(!S.coach.direct.length)S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[S.coach.cc]))},steps:[['g.pay','Pay sheet · directly'],['c.confirmPay','Coach: did it arrive?'],['c.directPay','Coach: how golfers pay you']]},
  {k:'b',t:'Start a monthly plan',d:'Golfer subscribes → books from the plan → coach sees it',start:['both','c.offers','g.coach'],steps:[['g.offer','Plan page'],['g.plan','Your plan: what’s left'],['g.book','Book · included in plan'],['g.planCancel','Pause or cancel'],['c.offerEdit','Coach: build a plan']]},
  {k:'b',t:'Offers: show what you get',d:'Coach builds an offer with a sample → golfer reads it and books',start:['both','c.offers','g.coach'],steps:[['c.offers','Coach: offers'],['c.offerEdit','Edit offer: included + sample'],['c.offerPreview','Preview as golfer'],['g.coach','Golfer: offer cards'],['g.offer','Offer page'],['g.book','Book it']]},
  {k:'c',t:'Send a video lesson',d:'Coach records a drill → lands in golfer Swings',start:['both','c.student','g.swings'],sp:{id:'sk'},steps:[['c.videoLesson','Video lesson sheet'],['g.video','Golfer watches']]},

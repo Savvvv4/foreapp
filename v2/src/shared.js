@@ -121,20 +121,21 @@ const DIRECT={
  zelle:{n:'Zelle',ic:'bank',ph:'email or US mobile number',lab:'Zelle email or phone',pre:false,app:'your bank app',hint:'Zelle lives inside your bank app. We copy the email and amount for you; paste them in Send with Zelle.',link:()=>''},
  revolut:{n:'Revolut',ic:'card',ph:'revolut.me/username',lab:'Revolut.me link',pre:false,app:'Revolut',hint:'Revolut opens on the coach’s profile. We copy the amount for you to paste in.',link:v=>`https://${v.replace(/^https?:\/\//,'')}`},
  wise:{n:'Wise',ic:'globe',ph:'wise.com/pay/me/username',lab:'Wise link',pre:false,app:'Wise',hint:'Wise opens on the coach’s account. We copy the amount for you to paste in.',link:v=>`https://${v.replace(/^https?:\/\//,'')}`},
+ paylink:{n:'Payment link',ic:'card',ph:'pay.sumup.com/b2c/… or square.link/u/…',lab:'Your SumUp, Square, Stripe or Zettle link',pre:true,app:'the coach’s checkout',hint:'Opens the coach’s own checkout (SumUp, Square, Stripe or Zettle) with the amount filled in. Pay with Apple Pay, Google Pay or card.',link:(v,amt)=>`https://${v.replace(/^https?:\/\//,'')}?amount=${amt}`},
  bank:{n:'Bank transfer',ic:'bank',ph:'',lab:'Bank details',pre:false,app:'your banking app',hint:'Copy the details into your banking app. Add the reference so the coach can match it.',link:()=>''},
  cash:{n:'Cash',ic:'cash',ph:'',lab:'',pre:false,app:'',hint:'Hand it over at your next lesson.',link:()=>''}};
 /* each country's bank fields (what golfers need to send a transfer) */
 const BANKF={IN:['Account name','Bank','Account number','IFSC'],US:['Account name','Bank','Routing number','Account number'],GB:['Account name','Bank','Sort code','Account number'],DE:['Account name','Bank','IBAN','BIC']};
 /* the usual ways coaches get paid in each country, shown first when they add one */
-const DIRECT_BY={IN:['upi','bank','cash','paypal','wise'],US:['venmo','cashapp','zelle','bank','cash','paypal'],GB:['bank','monzo','revolut','paypal','cash','wise'],DE:['bank','paypal','revolut','wise','cash']};
+const DIRECT_BY={IN:['upi','bank','cash','paypal','wise'],US:['venmo','cashapp','zelle','paylink','bank','cash','paypal'],GB:['bank','paylink','monzo','revolut','paypal','cash','wise'],DE:['bank','paylink','paypal','revolut','wise','cash']};
 const DIRECT_SEED={IN:[{k:'upi',v:'chiragh@okhdfc'},{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'HDFC Bank','Account number':'50100234564821','IFSC':'HDFC0001234'}},{k:'cash',v:''}],
  US:[{k:'venmo',v:'@chiragh-golf'},{k:'cashapp',v:'$chiraghgolf'},{k:'zelle',v:'chiragh.golf@gmail.com'},{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Chase','Routing number':'021000021','Account number':'000123456789'}},{k:'cash',v:''}],
- GB:[{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Barclays','Sort code':'20-00-00','Account number':'55779911'}},{k:'monzo',v:'monzo.me/chiraghgolf'},{k:'revolut',v:'revolut.me/chiraghk'},{k:'cash',v:''}],
+ GB:[{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Barclays','Sort code':'20-00-00','Account number':'55779911'}},{k:'paylink',v:'pay.sumup.com/b2c/QCHIRAGH'},{k:'monzo',v:'monzo.me/chiraghgolf'},{k:'revolut',v:'revolut.me/chiraghk'},{k:'cash',v:''}],
  DE:[{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Commerzbank','IBAN':'DE89 3704 0044 0532 0130 00','BIC':'COBADEFFXXX'}},{k:'paypal',v:'paypal.me/chiraghgolf'},{k:'revolut',v:'revolut.me/chiraghk'},{k:'cash',v:''}]};
-if(!S.coach.direct)S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[S.coach.cc]));
+if(!S.coach.direct)S.coach.direct=COACH_FRESH?[]:JSON.parse(JSON.stringify(DIRECT_SEED[S.coach.cc]));
 /* demo: move the coach to another country (currency, payment apps and bank fields follow) */
-const setCoachCountry=cc=>{COACH_CC=cc;S.coach.cc=cc;S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[cc]));S.coach.payIn=S.coach.payouts?'both':'direct'};
-const directSub=x=>x.k==='cash'?'At your next lesson':x.k==='bank'?`${x.v.Bank} ••${String(x.v['Account number']||x.v.IBAN||'').replace(/\s/g,'').slice(-4)}`:x.v;
+const setCoachCountry=(cc,fresh)=>{COACH_CC=cc;COACH_FRESH=!!fresh;S.coach.cc=cc;S.coach.direct=fresh?[]:JSON.parse(JSON.stringify(DIRECT_SEED[cc]));S.coach.payIn=S.coach.payouts?'both':'direct';const L=LOC[cc];S.coach.tz=L.tz;S.coach.country=L.n;[0,1].forEach(i=>{const p=S.places[i];if(p){p.name=L.pl[i][0];p.short=L.pl[i][1];p.addr=L.pl[i][2]}});const sk=S.students.find(x=>x.id==='sk');if(sk)sk.phone=L.ph+' '+L.num};
+const directSub=x=>x.k==='cash'?'At your next lesson':x.k==='paylink'?'Apple Pay · Google Pay · card':x.k==='bank'?`${x.v.Bank} ••${String(x.v['Account number']||x.v.IBAN||'').replace(/\s/g,'').slice(-4)}`:x.v;
 const directLink=(k,v,amt,note)=>DIRECT[k].link(v,amt,note);
 const payRef=ids=>'FORE-'+ids.map(i=>String(i).replace(/\D/g,'')).join('-');
 /* SEPA "EPC" QR payload: euro-area banking apps scan it and fill in name, IBAN, amount and reference */
