@@ -51,7 +51,8 @@ startFlow=function(i){_startFlow(i);const f=FLOWS[i];let r=f.start[0];
  closeMenu();setTimeout(()=>switchTo(r),200);};
 
 /* demo menu */
-function openMenu(){const d=$('#dm');d.classList.add('open');requestAnimationFrame(()=>d.classList.add('show'));paintSwitcher()}
+function paintCC(){$$('#ccpick [data-cc]').forEach(b=>b.classList.toggle('on',b.dataset.cc===S.coach.cc))}
+function openMenu(){paintCC();const d=$('#dm');d.classList.add('open');requestAnimationFrame(()=>d.classList.add('show'));paintSwitcher()}
 function closeMenu(){const d=$('#dm');d.classList.remove('show');setTimeout(()=>d.classList.remove('open'),420)}
 
 /* draggable switcher: tap = switch, drag = move it out of the way */
@@ -75,10 +76,13 @@ function boot(){
  $('.swap').innerHTML=ic('flip',12,2.4);$('#swMenu').innerHTML=ic('more',20,2.2);$('#dmx').innerHTML=ic('x',18,2.2);
  $('#pick').innerHTML=['coach','golfer'].map(r=>`<button data-pick="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${r==='coach'?'I’m the coach':'I’m the golfer'}</b><span>${PEOPLE[r].name} · ${PEOPLE[r].desc.charAt(0).toLowerCase()+PEOPLE[r].desc.slice(1)}</span></span><span class="go">${ic('chev',20,2.4)}</span></button>`).join('');
  $('#pick').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;switchTo(b.dataset.pick,true);store.set('seen','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
+ $('#ccpick').innerHTML=Object.entries(REG).map(([k,r])=>`<button class="pill sm" data-cc="${k}">${r.f} ${r.n}</button>`).join('');
+ $('#ccpick').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;setCoachCountry(b.dataset.cc);paintCC();APPS.coach.refresh();APPS.golfer.refresh();APPS[ACTIVE].toast('Chiragh now coaches in '+REG[b.dataset.cc].n)};
+ paintCC();
  $('#roles').onclick=e=>{const b=e.target.closest('[data-role]');if(!b)return;closeMenu();setTimeout(()=>switchTo(b.dataset.role),220)};
  $('#dm').addEventListener('click',e=>{if(e.target.closest('[data-dmclose]'))closeMenu()});
  $('#rev').onclick=()=>{REVEAL=!REVEAL;$('#rev').classList.toggle('on',REVEAL);$$('.phone').forEach(p=>p.classList.toggle('reveal',REVEAL))};
- const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{o();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
+ const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{o();paintCC();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
  mountSwitcher();
  // on full-screen tools (analyser, compare, studio, camera) tuck the switcher up over the video so it never covers the controls
  setInterval(()=>{const ls=$('#app-'+ACTIVE).querySelectorAll('.layer');const t=ls[ls.length-1];$('#sw').classList.toggle('tuck',!!t&&t.classList.contains('lv-full'))},250);

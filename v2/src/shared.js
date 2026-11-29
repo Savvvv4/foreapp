@@ -110,15 +110,35 @@ const lessonCover=()=>{const p=S.golfer.plan,o=myPlan();if(o&&p.left.lessons>0)r
 const reviewCover=()=>{const p=S.golfer.plan,o=myPlan();if(o&&p.left.reviews>0)return {k:'plan',t:`Included in your plan · ${p.left.reviews} of ${o.reviews} left this month`};const c=(S.golfer.credits||{}).reviews||0;if(c>0)return {k:'credit',t:`Uses 1 of your ${c} review credits`};return null};
 const useCover=(cv,what)=>{if(!cv)return;if(cv.k==='plan')S.golfer.plan.left[what]--;else S.golfer.credits[what]--};
 
-/* ---- PAY THE COACH DIRECTLY: the app hands off to the golfer's own payment app with the amount and note filled in, the golfer taps "I've paid", the coach confirms. Money never touches Fore!. ---- */
-const DIRECT={upi:{n:'UPI',ic:'phone',ph:'name@bank',hint:'Opens GPay, PhonePe, Paytm or any UPI app with the amount filled in',cc:['IN']},
- paypal:{n:'PayPal',ic:'globe',ph:'paypal.me/yourname',hint:'Opens PayPal with the amount filled in'},
- venmo:{n:'Venmo',ic:'phone',ph:'@yourname',hint:'Opens Venmo with the amount filled in',cc:['US']},
- revolut:{n:'Revolut',ic:'card',ph:'revolut.me/yourname',hint:'Opens Revolut with the amount filled in'},
- wise:{n:'Wise',ic:'globe',ph:'wise.com/pay/me/yourname',hint:'Opens Wise with the amount filled in'},
- bank:{n:'Bank transfer',ic:'bank',ph:'Bank · account number · IFSC / sort code / IBAN',hint:'Copy the details into your banking app'},
- cash:{n:'Cash',ic:'cash',ph:'',hint:'Hand it over at your next lesson'}};
-const directLink=(k,v,amt,note)=>k==='upi'?`upi://pay?pa=${encodeURIComponent(v)}&pn=${encodeURIComponent(S.coach.name)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`:k==='paypal'?`https://${v}/${amt}INR`:k==='revolut'?`https://${v}`:k==='wise'?`https://${v}`:'';
+/* ---- PAY THE COACH DIRECTLY: the app hands off to the golfer's own payment app with the coach's account, amount and note filled in (UPI, Venmo, Cash App, PayPal, Monzo). Where an app can't be prefilled (Zelle, Revolut, Wise) we copy the details and open it. Bank transfers get the country's fields, copy buttons, a reference, and a scan-to-pay code where banks support one (SEPA in the euro area). ---- */
+const enc=encodeURIComponent;
+const DIRECT={
+ upi:{n:'UPI',ic:'phone',ph:'name@bank',lab:'UPI ID',pre:true,app:'your UPI app',hint:'GPay, PhonePe, Paytm or any UPI app opens with everything filled in. Choose your bank and enter your PIN.',link:(v,amt,note)=>`upi://pay?pa=${enc(v)}&pn=${enc(S.coach.name)}&am=${amt}&cu=INR&tn=${enc(note)}`},
+ venmo:{n:'Venmo',ic:'phone',ph:'@username',lab:'Venmo username',pre:true,app:'Venmo',hint:'Venmo opens with the amount and note filled in. Just tap Pay.',link:(v,amt,note)=>`venmo://paycharge?txn=pay&recipients=${enc(v.replace(/^@/,''))}&amount=${amt}&note=${enc(note)}`},
+ cashapp:{n:'Cash App',ic:'cash',ph:'$cashtag',lab:'$Cashtag',pre:true,app:'Cash App',hint:'Cash App opens with the amount filled in. Just tap Pay.',link:(v,amt)=>`https://cash.app/${enc(v.startsWith('$')?v:'$'+v)}/${amt}`},
+ paypal:{n:'PayPal',ic:'globe',ph:'paypal.me/username',lab:'PayPal.me link',pre:true,app:'PayPal',hint:'PayPal opens with the amount filled in. Choose Friends and family if you can, to avoid fees.',link:(v,amt)=>`https://${v.replace(/^https?:\/\//,'')}/${amt}${reg().cur}`},
+ monzo:{n:'Monzo',ic:'card',ph:'monzo.me/username',lab:'Monzo.me link',pre:true,app:'Monzo',hint:'Monzo opens with the amount and note filled in.',link:(v,amt,note)=>`https://${v.replace(/^https?:\/\//,'')}/${amt}?d=${enc(note)}`},
+ zelle:{n:'Zelle',ic:'bank',ph:'email or US mobile number',lab:'Zelle email or phone',pre:false,app:'your bank app',hint:'Zelle lives inside your bank app. We copy the email and amount for you; paste them in Send with Zelle.',link:()=>''},
+ revolut:{n:'Revolut',ic:'card',ph:'revolut.me/username',lab:'Revolut.me link',pre:false,app:'Revolut',hint:'Revolut opens on the coach’s profile. We copy the amount for you to paste in.',link:v=>`https://${v.replace(/^https?:\/\//,'')}`},
+ wise:{n:'Wise',ic:'globe',ph:'wise.com/pay/me/username',lab:'Wise link',pre:false,app:'Wise',hint:'Wise opens on the coach’s account. We copy the amount for you to paste in.',link:v=>`https://${v.replace(/^https?:\/\//,'')}`},
+ bank:{n:'Bank transfer',ic:'bank',ph:'',lab:'Bank details',pre:false,app:'your banking app',hint:'Copy the details into your banking app. Add the reference so the coach can match it.',link:()=>''},
+ cash:{n:'Cash',ic:'cash',ph:'',lab:'',pre:false,app:'',hint:'Hand it over at your next lesson.',link:()=>''}};
+/* each country's bank fields (what golfers need to send a transfer) */
+const BANKF={IN:['Account name','Bank','Account number','IFSC'],US:['Account name','Bank','Routing number','Account number'],GB:['Account name','Bank','Sort code','Account number'],DE:['Account name','Bank','IBAN','BIC']};
+/* the usual ways coaches get paid in each country, shown first when they add one */
+const DIRECT_BY={IN:['upi','bank','cash','paypal','wise'],US:['venmo','cashapp','zelle','bank','cash','paypal'],GB:['bank','monzo','revolut','paypal','cash','wise'],DE:['bank','paypal','revolut','wise','cash']};
+const DIRECT_SEED={IN:[{k:'upi',v:'chiragh@okhdfc'},{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'HDFC Bank','Account number':'50100234564821','IFSC':'HDFC0001234'}},{k:'cash',v:''}],
+ US:[{k:'venmo',v:'@chiragh-golf'},{k:'cashapp',v:'$chiraghgolf'},{k:'zelle',v:'chiragh.golf@gmail.com'},{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Chase','Routing number':'021000021','Account number':'000123456789'}},{k:'cash',v:''}],
+ GB:[{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Barclays','Sort code':'20-00-00','Account number':'55779911'}},{k:'monzo',v:'monzo.me/chiraghgolf'},{k:'revolut',v:'revolut.me/chiraghk'},{k:'cash',v:''}],
+ DE:[{k:'bank',v:{'Account name':'Chiragh Kumar','Bank':'Commerzbank','IBAN':'DE89 3704 0044 0532 0130 00','BIC':'COBADEFFXXX'}},{k:'paypal',v:'paypal.me/chiraghgolf'},{k:'revolut',v:'revolut.me/chiraghk'},{k:'cash',v:''}]};
+if(!S.coach.direct)S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[S.coach.cc]));
+/* demo: move the coach to another country (currency, payment apps and bank fields follow) */
+const setCoachCountry=cc=>{COACH_CC=cc;S.coach.cc=cc;S.coach.direct=JSON.parse(JSON.stringify(DIRECT_SEED[cc]));S.coach.payIn=S.coach.payouts?'both':'direct'};
+const directSub=x=>x.k==='cash'?'At your next lesson':x.k==='bank'?`${x.v.Bank} ••${String(x.v['Account number']||x.v.IBAN||'').replace(/\s/g,'').slice(-4)}`:x.v;
+const directLink=(k,v,amt,note)=>DIRECT[k].link(v,amt,note);
+const payRef=ids=>'FORE-'+ids.map(i=>String(i).replace(/\D/g,'')).join('-');
+/* SEPA "EPC" QR payload: euro-area banking apps scan it and fill in name, IBAN, amount and reference */
+const epc=(b,amt,ref)=>['BCD','002','1','SCT',b.BIC,b['Account name'],b.IBAN.replace(/\s/g,''),'EUR'+amt.toFixed(2),'','',ref].join('\n');
 const directOn=()=>S.coach.payIn!=='app'&&S.coach.direct.length>0;
-const lcm=m=>m==='UPI'||m==='PayPal'?m:m.toLowerCase();
+const lcm=m=>['UPI','PayPal','Venmo','Cash App','Zelle','Revolut','Wise','Monzo'].includes(m)?m:m.toLowerCase();
 const appOn=()=>S.coach.payIn!=='direct'&&S.coach.payouts;

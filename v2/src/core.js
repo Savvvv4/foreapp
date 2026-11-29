@@ -53,7 +53,10 @@ const IC = {
 };
 const ic=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const REG={IN:{n:'India',f:'🇮🇳',cur:'INR',sym:'₹',rate:1,loc:'en-IN',cn:'Indian rupee'},US:{n:'United States',f:'🇺🇸',cur:'USD',sym:'$',rate:1/84,loc:'en-US',cn:'US dollar'},GB:{n:'United Kingdom',f:'🇬🇧',cur:'GBP',sym:'£',rate:1/106,loc:'en-GB',cn:'Pound sterling'},DE:{n:'Germany',f:'🇩🇪',cur:'EUR',sym:'€',rate:1/90,loc:'de-DE',cn:'Euro'}};
+const reg=()=>REG[(typeof S!=='undefined'&&S&&S.coach&&S.coach.cc)||'IN'];
+const amtOf=n=>{const r=reg();return r.rate===1?n:Math.round(n*r.rate)};
+const money=n=>{const r=reg();return r.sym+Number(amtOf(n)).toLocaleString(r.loc)};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ---------- dates: prototype "now" is Sat 28 Nov 2026, 5:11 PM ---------- */
@@ -68,12 +71,12 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const relDay=s=>{const d=pdate(s),t=D(2026,11,28);const n=Math.round((d-t)/864e5);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':fdate(s)};
 
 /* ---------- shared store ---------- */
-let S;
+let S;let COACH_CC='IN';
 function seed(){
  S={
   coach:{name:'Chiragh Kumar',first:'Chiragh',code:'CHK-4K2',link:'fore.app/c/chiragh',since:2014,pitch:'Simple, feel-first coaching for juniors and mid handicappers. Strike first, then distance.',
    specs:['Ball striking','Short game','Juniors','Course management'],payouts:false,bank:'HDFC Bank ••4821',onboarded:true,online:'fore',
-   payIn:'direct',direct:[{k:'upi',v:'chiragh@okhdfc'},{k:'bank',v:'HDFC Bank · 50100234564821 · HDFC0001234'},{k:'cash',v:''}],
+   cc:COACH_CC,payIn:'direct',direct:(()=>{try{return JSON.parse(JSON.stringify(DIRECT_SEED[COACH_CC]))}catch(e){return null}})(),
    reviewPay:'unlock',rules:{who:'Only my students',approve:true,cancel:'24 h'},country:'India',tz:'India time (IST)'},
   places:[{id:'dgc',name:'Delhi Golf Club',short:'Delhi GC',addr:'Dr Zakir Hussain Marg, New Delhi',color:'#ee7a2f'},{id:'qgc',name:'Qutab Golf Course',short:'Qutab',addr:'Lado Sarai, New Delhi',color:'#2f7a4f'},{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true}],
   offers:[

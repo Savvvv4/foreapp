@@ -388,3 +388,13 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .dl{display:block;margin-top:10px;font-size:10.5px;color:var(--muted);word-break:break-all;background:var(--fill);border-radius:8px;padding:6px 8px;text-align:left}
 .qrbox{width:76px;height:76px;flex:none;display:block}.qrbox .qr{width:76px!important;height:76px!important;padding:5px}
 .opts3 .opt{margin-bottom:8px}
+/* direct pay methods */
+.dmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dmopt{background:var(--paper);border-radius:16px;padding:12px;border:2px solid transparent;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dmopt.on{border-color:var(--ink)}
+.dmopt .t3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:#6b6560;flex:none;margin-bottom:4px}
+.dmic.upi{background:#5f259f}.dmic.venmo{background:#008cff}.dmic.cashapp{background:#00c244}.dmic.paypal{background:#003087}.dmic.monzo{background:#ff4f40}.dmic.zelle{background:#6d1ed4}.dmic.revolut{background:#191c1f}.dmic.wise{background:#9fe870;color:#163300}.dmic.bank{background:var(--fairway)}.dmic.cash{background:#8a6d3b}
+.incrow .dmic{margin-bottom:0}
+.hand-app.upi{background:#5f259f}.hand-app.venmo{background:#008cff}.hand-app.cashapp{background:#00c244}.hand-app.paypal{background:#003087}.hand-app.monzo{background:#ff4f40}.hand-app.zelle{background:#6d1ed4}.hand-app.wise{background:#9fe870;color:#163300}
+.cpy{color:var(--muted);display:flex}
