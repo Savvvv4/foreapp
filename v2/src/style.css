@@ -348,3 +348,22 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ohdr.solid .tt{opacity:1}
 .ohdr.solid .cbtn.glass{background:var(--paper);color:var(--ink);backdrop-filter:none}
 .otag{white-space:nowrap}
+/* monthly plans */
+.otype.plan{color:#6b4bb8}
+.opop{font-style:normal;margin-left:8px;background:var(--orange);color:var(--ink);padding:2px 7px;border-radius:6px;font-size:10.5px;letter-spacing:.03em}
+.oallow{display:flex;gap:8px;margin-top:12px}
+.oallow>span{flex:1;background:var(--fill);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);text-align:center}
+.oallow b{font:800 22px/1 var(--disp);font-stretch:80%;color:var(--ink);display:flex;align-items:center;height:24px}
+.oallow.big{margin-top:16px}.oallow.big>span{background:var(--paper);box-shadow:var(--shadow);padding:14px 8px}.oallow.big b{font-size:28px;height:30px}
+.plancard{display:block;width:100%;text-align:left;margin-top:12px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pgrid>span{font-size:13px;color:var(--muted)}.pgrid b{font-size:20px;color:var(--ink);font-weight:800}
+.pbar{display:block;height:6px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--orange);border-radius:3px}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.ptile .n{font-size:14px;color:var(--muted);margin-top:6px}.ptile .n b{font:800 30px/1 var(--disp);font-stretch:80%;color:var(--ink)}
+.covered{display:flex;gap:8px;align-items:center;background:var(--green-soft);color:var(--fairway);border-radius:14px;padding:11px 13px;font-size:14px;font-weight:600;margin:4px 0 6px}
+.covered.warn{background:var(--accent-soft);color:var(--orange-deep);margin-top:12px}
+.plan-ed{display:flex;flex-direction:column;gap:14px;padding:14px 16px}
+.plan-ed>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plan-ed .pills{flex-wrap:nowrap}
