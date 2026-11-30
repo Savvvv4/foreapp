@@ -625,3 +625,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .cp-help{font-weight:700;font-size:15px;margin:0 4px}
 .cp-result{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff1e4;color:#5a3a10;font-size:14px;font-weight:600}
 .cp-result svg{flex:none;margin-top:2px}
+.vhead{padding:10px 0 2px}
+.vlogo{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px var(--disp);flex:none}
+.vrow .vwas{font-size:16px}.vrow .vwas small{font-size:11.5px}
+.ph-t{color:#b3aaa0}
