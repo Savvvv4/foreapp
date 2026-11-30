@@ -22,7 +22,7 @@ function switchTo(r,instant){if(r!=='coach'&&r!=='golfer')return;
  if(instant)box.classList.add('noanim');
  cur.classList.add('off','l');nxt.classList.remove('off','l');
  if(instant){void nxt.offsetWidth;box.classList.remove('noanim')}
- ACTIVE=VIEW=r;UNSEEN[r]=0;store.set('role',r);paintSwitcher();
+ ACTIVE=VIEW=r;UNSEEN[r]=0;store.set('role',r);paintSwitcher();setTimeout(()=>APPS[r].after(),500);
  if(!instant)setTimeout(()=>whoami(r),260);
  APPS[r].refresh();}
 

@@ -591,3 +591,37 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .vearn{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--fairway,#2f7a4f);opacity:0;animation:vin .5s var(--ios) var(--d) both}.vearn svg{flex:none}
 @keyframes vin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes strike{to{transform:scaleX(1)}}
+/* ---- coach onboarding v3 ---- */
+.ob-tiles{display:flex;flex-direction:column;gap:10px}
+.ob-tile{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;padding:14px;border-radius:18px;background:var(--cream);border:2px solid transparent;transition:transform .15s,border-color .2s}
+.ob-tile:active{transform:scale(.98)}.ob-tile.on{border-color:var(--ink);background:var(--paper)}
+.ob-tile-ic{grid-row:1/3;width:48px;height:48px;border-radius:14px;background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--orange-deep,#c45a12)}
+.ob-tile.on .ob-tile-ic{background:var(--ink);color:var(--orange)}
+.ccard-for{margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
+.ccard-for .ph{font-size:12px}
+.ccard-chips span.lead{background:var(--ink);color:#fff}
+.ico.lg{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.ob-bubble{background:var(--paper);border-radius:22px 22px 22px 6px;padding:14px 16px;box-shadow:0 10px 30px #1b19171a;animation:pop .45s var(--spring) both}
+.ob-bubble p{margin:8px 0 0;font-size:15.5px;line-height:1.45}.ob-bubble-from{display:flex;gap:8px;align-items:center}
+.ob-sent{display:inline-flex;gap:6px;align-items:center;margin:12px 4px 0;padding:6px 12px;border-radius:999px;background:#e3f1e8;color:var(--green);font-weight:700;font-size:13px;animation:pop .4s var(--spring) both}
+.ob-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ob-share button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--cream);font-size:12.5px;font-weight:600}
+.ob-share button span{width:36px;height:36px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center}
+.ob-wait{display:flex;gap:12px;align-items:center;margin-bottom:12px;width:100%}
+.ob-wait-avs{display:flex}.ob-wait-avs .av{margin-left:-8px;border:2px solid var(--paper)}.ob-wait-avs .av:first-child{margin-left:0}
+.ob-bar{height:6px;border-radius:3px;background:var(--fill);margin:12px 0 4px;overflow:hidden}.ob-bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .5s var(--ios)}
+.ob-next{padding:12px;margin:6px -4px;border-radius:14px;background:#fff4e6}.ob-next .btn{margin-top:10px}.ob-next .tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--orange);flex:none}
+.ob-steps button .t3{font-weight:500}
+.ob-offer.col{flex-direction:column;align-items:stretch;gap:10px;display:flex}
+.ob-chips.xs button{padding:7px 12px;font-size:13px}
+.ob-earn{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #0000000d;font-size:13.5px;color:var(--green);font-weight:600}
+.sp-row{display:flex;gap:12px;align-items:center;padding:8px 0}.sp-row .t1,.sp-row .t3{display:block}.sp-row b{font-size:17px}
+.ob-joinmeta{display:flex;gap:8px;justify-content:center;margin-top:12px}.ob-joinmeta span{display:inline-flex;gap:5px;align-items:center;padding:6px 12px;border-radius:999px;background:#ffffff22;color:#fff;font-weight:600;font-size:13.5px}.ob-joinmeta .goal{background:var(--orange);color:var(--ink)}
+.tabtip{position:absolute;inset:0;z-index:70;pointer-events:none}
+.tabtip-b{position:absolute;left:14px;right:14px;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;pointer-events:auto;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s var(--ios)}
+.tabtip.show .tabtip-b{opacity:1;transform:none}
+.tabtip-b span{flex:1}.tabtip-b .t2{color:var(--orange);font-weight:700}
+.tabtip-b::after{content:'';position:absolute;bottom:-6px;left:calc(var(--x) - 20px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
+.cp-help{font-weight:700;font-size:15px;margin:0 4px}
+.cp-result{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff1e4;color:#5a3a10;font-size:14px;font-weight:600}
+.cp-result svg{flex:none;margin-top:2px}

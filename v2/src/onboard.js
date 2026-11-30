@@ -3,124 +3,206 @@
    Only your name needs typing (and a search if your club isn't suggested). One reassurance line, same place on every step.
    Steps slide sideways like the rest of the app. A reward at the end, then a short tour of where everything lives. */
 
-ACT.share=(a,t)=>{if(S.coach.onb)S.coach.onb.shared=true;a.toast(t==='Copy'?'Link copied':'Opens '+t+' with your link')};
+ACT.share=(a,t)=>{if(S.coach.onb)S.coach.onb.shared=true;a.toast(t==='Copy'?'Link copied':'Opens '+t+' with your message')};
 
 /* ---------- an empty, first-time world ---------- */
 let FRESH=false;
 const blankWorld=()=>{seed();FRESH=true;
- Object.assign(S.coach,{name:'',first:'',since:2015,specs:[],spec:[],pitch:'',payouts:false,direct:[],replyAvg:null,replyN:0,onb:null,obPriced:false,onboarded:false,photo:true,obHours:null,onbSince:false});
+ Object.assign(S.coach,{name:'',first:'',specs:[],spec:[],mode:null,who:[],help:[],quals:[],langs:[],about:{how:'',result:''},kit:[],play:[],pitch:'',payouts:false,direct:[],replyAvg:null,replyN:0,onb:null,onboarded:false,photo:false});
  S.places=[{id:'online',name:'Online call',short:'Online',addr:'Fore! video call',color:'#1b1917',online:true,off:true}];
  S.offers=[];S.students=[];S.lessons=[];S.reviews=[];S.videos=[];S.chats={};S.unread={coach:{},golfer:0};S.updates={coach:[],golfer:[]};
  S.payouts={next:0,date:'Mon 7 Dec',hist:[]};S.swings=[];S.blocks=[];S.reviewsPub=[];
  S.hours={Mon:[],Tue:[],Wed:[],Thu:[],Fri:[],Sat:[],Sun:[]};
  S.golfer={name:'',first:'',joined:false,fav:false,credits:0,reviewCredits:0,goals:[],level:null}};
-const OFFER_TPL={single:{id:'single',kind:'live',name:'Lesson',dur:60,price:3500,pay:'after',best:'',inc:['One-to-one, 60 min','Swing filmed and analysed','Lesson notes in the app']},
- review:{id:'review',kind:'online',name:'Swing review',price:1500,turn:48,best:'',inc:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary']}};
-const ensureOffers=()=>['single','review'].forEach(k=>{if(!offer(k))S.offers.push(JSON.parse(JSON.stringify(OFFER_TPL[k])))});
 const initials=n=>(n||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+
+/* ---------- the profile vocabulary (shared with the golfer's level and goals) ---------- */
+const WHO=['New golfers','Improving golfers','Low handicappers','Juniors','Women','Seniors','Tournament players','Groups and corporate'];
+const HELP=['Lower scores','Ball striking','Driving and distance','Short game','Putting','Course management','Mental game','Golf fitness','Club fitting','Getting started'];
+const QUALS={IN:['NGAI certified','PGA of India'],GB:['PGA Member','PGA Advanced Professional','PGA Fellow Professional','PGA Master Professional'],US:['PGA of America Member','PGA Certified Professional','LPGA Professional'],DE:['PGA of Germany','LPGA Professional']};
+const QUALS_ANY=['TPI certified','TrackMan certified','US Kids Golf certified','AimPoint'];
+const LANGS={IN:['English','Hindi','Punjabi','Bengali','Tamil','Marathi','Gujarati','Telugu','Kannada','Malayalam'],GB:['English','Welsh','Punjabi','Urdu','Polish','Spanish','French'],US:['English','Spanish','Chinese','Korean','French'],DE:['German','English','Turkish','French']};
+const KIT=['TrackMan','Launch monitor','Video analysis','3D motion capture','Force plates','Putting analysis'];
+const PLAY=['Tour player','College golfer','Club champion','Scratch or better'];
+const MODES={inperson:['In person','At a club or range','pin'],online:['Online','Swing reviews and video calls','video'],both:['Both','In person and online','users']};
+const modeTxt=()=>({inperson:'In person',online:'Online',both:'In person · Online'})[S.coach.mode]||'';
+const helpLine=()=>(S.coach.help||[]).join(' · ');
+/* other screens still read specs/spec: keep them in step */
+const syncSpec=()=>{S.coach.specs=[...(S.coach.help||[])];S.coach.spec=[...(S.coach.help||[])]};
+const capPick=(arr,x,max=3)=>{const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else if(arr.length<max)arr.push(x);else return false;return true};
 
 /* ---------- building blocks ---------- */
 const OBBAR=(n,total,skip)=>SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button><div class="ob-prog">${Array.from({length:total},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>${skip?`<button class="t2 ob-skip" ${skip}>Skip</button>`:'<span style="width:40px"></span>'}</div>`;
+const OBBACK=(right='')=>SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button><span></span>${right||'<span style="width:40px"></span>'}</div>`;
 const OBSTEP=(bar,preview,title,inputs,cta,note='You can change this anytime')=>bar+`<div class="ob-stage">${preview}</div><div class="ob-panel"><h2 class="disp">${title}</h2><div class="ob-inputs">${inputs}</div>${cta}${note?`<p class="ob-reassure">${note}</p>`:''}</div>`;
 const confetti=(n=34)=>`<div class="confetti" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ee7a2f','#2f7a4f','#f4c95d','#fff','#9fd3b3'][i%5]};animation-delay:${(i%9)*0.07}s;animation-duration:${1.6+(i%5)*0.25}s;transform:rotate(${i*29}deg)"></i>`).join('')}</div>`;
+const obSteps=()=>S.coach.mode==='online'?['c.obMode','c.obName','c.obWho','c.obHelp']:['c.obMode','c.obName','c.obWhere','c.obWho','c.obHelp'];
+const obNext=id=>{const st=obSteps();const i=st.indexOf(id);return i<0||i===st.length-1?'c.obSave':st[i+1]};
+const OBN=id=>OBBAR(obSteps().indexOf(id)+1,obSteps().length);
 
 /* the coach's public card, filling in as they answer */
-const SPEC=['Beginners','Juniors','Women’s golf','Short game','Putting','Driving distance','Ball striking','Course management','Low handicappers','Seniors'];
-const coachCard=(big)=>{const c=S.coach,o1=offer('single'),o2=offer('review');const sp=c.spec||[];const pl=S.places.filter(p=>!p.online&&!p.off);const on=S.places.find(p=>p.online&&!p.off);const N=big?6:3;
- return `<div class="ccard ${big?'big':''}"><div class="ccard-top"><span class="av ${big?'xl':'l'} ccard-av">${c.photo===false?`<span class="ini">${esc(initials(c.name)||'?')}</span>`:'<img src="assets/coach.jpg" alt="">'}</span><div class="grow"><div class="t1 ccard-name">${esc(c.name)||'<span class="ph">Your name</span>'}</div><div class="t3">Golf coach${c.onbSince||c.onboarded?' · since '+c.since:''}</div></div></div>
- <div class="ccard-row">${pl.length||on?pl.slice(0,2).map(p=>`<span>${ic('pin',12,2.2)}${esc(p.short)}</span>`).join('')+(pl.length>2?`<span>+${pl.length-2}</span>`:'')+(on?`<span>${ic('video',12,2.2)}Online</span>`:''):'<span class="ph">Where you coach</span>'}</div>
- <div class="ccard-chips">${sp.length?sp.slice(0,N).map(x=>`<span>${esc(x)}</span>`).join('')+(sp.length>N?`<span>+${sp.length-N}</span>`:''):'<span class="ph">What you teach</span>'}</div>
- <div class="ccard-off">${o1&&o2&&c.obPriced?`<span><b>${money(o1.price)}</b>Lesson</span><span><b>${money(o2.price)}</b>Swing review</span>`:'<span class="ph">Your prices</span>'}</div></div>`};
+const coachCard=(big)=>{const c=S.coach;const pl=S.places.filter(p=>!p.online&&!p.off);const on=S.places.find(p=>p.online&&!p.off);
+ return `<div class="ccard ${big?'big':''}"><div class="ccard-top"><span class="ccard-av">${coachAv(big?'xl':'l')}</span><div class="grow"><div class="t1 ccard-name">${esc(c.name)||'<span class="ph">Your name</span>'}</div><div class="t3">${c.mode?'Golf coach · '+modeTxt():'Golf coach'}</div></div></div>
+ ${c.mode!=='online'?`<div class="ccard-row">${pl.length||on?pl.slice(0,2).map(p=>`<span>${ic('pin',12,2.2)}${esc(p.short)}</span>`).join('')+(pl.length>2?`<span>+${pl.length-2}</span>`:'')+(on?`<span>${ic('video',12,2.2)}Online</span>`:''):'<span class="ph">Where you coach</span>'}</div>`:''}
+ <div class="ccard-for">${c.who&&c.who.length?'For '+c.who.map(x=>x.toLowerCase()).join(', '):'<span class="ph">Who you coach</span>'}</div>
+ <div class="ccard-chips">${c.help&&c.help.length?c.help.map((x,i)=>`<span class="${i?'':'lead'}">${esc(x)}</span>`).join(''):'<span class="ph">What you help with</span>'}</div></div>`};
 
-/* ---------- COACH ---------- */
+/* ---------- COACH: before the account ---------- */
 def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real lesson behind one line. Get started or log in.',
  render(){return `<div class="ob-hero"><video src="assets/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
  <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp">Coach more.<br>Chase less.</h1></div>
- <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+ <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Google, Apple or your number">Log in</button></div>`}});
+
 /* what coaches pay elsewhere for the same jobs, from each tool's published entry plan (USD a month, Nov 2026) */
 const STACK=[['play','Swing reviews with voice-over','V1 Pro',59],['cal','Booking, reminders and packages','Acuity',34],['video','Online lessons','Zoom Pro',16],['link','A page that sells your lessons','Stan',29]];
 const usd=n=>Math.round(n*84); /* money() takes rupees and shows the coach's currency */
-def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: what the same toolkit costs elsewhere, built up line by line, then struck through. Prices are each tool’s published entry plan, in the coach’s currency.',
+def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: what the same toolkit costs elsewhere, built up line by line, then struck through.',
  render(){const tot=STACK.reduce((a,x)=>a+x[3],0);
  return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div>
  <div class="ob-stage"><div class="vstack">${STACK.map(([i,t,tool,p],k)=>`<div class="vrow" style="--d:${.15+k*.35}s"><span class="ico sm">${ic(i,16,2)}</span><span class="grow"><span class="t1">${t}</span><span class="t3">Usually ${tool}</span></span><b>${money(usd(p))}</b></div>`).join('')}
  <div class="vtot" style="--d:${.15+STACK.length*.35}s"><span>Elsewhere</span><b class="vwas">${money(usd(tot))}<small>/mo</small></b></div>
  <div class="vfore" style="--d:${.55+STACK.length*.35}s"><span class="disp">Fore<i>!</i></span><b class="disp">${money(0)}</b></div>
  <div class="vearn" style="--d:${.95+STACK.length*.35}s">${ic('cash',16,2.2)}<span>0% on your own students. Every lesson, review and plan is yours.</span></div></div></div>
- <div class="ob-panel"><h2 class="disp">All of it, free</h2><button class="btn w" data-go="c.signup">Create my free account</button><p class="ob-reassure">About ${money(usd(tot*12))} a year back in your pocket</p></div>`}});
-def('c.signup',{code:'NC23',name:'Create your account',note:'Apple or Google bring your name and photo, so step 1 is already done.',
- render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center"><div class="disp ob-logo dark">Fore<span>!</span></div></div><div class="ob-panel"><h2 class="disp">Create your account</h2><div class="ob-inputs">
- <button class="btn w apple" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w ghost" style="margin-top:10px" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
- <p class="ob-reassure">By continuing you agree to the Terms and Privacy Policy</p></div>`}});
-ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';setTimeout(()=>{if(how!=='phone'&&!S.coach.name){S.coach.name='Chiragh Kumar';S.coach.first='Chiragh'}S.coach.obPriced=!!S.coach.onboarded;a.open('c.ob1')},600)};
+ <div class="ob-panel"><h2 class="disp">All of it, free</h2><button class="btn w" data-go="c.obMode">Build my page</button><p class="ob-reassure">About ${money(usd(tot*12))} a year back in your pocket</p></div>`}});
 
-def('c.ob1',{code:'NC23',name:'1 · Name',note:'Prefilled from Apple/Google. The card on top is what golfers see.',
- render(){const c=S.coach;return OBSTEP(OBBAR(1,5),coachCard(),'What’s your name?',`<div class="ob-namerow"><button class="ob-photo" data-act="obPhoto" aria-label="Photo">${c.photo===false?ic('cam',22,2):'<img src="assets/coach.jpg" alt="">'}<span>${ic('cam',12,2.4)}</span></button><div class="input grow"><input data-ob="name" value="${esc(c.name)}" placeholder="Full name" aria-label="Your name" autocomplete="name"></div></div>`,`<button class="btn w" data-go="c.ob2" ${c.name.trim()?'':'disabled'}>Continue</button>`)},
- mount(a,L){const i=L.el.querySelector('[data-ob=name]');if(i)i.addEventListener('input',()=>{S.coach.name=i.value;S.coach.first=i.value.trim().split(' ')[0];const n=L.el.querySelector('.ccard-name');if(n)n.innerHTML=esc(i.value)||'<span class="ph">Your name</span>';const b=L.el.querySelector('.ob-panel .btn');if(b)b.disabled=!i.value.trim()})}});
-ACT.obPhoto=a=>{S.coach.photo=S.coach.photo===false;a.paint(a.top())};
+def('c.obMode',{code:'NC24',name:'How you coach',note:'One tap moves on. The answer drops steps that don’t apply: online coaches skip places.',
+ render(){const c=S.coach;return OBSTEP(OBN('c.obMode'),coachCard(),'How do you coach?',`<div class="ob-tiles">${Object.entries(MODES).map(([k,[t,d,i]])=>`<button class="ob-tile ${c.mode===k?'on':''}" data-act="obMode" data-arg="${k}"><span class="ob-tile-ic">${ic(i,24,2)}</span><span class="t1">${t}</span><span class="t3">${d}</span></button>`).join('')}</div>`,'')}});
+ACT.obMode=(a,k)=>{const c=S.coach;c.mode=k;const on=place('online');if(on&&on.online)on.off=k==='inperson';if(k==='online')S.places=S.places.filter(p=>p.online);a.paint(a.top());setTimeout(()=>{if(a.top().id==='c.obMode')a.open('c.obName')},320)};
 
-def('c.ob2',{code:'NC23',name:'2 · Where you coach',note:'Tap a suggestion; search only if yours isn’t there. Not tied to hours: the place for each lesson is agreed with the student.',
+def('c.obName',{code:'NC23',name:'Name and photo',note:'The coach’s own photo and name, typed. Nothing is copied from the sign-in, so it works the same on iPhone and Android.',
+ render(){const c=S.coach;return OBSTEP(OBN('c.obName'),coachCard(),'What’s your name?',`<div class="ob-namerow"><button class="ob-photo" data-go="c.obPhoto" aria-label="Add photo">${c.photo===false?ic('cam',22,2):'<img src="assets/coach.jpg" alt="">'}<span>${ic(c.photo===false?'plus':'cam',12,2.4)}</span></button><div class="input grow"><input data-ob="name" value="${esc(c.name)}" placeholder="First and last name" aria-label="Your name" autocomplete="name" autocapitalize="words"></div></div>`,`<button class="btn w" data-act="obGo" data-arg="c.obName" ${c.name.trim()?'':'disabled'}>Continue</button>`)},
+ mount(a,L){const i=L.el.querySelector('[data-ob=name]');if(i)i.addEventListener('input',()=>{S.coach.name=i.value;S.coach.first=i.value.trim().split(' ')[0];const n=L.el.querySelector('.ccard-name');if(n)n.innerHTML=esc(i.value)||'<span class="ph">Your name</span>';const av=L.el.querySelector('.ccard-av .av.sand');if(av)av.textContent=initials(i.value)||'?';const b=L.el.querySelector('.ob-panel .btn');if(b)b.disabled=!i.value.trim()})}});
+ACT.obGo=(a,id)=>a.open(obNext(id));
+def('c.obPhoto',{lvl:'sheet',cls:'short',code:'NC23',name:'Add a photo',note:'Camera or library, cropped to a circle. A clear face gets more replies.',
+ render(){const has=S.coach.photo!==false;return SHEET('Profile photo',`<div class="listgap"><button class="opt" data-act="obPhotoSet" data-arg="cam"><span class="ico">${ic('cam',18,2)}</span><span class="grow t1">Take a photo</span></button><button class="opt" data-act="obPhotoSet" data-arg="lib"><span class="ico">${ic('upload',18,2)}</span><span class="grow t1">Choose from library</span></button>${has?`<button class="opt" data-act="obPhotoSet" data-arg="rm"><span class="ico">${ic('x',18,2)}</span><span class="grow t1">Remove photo</span></button>`:''}</div><p class="t3" style="text-align:center;margin:14px 0 0">Your face, in good light</p>`)}});
+ACT.obPhotoSet=(a,k)=>{S.coach.photo=k!=='rm';a.back();setTimeout(()=>{a.paint(a.top());if(k!=='rm')a.toast('Photo added')},50)};
+
+def('c.obWhere',{code:'NC23',name:'Where you coach',note:'Tap a suggestion; search only if yours isn’t there. The place for each lesson is still agreed with the student.',
  init:()=>({q:''}),
- render(a,p,f){const pl=S.places.filter(p=>!p.online),on=place('online');const sugg=loc().sugg.filter(x=>!S.places.find(p=>p.name===x)&&(!f.q||x.toLowerCase().includes(f.q.toLowerCase()))).slice(0,f.q?4:3);
+ render(a,p,f){const pl=S.places.filter(p=>!p.online);const sugg=loc().sugg.filter(x=>!S.places.find(p=>p.name===x)&&(!f.q||x.toLowerCase().includes(f.q.toLowerCase()))).slice(0,f.q?4:3);
  const custom=f.q.trim()&&!sugg.some(x=>x.toLowerCase()===f.q.trim().toLowerCase());
- return OBSTEP(OBBAR(2,5),coachCard(),'Where do you coach?',`${pl.length?`<div class="ob-chips sm">${pl.map(p=>`<button class="on" data-act="obPlaceDel" data-arg="${p.id}">${esc(p.short)}${ic('x',12,2.6)}</button>`).join('')}</div>`:''}
- <div class="ob-chips sm">${sugg.map(x=>`<button data-act="obPlaceAdd" data-arg="${esc(x)}">${ic('plus',12,2.6)}${esc(x)}</button>`).join('')}${custom?`<button data-act="obPlaceAdd" data-arg="${esc(f.q.trim())}">${ic('plus',12,2.6)}Add “${esc(f.q.trim())}”</button>`:''}<button class="${on&&!on.off?'on':''}" data-act="obOnline">${ic('video',13,2.2)}Online</button></div>
+ return OBSTEP(OBN('c.obWhere'),coachCard(),'Where do you coach?',`${pl.length?`<div class="ob-chips sm">${pl.map(p=>`<button class="on" data-act="obPlaceDel" data-arg="${p.id}">${esc(p.short)}${ic('x',12,2.6)}</button>`).join('')}</div>`:''}
+ <div class="ob-chips sm">${sugg.map(x=>`<button data-act="obPlaceAdd" data-arg="${esc(x)}">${ic('plus',12,2.6)}${esc(x)}</button>`).join('')}${custom?`<button data-act="obPlaceAdd" data-arg="${esc(f.q.trim())}">${ic('plus',12,2.6)}Add “${esc(f.q.trim())}”</button>`:''}</div>
  <div class="input">${ic('search',18,2)}<input data-f="q" data-live value="${esc(f.q)}" placeholder="Search clubs and ranges" aria-label="Search places"></div>`,
- `<button class="btn w" data-go="c.ob3" ${pl.length||(on&&!on.off)?'':'disabled'}>Continue</button>`)},
+ `<button class="btn w" data-act="obGo" data-arg="c.obWhere" ${pl.length?'':'disabled'}>Continue</button>`)},
  mount(a,L){const i=L.el.querySelector('[data-f=q]');if(i&&L.f.q){i.focus();i.setSelectionRange(99,99)}}});
 ACT.obPlaceAdd=(a,name)=>{const i=S.places.findIndex(p=>p.online);S.places.splice(i<0?S.places.length:i,0,{id:nid('p'),name,short:name.replace(/ (Golf|GC|Club|Course|Center|Centre|&).*$/,'')||name,addr:loc().city,color:['#ee7a2f','#2f7a4f','#3b6fd4','#8a5cc7'][S.places.length%4]});const L=a.top();L.f.q='';a.paint(L)};
 ACT.obPlaceDel=(a,id)=>{S.places=S.places.filter(p=>p.id!==id);a.paint(a.top())};
-ACT.obOnline=a=>{const o=place('online');if(o.online)o.off=!o.off;a.paint(a.top())};
 
-def('c.ob3',{code:'NC23',name:'3 · What you teach',note:'Taps only. Each chip lands on the card.',
- render(){const c=S.coach;c.spec=c.spec||[];return OBSTEP(OBBAR(3,5),coachCard(),'What do you teach?',`<div class="ob-chips">${SPEC.map(x=>`<button class="${c.spec.includes(x)?'on':''}" data-act="obSpec" data-arg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <div class="ob-since"><span class="t1">Coaching since</span><div class="stepper"><button data-act="obSince" data-arg="-1" aria-label="Earlier">−</button><b>${c.since}</b><button data-act="obSince" data-arg="1" aria-label="Later">+</button></div></div>`,
- `<button class="btn w" data-go="c.ob4" ${c.spec.length?'':'disabled'}>Continue</button>`)}});
-ACT.obSpec=(a,x)=>{const s=S.coach.spec;const i=s.indexOf(x);i<0?s.push(x):s.splice(i,1);S.coach.specs=[...s];a.paint(a.top())};
-ACT.obSince=(a,d)=>{S.coach.since=Math.min(2026,Math.max(1970,S.coach.since+ +d));S.coach.onbSince=true;a.paint(a.top())};
+def('c.obWho',{code:'NC23',name:'Who you coach',note:'Up to three. Words match what golfers say about their game when they sign up.',
+ render(){const c=S.coach;return OBSTEP(OBN('c.obWho'),coachCard(),'Who do you coach?',`<div class="ob-chips">${WHO.map(x=>`<button class="${c.who.includes(x)?'on':''}" data-act="obWho" data-arg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,
+ `<button class="btn w" data-act="obGo" data-arg="c.obWho" ${c.who.length?'':'disabled'}>Continue</button>`,'Pick up to 3. You can change this anytime')}});
+ACT.obWho=(a,x)=>{if(!capPick(S.coach.who,x))a.toast('Up to 3. Tap one to swap it out');a.paint(a.top())};
 
-def('c.ob4',{code:'NC22',name:'4 · Prices',note:'Two offers to start, priced for the coach’s country. Steppers, no typing. Packs and monthly plans live in Offers.',
- render(){ensureOffers();S.coach.obPriced=true;const r=(id,t)=>{const o=offer(id);return `<div class="ob-offer"><span class="t1 grow">${t}</span><div class="stepper"><button data-act="obPrice" data-arg="${id}|-1" aria-label="Lower">−</button><b>${money(o.price)}</b><button data-act="obPrice" data-arg="${id}|1" aria-label="Higher">+</button></div></div>`};
- return OBSTEP(OBBAR(4,5),coachCard(),'Set your prices',`${r('single','Lesson · 60 min')}${r('review','Swing review')}`,`<button class="btn w" data-go="c.ob5">Continue</button>`)}});
-ACT.obPrice=(a,arg)=>{const [id,d]=arg.split('|');const o=offer(id),R=reg();const unit=R.cur==='INR'?(id==='review'?100:250):(id==='review'?1:5);const disp=Math.max(unit,amtOf(o.price)+ +d*unit);o.price=Math.round(disp/R.rate);a.paint(a.top())};
+def('c.obHelp',{code:'NC23',name:'What you help with',note:'Up to three, in order; the first becomes the headline. Each maps to a golfer goal.',
+ render(){const c=S.coach;return OBSTEP(OBN('c.obHelp'),coachCard(),'What do you help them with?',`<div class="ob-chips">${HELP.map(x=>{const n=c.help.indexOf(x);return `<button class="${n>=0?'on':''}" data-act="obHelp" data-arg="${esc(x)}">${n>=0?`<b class="gn">${n+1}</b>`:''}${esc(x)}</button>`}).join('')}</div>`,
+ `<button class="btn w" data-act="obGo" data-arg="c.obHelp" ${c.help.length?'':'disabled'}>Continue</button>`,'Pick up to 3, best first')}});
+ACT.obHelp=(a,x)=>{if(!capPick(S.coach.help,x))a.toast('Up to 3. Tap one to swap it out');syncSpec();a.paint(a.top())};
 
-const HPRE={am:['Weekday mornings','6–10 AM'],pm:['Weekday evenings','4–8 PM'],we:['Weekends','7 AM–5 PM']};
-def('c.ob5',{code:'NC07',name:'5 · When you’re free',note:'Presets, not a calendar grid. One general availability.',
- render(){const h=S.coach.obHours=S.coach.obHours||['am','we'];return OBSTEP(OBBAR(5,5),coachCard(),'When are you free?',`<div class="listgap">${Object.entries(HPRE).map(([k,[t,d]])=>`<button class="ob-pick ${h.includes(k)?'on':''}" data-act="obHours" data-arg="${k}"><span class="grow"><span class="t1" style="display:block">${t}</span><span class="t3">${d}</span></span><span class="tick">${h.includes(k)?ic('check',15,3):''}</span></button>`).join('')}</div>`,
- `<button class="btn w" data-act="obGoLive" ${h.length?'':'disabled'}>Create my page</button>`)}});
-ACT.obHours=(a,k)=>{const h=S.coach.obHours;const i=h.indexOf(k);i<0?h.push(k):h.splice(i,1);a.paint(a.top())};
-ACT.obGoLive=a=>{const h=S.coach.obHours,am=h.includes('am'),pm=h.includes('pm'),we=h.includes('we');
- S.hours={};['Mon','Tue','Wed','Thu','Fri'].forEach(d=>S.hours[d]=[...(am?['6–10 AM']:[]),...(pm?['4–8 PM']:[])]);['Sat','Sun'].forEach(d=>S.hours[d]=we?['7 AM–5 PM']:[]);
- const b=a.top().el.querySelector('.ob-panel .btn');if(b)b.innerHTML='<span class="spin sm" style="border-color:#fff4;border-top-color:#fff"></span>';
- setTimeout(()=>{commit(()=>{Object.assign(S.coach,{onboarded:true,onb:S.coach.onb||{live:true},specs:[...(S.coach.spec||[])]})});a.open('c.obLive')},700)};
+/* ---------- the account: saving what they built ---------- */
+def('c.obSave',{code:'NC23',name:'Save your page',note:'The account comes after the page exists, so it reads as saving their work. Sign-in copies nothing into the profile.',
+ render(){return OBBACK()+`<div class="ob-stage">${coachCard(true)}</div><div class="ob-panel"><h2 class="disp">Save your page</h2><div class="ob-inputs">
+ <button class="btn w ghost" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
+ <p class="ob-reassure">Free. No card needed.</p></div>`}});
+ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';
+ setTimeout(()=>{commit(()=>{syncSpec();Object.assign(S.coach,{onboarded:true,onb:{live:true,invited:0,tips:{}}})});a.open('c.obLive')},700)};
 
-def('c.obLive',{lvl:'full',cls:'obfade',code:'NC23',name:'Your page is live',note:'The reward: the finished card, big, with the coach’s own link.',
- render(){const c=S.coach;return `<div class="ob-dark"></div>${SB(true)}${confetti()}<div class="ob-live"><h1 class="disp">Looking good, ${esc(c.first)}.</h1>
- <div class="ob-flip">${coachCard(true)}</div><button class="ob-link" data-act="share" data-arg="Copy">${ic('link',16,2.2)}<span class="grow">${c.link}</span><span>Copy</span></button></div>
- <div class="ob-cta"><button class="btn w" data-go="c.obInvite">Invite your students</button><button class="btn w ob-ghost" style="margin-top:10px" data-go="c.preview">See it as a golfer</button></div>`}});
+def('c.obLive',{lvl:'full',cls:'obfade',code:'NC23',name:'You’re live',note:'Two seconds of reward, then straight on to inviting. Tap to skip.',
+ render(){const c=S.coach;return `<div class="ob-dark"></div>${SB(true)}${confetti()}<div class="ob-live" data-act="obLiveGo"><h1 class="disp">You’re live, ${esc(c.first)}</h1>
+ <div class="ob-flip">${coachCard(true)}</div><button class="ob-link" data-act="share" data-arg="Copy">${ic('link',16,2.2)}<span class="grow">${c.link}</span><span>Copy</span></button></div>`},
+ mount(a,L){clearTimeout(L.tm);L.tm=setTimeout(()=>{if(a.top()===L)a.replace('c.obInvite')},2600)}});
+ACT.obLiveGo=(a,_,L)=>{if(a.top().id==='c.obLive'){clearTimeout(L.tm);a.replace('c.obInvite')}};
 
-const CONTACTS=[['Savdeep Kadian','SK','sk'],['Ishaan Tandon','IT','it2'],['Meera Pillai','MP','mp2'],['Rhea Mehta','RM','rm2'],['Arjun Bose','AB','ab2']];
-def('c.obInvite',{code:'NC09',name:'Invite your students',note:'Coaches start with students they already have. Each gets a text with the link; the code works too.',
- init:()=>({pick:[]}),
- render(a,p,f){const c=S.coach;return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button><span></span><button class="t2 ob-skip" data-act="obFinish">Skip</button></div>
- <div class="ob-stage list"><div class="card tight">${CONTACTS.map(([n,i])=>`<button class="row" data-act="obPick" data-arg="${n}"><span class="av sand">${i}</span><span class="grow t1" style="text-align:left">${n}</span><span class="radio sq ${f.pick.includes(n)?'on':''}">${f.pick.includes(n)?ic('check',13,3):''}</span></button>`).join('')}</div>
- <div class="ob-code"><span>Your code</span><b>${c.code}</b><button data-act="share" data-arg="Copy" aria-label="Copy code">${ic('copy',15,2)}</button></div></div>
- <div class="ob-panel"><h2 class="disp">Invite your students</h2><button class="btn w" data-act="obInvite" ${f.pick.length?'':'disabled'}>${f.pick.length?`Invite ${f.pick.length}`:'Pick your students'}</button><p class="ob-reassure">They get a text with your link</p></div>`}});
+/* ---------- inviting: the main event ---------- */
+const inviteMsg=()=>`Hi! I’m using Fore! for our lessons now: booking, swing reviews and payments in one place. Join me: ${S.coach.link}`;
+def('c.obInvite',{lvl:'full',cls:'obfade',light:true,code:'NC09',name:'Who do you coach now?',note:'Students they already have are the fastest way to a first win. Contacts, a message app, or the code in person.',
+ render(){const c=S.coach,o=c.onb||{};const done=o.invited||o.shared;
+ return SB()+`<div class="ob-top"><span></span><span></span><button class="t2 ob-skip" data-act="obInviteDone">${done?'Done':'Later'}</button></div>
+ <div class="ob-stage"><div class="ob-bubble"><div class="ob-bubble-from">${coachAv('s')}<span class="t3">${esc(c.first)} · Text message</span></div><p>${esc(inviteMsg())}</p></div>${o.invited?`<div class="ob-sent">${ic('check',14,3)}${o.invited} invite${o.invited>1?'s':''} sent</div>`:''}</div>
+ <div class="ob-panel"><h2 class="disp">Who do you coach now?</h2><div class="ob-inputs"><button class="btn w" data-go="c.obContactsAsk">${ic('users',17,2.2)} Pick from contacts</button>
+ <div class="ob-share">${[['WhatsApp','whats'],['Instagram','share'],['Copy','link']].map(([t,i])=>`<button data-act="obShare" data-arg="${t}"><span>${ic(i,18,2)}</span>${t==='Copy'?'Copy link':t}</button>`).join('')}</div>
+ <button class="t2 ob-alt" data-go="c.obCode">Show my code · ${c.code}</button></div></div>`}});
+ACT.obShare=(a,t)=>{ACT.share(a,t);a.paint(a.top())};
+def('c.obContactsAsk',{lvl:'sheet',cls:'short',code:'NC09',name:'Contacts primer',note:'A one-line promise before the system prompt, so the one-shot permission isn’t wasted.',
+ render(){return SHEET('',`<div style="text-align:center;padding:4px 8px 0"><span class="ico o lg" style="margin:0 auto 12px">${ic('users',26,2)}</span><h2 class="disp" style="font-size:26px;margin:0 0 6px">Find your students</h2><p class="t2" style="margin:0">Only the people you pick get an invite. Your contacts never leave your phone.</p></div>`,`<button class="btn w" data-act="obContactsOk">Continue</button><button class="t2 ob-alt" data-close>Not now</button>`)}});
+ACT.obContactsOk=a=>{a.back();setTimeout(()=>a.open('c.obContacts'),260)};
+const CONTACTS=[['Savdeep Kadian','SK','sk'],['Ishaan Tandon','IT','it2'],['Meera Pillai','MP','mp2'],['Rhea Mehta','RM','rm2'],['Arjun Bose','AB','ab2'],['Kabir Anand','KA','ka2']];
+def('c.obContacts',{code:'NC09',name:'Pick your students',note:'Search and tick. The button says exactly how many invites go out.',
+ init:()=>({pick:[],q:''}),
+ render(a,p,f){const list=CONTACTS.filter(([n])=>!f.q||n.toLowerCase().includes(f.q.toLowerCase()));
+ return SB()+H1('Pick your students')+SCROLL(`<div class="pad"><div class="input">${ic('search',18,2)}<input data-f="q" data-live value="${esc(f.q)}" placeholder="Search contacts" aria-label="Search contacts"></div>
+ <div class="card tight" style="margin-top:12px">${list.map(([n,i])=>`<button class="row" data-act="obPick" data-arg="${n}"><span class="av sand">${i}</span><span class="grow t1" style="text-align:left">${n}</span><span class="radio sq ${f.pick.includes(n)?'on':''}">${f.pick.includes(n)?ic('check',13,3):''}</span></button>`).join('')}</div></div>`,102,'pb-bar')+
+ `<div class="abar"><button class="btn w" data-act="obInvite" ${f.pick.length?'':'disabled'}>${f.pick.length?`Invite ${f.pick.length}`:'Pick your students'}</button></div>`},
+ mount(a,L){const i=L.el.querySelector('[data-f=q]');if(i&&L.f.q){i.focus();i.setSelectionRange(99,99)}}});
 ACT.obPick=(a,n,L)=>{const p=L.f.pick;const i=p.indexOf(n);i<0?p.push(n):p.splice(i,1);a.paint(L)};
-ACT.obInvite=(a,_,L)=>{const picked=CONTACTS.filter(c=>L.f.pick.includes(c[0]));S.coach.onb.invited=picked.length;
- const msg=`${S.coach.first}: I’m using Fore! for our lessons now. Join me: ${S.coach.link}`;const sk=picked.some(x=>x[2]==='sk')&&!S.golfer.joined;
+ACT.obInvite=(a,_,L)=>{const picked=CONTACTS.filter(c=>L.f.pick.includes(c[0]));const o=S.coach.onb;o.invited=(o.invited||0)+picked.length;
+ const sk=picked.some(x=>x[2]==='sk')&&!S.golfer.joined;
  commit(()=>picked.forEach(([n,i,id])=>{if(!stu(id))S.students.push({id,name:n,ini:i,cls:'sand',status:'invited',level:'',since:'',phone:''});S.unread.coach[id]=S.unread.coach[id]||0;S.chats[id]=S.chats[id]||[];chatPush(id,{k:'ev',ic:'msg',t:'Invite sent',s:'By text · '+S.coach.link})}),
-  sk?{to:'golfer',ic:'msg',t:'Text from '+S.coach.first,s:msg,go:['g.landing',{}]}:null);
- ACT.obFinish(a);a.toast(picked.length+' invite'+(picked.length>1?'s':'')+' sent')};
-ACT.obFinish=a=>{S.coach.onb=S.coach.onb||{live:true};a.reset('c.today');a.tourPending=true;a.after()};
+  sk?{to:'golfer',ic:'msg',t:'Text from '+S.coach.first,s:`${S.coach.first}: ${inviteMsg()}`,go:['g.landing',{}]}:null);
+ a.back();a.toast(picked.length+' invite'+(picked.length>1?'s':'')+' sent');setTimeout(()=>{a.paint(a.top());if(!o.askedNotify)a.open('c.obNotify')},350)};
+def('c.obNotify',{lvl:'sheet',cls:'short',code:'NC09',name:'Notify when they join',note:'The notification ask lands right after inviting, when the reason is obvious.',
+ render(){return SHEET('',`<div style="text-align:center;padding:4px 8px 0"><span class="ico o lg" style="margin:0 auto 12px">${ic('bell',26,2)}</span><h2 class="disp" style="font-size:26px;margin:0 0 6px">Want to know when they join?</h2><p class="t2" style="margin:0">We’ll also tell you about bookings and payments.</p></div>`,`<button class="btn w" data-act="obNotify" data-arg="1">Notify me</button><button class="t2 ob-alt" data-act="obNotify" data-arg="0">Not now</button>`)}});
+ACT.obNotify=(a,v)=>{const o=S.coach.onb;o.askedNotify=true;o.notify=v==='1';a.back();if(v==='1')setTimeout(()=>a.toast('Notifications on'),300)};
+def('c.obCode',{lvl:'sheet',cls:'short',code:'NC09',name:'Your code',note:'For students standing in front of the coach: scan or type.',
+ render(){const c=S.coach;return SHEET('Your code',`<div style="text-align:center"><div class="qr" aria-hidden="true">${Array.from({length:121},(_,i)=>`<i class="${(i*7+(i%11)*3+(i>>3))%3?'o':''}"></i>`).join('')}</div><div class="disp" style="font-size:34px;margin:14px 0 4px;letter-spacing:.04em">${c.code}</div><p class="t2" style="margin:0">Scan with a phone camera, or enter the code in Fore!</p></div>`)}});
+ACT.obInviteDone=a=>{const o=S.coach.onb||(S.coach.onb={live:true});a.reset('c.today')};
 
-/* getting-started checklist on Today */
-const obSteps=()=>{const c=S.coach,o=c.onb||{};return [['Create your page',true,''],['Invite your students',!!o.invited||S.students.length>0,'c.invite'],['Set up how you get paid',!!(c.payouts||(c.direct&&c.direct.length)),'c.getPaid'],['Add a pack or monthly plan',S.offers.some(x=>x.pack||x.kind==='plan'),'c.offers'],['Share your link',!!o.shared,'c.invite']]};
-const obChecklist=()=>{const c=S.coach;if(!c.onb||c.onb.hide)return '';const st=obSteps(),done=st.filter(x=>x[1]).length;
- if(done===st.length)return `<div class="card ob-check done">${confetti(16)}<span class="ico g">${ic('check',20,2.6)}</span><div class="grow t1">You’re all set</div><button class="cbtn sm" data-act="obHide" aria-label="Hide">${ic('x',14,2.4)}</button></div>`;
- return `<div class="card ob-check"><div style="display:flex;gap:14px;align-items:center"><span class="ring" style="--p:${done/st.length}"><b>${done}/${st.length}</b></span><div class="grow t1">Getting started</div><button class="cbtn sm" data-act="obHide" aria-label="Hide">${ic('x',14,2.4)}</button></div>
- <div class="ob-steps">${st.map(([t,ok,go])=>`<button class="${ok?'ok':''}" ${ok||!go?'':`data-go="${go}"`}><span class="tick">${ok?ic('check',12,3):''}</span><span class="grow">${t}</span>${ok?'':CHEV}</button>`).join('')}</div></div>`};
+/* ---------- after the account: Today does the rest ---------- */
+const readySteps=()=>{const c=S.coach,o=c.onb||{};const on=c.mode!=='inperson',live=c.mode!=='online';
+ return [['prices','Set your prices','2 min',S.offers.some(x=>x.id!=='__pv'),'c.setPrices'],
+  ['paid','Choose how you get paid','2 min',!!(c.payouts||(c.direct&&c.direct.length)),'c.getPaid'],
+  ...(live?[['hours','Add your hours','1 min',Object.values(S.hours||{}).some(d=>d&&d.length),'c.availability']]:[]),
+  ['profile','Complete your profile','3 min',!!((c.quals&&c.quals.length)||(c.about&&c.about.how)),'c.editProfile'],
+  ['share','Share your link','1 min',!!o.shared,'c.invite']]};
+const obChecklist=()=>{const c=S.coach,o=c.onb;if(!o)return '';
+ const inv=S.students.filter(s=>s.status==='invited'),joined=S.students.filter(s=>s.status!=='invited');
+ const hero=!joined.length?(inv.length?`<div class="card ob-wait"><div class="ob-wait-avs">${inv.slice(0,4).map(s=>`<span class="av s sand">${esc(s.ini)}</span>`).join('')}</div><div class="grow"><div class="t1">${inv.length} invite${inv.length>1?'s':''} sent</div><div class="t3">Waiting for them to join</div></div><button class="btn sm line" data-act="obRemind">Remind</button></div>`
+  :`<button class="card ob-wait" data-go="c.obInvite"><span class="ico o">${ic('users',20,2)}</span><div class="grow" style="text-align:left"><div class="t1">Invite your students</div><div class="t3">Your first win on Fore!</div></div>${CHEV}</button>`):'';
+ if(o.hide)return hero;const st=readySteps(),done=st.filter(x=>x[3]).length;if(done===st.length)return hero;const next=st.find(x=>!x[3]);
+ return hero+`<div class="card ob-check"><div style="display:flex;align-items:center;gap:10px"><div class="grow t1">${st.length-done===1?'One step':st.length-done+' steps'} to be ready for bookings</div><button class="t2" data-act="obHide">Not now</button></div><div class="ob-bar"><i style="width:${done/st.length*100}%"></i></div><span class="t3">${done}/${st.length}</span>
+ <div class="ob-steps">${st.map(([k,t,m,ok,go])=>k===next[0]?`<div class="ob-next"><div style="display:flex;align-items:center;gap:10px"><span class="tick"></span><span class="grow t1">${t}</span><span class="t3">${m}</span></div><button class="btn w sm" data-go="${go}">Continue</button></div>`:`<button class="${ok?'ok':''}" ${ok?'':`data-go="${go}"`}><span class="tick">${ok?ic('check',12,3):''}</span><span class="grow">${t}</span><span class="t3">${ok?'':m}</span></button>`).join('')}</div></div>`};
 ACT.obHide=a=>{S.coach.onb.hide=true;a.refresh()};
+ACT.obRemind=a=>a.toast('Reminder sent to everyone who hasn’t joined');
+
+/* set your prices: templates and steppers, after the account exists */
+const OFFER_TPL={single:{id:'single',kind:'live',name:'Lesson',dur:60,price:4200,pay:'after',best:'',inc:['One-to-one','Swing filmed and analysed','Lesson notes in the app']},
+ review:{id:'review',kind:'online',name:'Swing review',price:1700,turn:48,best:'',inc:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary']}};
+def('c.setPrices',{code:'NC22',name:'Set your prices',note:'Templates with − / + instead of a blank form. The earnings line is plain arithmetic on their own price.',
+ init:()=>{const m=S.coach.mode;const L=offer('single')||OFFER_TPL.single,R=offer('review')||OFFER_TPL.review;return {live:m!=='online',onl:m!=='inperson',lp:L.price,ld:L.dur||60,rp:R.price,rt:R.turn||48}},
+ render(a,p,f){const R=reg();const row=(k,t,chips)=>`<div class="ob-offer col"><div style="display:flex;align-items:center;gap:10px"><span class="t1 grow">${t}</span><div class="stepper"><button data-act="spStep" data-arg="${k}|-1" aria-label="Lower">−</button><b>${money(f[k])}</b><button data-act="spStep" data-arg="${k}|1" aria-label="Higher">+</button></div></div>${chips}</div>`;
+ const ch=(key,vals,suf)=>`<div class="ob-chips xs">${vals.map(v=>`<button class="${f[key]===v?'on':''}" data-act="spSet" data-arg="${key}|${v}">${v}${suf}</button>`).join('')}</div>`;
+ const earn=f.live?`<div class="ob-earn">${ic('cash',16,2.2)}<span>10 lessons a month = <b>${money(f.lp*10)}</b></span></div>`:`<div class="ob-earn">${ic('cash',16,2.2)}<span>20 reviews a month = <b>${money(f.rp*20)}</b></span></div>`;
+ return OBBACK()+`<div class="ob-stage"><div class="ccard"><div class="t3" style="margin-bottom:8px">What golfers will see</div>${f.live?`<div class="sp-row"><span class="ico sm">${ic('pin',15,2)}</span><span class="grow"><span class="t1">Lesson</span><span class="t3">${f.ld} min</span></span><b>${money(f.lp)}</b></div>`:''}${f.onl?`<div class="sp-row"><span class="ico sm">${ic('video',15,2)}</span><span class="grow"><span class="t1">Swing review</span><span class="t3">Reply within ${f.rt} h</span></span><b>${money(f.rp)}</b></div>`:''}${earn}</div></div>
+ <div class="ob-panel"><h2 class="disp">Set your prices</h2><div class="ob-inputs">${f.live?row('lp','Lesson',ch('ld',[30,45,60,90],' min')):''}${f.onl?row('rp','Swing review',ch('rt',[24,48,72],' h')):''}</div><button class="btn w" data-act="spSave">Save prices</button><p class="ob-reassure">Packs and monthly plans live in Offers</p></div>`}});
+ACT.spStep=(a,arg,L)=>{const [k,d]=arg.split('|');const R=reg();const unit=R.cur==='INR'?(k==='rp'?100:250):(k==='rp'?1:5);const disp=Math.max(unit,amtOf(L.f[k])+ +d*unit);L.f[k]=Math.round(disp/R.rate);a.paint(L)};
+ACT.spSet=(a,arg,L)=>{const [k,v]=arg.split('|');L.f[k]=+v;a.paint(L)};
+ACT.spSave=(a,_,L)=>{const f=L.f;commit(()=>{if(f.live){let o=offer('single');if(!o){o=JSON.parse(JSON.stringify(OFFER_TPL.single));S.offers.push(o)}o.price=f.lp;o.dur=f.ld;o.inc[0]=`One-to-one, ${f.ld} min`}
+  if(f.onl){let o=offer('review');if(!o){o=JSON.parse(JSON.stringify(OFFER_TPL.review));S.offers.push(o)}o.price=f.rp;o.turn=f.rt}},
+  S.students.some(s=>s.status!=='invited')?{to:'golfer',ic:'cal',t:S.coach.first+' added lessons',s:'You can book now',go:['g.coach',{}]}:null);
+ a.back();a.toast('Saved. Golfers can book you now')};
+
+/* the real reward: the first student joins */
+def('c.firstJoin',{lvl:'full',cls:'obfade',code:'NC25',name:'First student joins',note:'The moment Fore! starts working for the coach. One next step: prices if there are none, otherwise a lesson.',
+ render(a,p){const s=stu(p.id||'sk')||{name:'Your student',ini:'?',goals:[]};const g=s.goals||[];const hasLive=S.offers.some(o=>o.kind==='live'&&!o.pack);const hasAny=S.offers.some(o=>o.id!=='__pv');
+ return `<div class="ob-dark green"></div>${SB(true)}${confetti()}<button class="cbtn glass" data-close style="position:absolute;top:58px;right:16px;z-index:5" aria-label="Close">${ic('x',18,2.2)}</button><div class="ob-live">
+ <div class="ob-pair">${coachAv('xl')}<span class="ob-link-line"><i></i>${ic('check',16,3)}</span><span class="av xl sand ob-you">${esc(s.ini)}</span></div>
+ <h1 class="disp" style="text-align:center">${esc((s.name||'').split(' ')[0])} joined you</h1>
+ <div class="ob-joinmeta">${s.level?`<span>${esc(s.level)}</span>`:''}${g[0]?`<span class="goal">${ic('flag',12,2.4)}${esc(goalName(g[0]))}</span>`:''}</div></div>
+ <div class="ob-cta">${!hasAny?`<button class="btn w" data-act="fjGo" data-arg="prices">Set your prices so ${esc((s.name||'').split(' ')[0])} can book</button>`:hasLive?`<button class="btn w" data-act="fjGo" data-arg="lesson">Book ${esc((s.name||'').split(' ')[0])}’s next lesson</button>`:''}<button class="btn w ob-ghost" style="margin-top:10px" data-act="fjGo" data-arg="chat">Say hi</button></div>`}});
+SCREENS['c.firstJoin'].mount=()=>{if(S.coach.onb)S.coach.onb.pendingJoin=null};
+ACT.fjGo=(a,k,L)=>{const id=L.p.id||'sk';a.reset('c.today');setTimeout(()=>{if(k==='prices')a.open('c.setPrices');else if(k==='lesson')a.open('c.addLesson',{sid:id});else a.open('chat',{sid:id})},80)};
+
+/* one-line tips the first time each tab opens, instead of a long tour */
+const TIPS={coach:{'c.today':'Your lessons and anything that needs you','c.schedule':'Your diary, and the hours golfers can book','c.students':'Everyone you coach, with their goals','c.inbox':'Chats and swing reviews','c.money':'Who owes you, and how you get paid'},
+ golfer:{'g.home':'Your next lesson and your goal','g.lessons':'Book and manage lessons','g.swings':'Film a swing and send it for review','g.inbox':'Chat with your coach'}};
+function showTip(a,id){const t=TIPS[a.role]&&TIPS[a.role][id];const L=a.top();const sc=L.el;if(!t||a.el.querySelector('.tour')||sc.querySelector('.tabtip'))return;const tab=sc.querySelector('.tabbar .tab.on');if(!tab)return;
+ const s=sc.getBoundingClientRect(),r=tab.getBoundingClientRect(),k=s.width/sc.offsetWidth||1;const cx=(r.left-s.left+r.width/2)/k,H=sc.offsetHeight,y=(r.top-s.top)/k;
+ const el=document.createElement('div');el.className='tabtip';el.innerHTML=`<div class="tabtip-b" style="bottom:${H-y+10}px;--x:${Math.max(40,Math.min(sc.offsetWidth-40,cx))}px"><span>${t}</span><button class="t2" aria-label="Got it">Got it</button></div>`;
+ el.addEventListener('click',e=>{e.stopPropagation();el.classList.remove('show');setTimeout(()=>el.remove(),250)});sc.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'))}
+const _afterTip=App.prototype.after;App.prototype.after=function(){_afterTip.call(this);const t=this.top();if(!t)return;
+ if(this.role==='coach'){const o=S.coach.onb;if(!o)return;
+  if(o.pendingJoin&&SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&(typeof ACTIVE==='undefined'||ACTIVE===this.role)){setTimeout(()=>{const id=o.pendingJoin;if(!id||this.top().id==='c.firstJoin')return;o.pendingJoin=null;this.open('c.firstJoin',{id})},450);return}
+  o.tips=o.tips||{};if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.coach[t.id]&&this.stack.length===1){o.tips[t.id]=1;setTimeout(()=>{if(this.top()===t)showTip(this,t.id)},700)}}};
 
 /* ---------- TOUR: where everything lives ---------- */
 const TOURS={
@@ -184,9 +266,9 @@ const levelName=k=>(LEVELS.find(x=>x[0]===k)||[,''])[1];
 def('g.join',{code:'NG01b',name:'4 · Join your coach',note:'The golfer sees exactly what the coach will see before joining.',
  render(){const c=S.coach;return OBSTEP(OBBAR(4,4),pairTop(),`Join ${esc(c.first)}`,`<div class="ob-sees"><span class="t3">${esc(c.first)} will see</span>${['Your name, game and goals','Your lessons, payments and swings'].map(t=>`<span>${ic('check',16,2.6)}${t}</span>`).join('')}</div>`,
  `<button class="btn w" data-act="joinCoach">Join ${esc(c.first)}</button>`,'You can leave anytime')}});
-ACT.joinCoach=a=>{const g=S.golfer;
- commit(()=>{g.joined=true;g.since='Nov 2026';let s=stu('sk');if(!s){s={id:'sk',cls:'sand'};S.students.push(s)}Object.assign(s,{name:g.name,ini:initials(g.name),status:'active',since:'Nov 2026',goals:[...(g.goals||[])],levelK:g.level,level:levelName(g.level)||s.level||'',phone:loc().ph+' '+loc().num});S.unread.coach.sk=S.unread.coach.sk||0;S.chats.sk=S.chats.sk||[];S.justJoined='sk';chatPush('sk',{k:'ev',ic:'check',t:g.first+' joined',s:g.goals&&g.goals.length?'Goal: '+goalName(g.goals[0]):''})},
-  {to:'coach',ic:'users',t:g.first+' joined you',s:[goalName((g.goals||[])[0]),levelName(g.level)].filter(Boolean).join(' · '),go:['c.student',{id:'sk'}]});a.open('g.obDone')};
+ACT.joinCoach=a=>{const g=S.golfer;const fj=S.coach.onb&&!S.coach.onb.firstJoin;
+ commit(()=>{if(fj){S.coach.onb.firstJoin=true;S.coach.onb.pendingJoin='sk'}g.joined=true;g.since='Nov 2026';let s=stu('sk');if(!s){s={id:'sk',cls:'sand'};S.students.push(s)}Object.assign(s,{name:g.name,ini:initials(g.name),status:'active',since:'Nov 2026',goals:[...(g.goals||[])],levelK:g.level,level:levelName(g.level)||s.level||'',phone:loc().ph+' '+loc().num});S.unread.coach.sk=S.unread.coach.sk||0;S.chats.sk=S.chats.sk||[];S.justJoined='sk';chatPush('sk',{k:'ev',ic:'check',t:g.first+' joined',s:g.goals&&g.goals.length?'Goal: '+goalName(g.goals[0]):''})},
+  {to:'coach',ic:'users',t:g.first+' joined you',s:[goalName((g.goals||[])[0]),levelName(g.level)].filter(Boolean).join(' · '),go:[fj?'c.firstJoin':'c.student',{id:'sk'}]});a.open('g.obDone')};
 def('g.obDone',{lvl:'full',cls:'obfade',code:'NG01d',name:'You’re in',note:'Both faces join, the goal becomes a card to aim at, and one first step.',
  render(){const c=S.coach,g=S.golfer,goal=goalName((g.goals||[])[0]);const canReview=!!offer('review');const canBook=S.offers.some(o=>o.kind==='live'&&!o.pack);
  return `<div class="ob-dark green"></div>${SB(true)}${confetti()}<div class="ob-live">
