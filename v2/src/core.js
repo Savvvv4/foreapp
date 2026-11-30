@@ -157,8 +157,8 @@ class App{
    setTimeout(()=>old.forEach(l=>l.el.remove()),instant?0:260);
   }else{
    const prev=this.top();const L=this.mk(id,p,lvl);
-   if(!instant){L.el.classList.add('in');requestAnimationFrame(()=>requestAnimationFrame(()=>{L.el.classList.remove('in');if(prev&&lvl==='push')prev.el.classList.add('behind');if(prev&&lvl==='sheet'&&prev.lvl!=='sheet')prev.el.classList.add('under-sheet')}))}
-   else if(prev&&lvl==='push')prev.el.classList.add('behind');
+   if(!instant){L.el.classList.add('in');requestAnimationFrame(()=>requestAnimationFrame(()=>{L.el.classList.remove('in');if(prev&&lvl==='push'){prev.el.classList.add('behind');setTimeout(()=>{if(prev.el.classList.contains('behind'))prev.el.classList.add('hid')},480)}if(prev&&lvl==='sheet'&&prev.lvl!=='sheet')prev.el.classList.add('under-sheet')}))}
+   else if(prev&&lvl==='push')prev.el.classList.add('behind','hid');
   }
   this.after();
  }
@@ -175,10 +175,10 @@ class App{
  }
  back(){if(this.stack.length<=1)return;const L=this.stack.pop();const prev=this.top();
   if(SCREENS[L.id].leave)SCREENS[L.id].leave(this,L);
-  L.el.classList.add('out');if(prev){prev.el.classList.remove('behind','under-sheet');}
+  L.el.classList.add('out');if(prev){prev.el.classList.remove('behind','under-sheet','hid');}
   setTimeout(()=>L.el.remove(),460);this.after();this.refresh();}
- backTo(id){while(this.stack.length>1&&this.top().id!==id){const L=this.stack.pop();L.el.remove()}this.top().el.classList.remove('behind','under-sheet');this.refresh();this.after()}
- replace(id,p={}){const L=this.stack.pop();L.el.remove();const prev=this.top();if(prev)prev.el.classList.remove('behind','under-sheet');this.open(id,p,true);if(prev&&this.lvlOf(id)==='push')prev.el.classList.add('behind');}
+ backTo(id){while(this.stack.length>1&&this.top().id!==id){const L=this.stack.pop();L.el.remove()}this.top().el.classList.remove('behind','under-sheet','hid');this.refresh();this.after()}
+ replace(id,p={}){const L=this.stack.pop();L.el.remove();const prev=this.top();if(prev)prev.el.classList.remove('behind','under-sheet','hid');this.open(id,p,true);if(prev&&this.lvlOf(id)==='push')prev.el.classList.add('behind','hid');}
  refresh(){this.stack.forEach(L=>this.paint(L));this.after()}
  after(){const t=this.top();if(!t)return;const sc=SCREENS[t.id];
   const lab=$('#'+this.role+'-lab');if(lab)lab.innerHTML=`<span class="lvl">${{tab:'L0',push:'L1',sheet:'L2',full:'L3'}[t.lvl]}</span><span class="sid">${sc.code||''}</span><b>${esc(sc.name||'')}</b>`;

@@ -61,7 +61,8 @@ input,textarea,select{font:inherit;color:inherit}
 .layer.lv-push{box-shadow:-10px 0 30px #0000001a}
 .layer.lv-push.in{transform:translateX(100%)}
 .layer.lv-push.out{transform:translateX(100%)}
-.layer.behind{transform:translateX(-22%);filter:brightness(.92)}
+.layer.behind{transform:translateX(-22%);filter:brightness(.92);pointer-events:none}
+.layer.hid{visibility:hidden}
 .layer.lv-tab.fadein{opacity:0}
 .layer.lv-full{background:#0c0c0b;color:#fff}
 .layer.lv-full.in,.layer.lv-full.out{transform:translateY(100%)}
@@ -73,7 +74,7 @@ input,textarea,select{font:inherit;color:inherit}
 .layer.sheetL.in .sheet,.layer.sheetL.out .sheet{transform:translateY(100%)}
 .layer.under-sheet{transform:scale(.94) translateY(8px);border-radius:24px;filter:brightness(.9)}
 @media (prefers-reduced-motion:reduce){.layer,.layer .sheet,.layer .scrim{transition:none!important}}
-.scroll-y{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll-y{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .scroll-y::-webkit-scrollbar{display:none}
 .pb-tab{padding-bottom:110px}.pb-bar{padding-bottom:110px}
 
