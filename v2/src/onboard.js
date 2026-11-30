@@ -36,7 +36,18 @@ const coachCard=(big)=>{const c=S.coach,o1=offer('single'),o2=offer('review');co
 def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real lesson behind one line. Get started or log in.',
  render(){return `<div class="ob-hero"><video src="assets/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
  <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp">Coach more.<br>Chase less.</h1></div>
- <div class="ob-cta"><button class="btn w" data-go="c.signup">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+ <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+/* what coaches pay elsewhere for the same jobs, from each tool's published entry plan (USD a month, Nov 2026) */
+const STACK=[['play','Swing reviews with voice-over','V1 Pro',59],['cal','Booking, reminders and packages','Acuity',34],['video','Online lessons','Zoom Pro',16],['link','A page that sells your lessons','Stan',29]];
+const usd=n=>Math.round(n*84); /* money() takes rupees and shows the coach's currency */
+def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: what the same toolkit costs elsewhere, built up line by line, then struck through. Prices are each tool’s published entry plan, in the coach’s currency.',
+ render(){const tot=STACK.reduce((a,x)=>a+x[3],0);
+ return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div>
+ <div class="ob-stage"><div class="vstack">${STACK.map(([i,t,tool,p],k)=>`<div class="vrow" style="--d:${.15+k*.35}s"><span class="ico sm">${ic(i,16,2)}</span><span class="grow"><span class="t1">${t}</span><span class="t3">Usually ${tool}</span></span><b>${money(usd(p))}</b></div>`).join('')}
+ <div class="vtot" style="--d:${.15+STACK.length*.35}s"><span>Elsewhere</span><b class="vwas">${money(usd(tot))}<small>/mo</small></b></div>
+ <div class="vfore" style="--d:${.55+STACK.length*.35}s"><span class="disp">Fore<i>!</i></span><b class="disp">${money(0)}</b></div>
+ <div class="vearn" style="--d:${.95+STACK.length*.35}s">${ic('cash',16,2.2)}<span>0% on your own students. Every lesson, review and plan is yours.</span></div></div></div>
+ <div class="ob-panel"><h2 class="disp">All of it, free</h2><button class="btn w" data-go="c.signup">Create my free account</button><p class="ob-reassure">About ${money(usd(tot*12))} a year back in your pocket</p></div>`}});
 def('c.signup',{code:'NC23',name:'Create your account',note:'Apple or Google bring your name and photo, so step 1 is already done.',
  render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center"><div class="disp ob-logo dark">Fore<span>!</span></div></div><div class="ob-panel"><h2 class="disp">Create your account</h2><div class="ob-inputs">
  <button class="btn w apple" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w ghost" style="margin-top:10px" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>

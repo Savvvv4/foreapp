@@ -579,3 +579,15 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tour-f .t2{font-weight:600}
 .card.addoffer{display:flex;gap:12px;align-items:center;box-shadow:inset 0 0 0 1.5px var(--line);background:transparent}
 .ob-top>span:empty:not([style]){flex:1}
+/* value stack before sign-up */
+.vstack{background:var(--paper);border-radius:24px;padding:8px 16px 16px;box-shadow:0 10px 30px #1b19171f}
+.vrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #0000000d;opacity:0;animation:vin .5s var(--ios) var(--d) both}
+.vrow .t1{display:block;font-size:14.5px}.vrow .t3{display:block}.vrow b{font-size:16px;white-space:nowrap}
+.vtot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;opacity:0;animation:vin .5s var(--ios) var(--d) both;color:var(--muted);font-weight:600}
+.vwas{position:relative;font-size:22px;color:var(--ink)}.vwas small{font-size:13px;color:var(--muted);font-weight:600}
+.vwas::after{content:'';position:absolute;left:-4px;right:-4px;top:52%;height:3px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;animation:strike .45s ease-out calc(var(--d) + .45s) forwards}
+.vfore{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff;animation:pop .5s var(--spring) var(--d) both}
+.vfore span{font-size:24px}.vfore i{color:var(--orange);font-style:normal}.vfore b{font-size:34px;color:var(--orange)}
+.vearn{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--fairway,#2f7a4f);opacity:0;animation:vin .5s var(--ios) var(--d) both}.vearn svg{flex:none}
+@keyframes vin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes strike{to{transform:scaleX(1)}}

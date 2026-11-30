@@ -584,6 +584,18 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tour-f .t2{font-weight:600}
 .card.addoffer{display:flex;gap:12px;align-items:center;box-shadow:inset 0 0 0 1.5px var(--line);background:transparent}
 .ob-top>span:empty:not([style]){flex:1}
+/* value stack before sign-up */
+.vstack{background:var(--paper);border-radius:24px;padding:8px 16px 16px;box-shadow:0 10px 30px #1b19171f}
+.vrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #0000000d;opacity:0;animation:vin .5s var(--ios) var(--d) both}
+.vrow .t1{display:block;font-size:14.5px}.vrow .t3{display:block}.vrow b{font-size:16px;white-space:nowrap}
+.vtot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;opacity:0;animation:vin .5s var(--ios) var(--d) both;color:var(--muted);font-weight:600}
+.vwas{position:relative;font-size:22px;color:var(--ink)}.vwas small{font-size:13px;color:var(--muted);font-weight:600}
+.vwas::after{content:'';position:absolute;left:-4px;right:-4px;top:52%;height:3px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;animation:strike .45s ease-out calc(var(--d) + .45s) forwards}
+.vfore{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff;animation:pop .5s var(--spring) var(--d) both}
+.vfore span{font-size:24px}.vfore i{color:var(--orange);font-style:normal}.vfore b{font-size:34px;color:var(--orange)}
+.vearn{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--fairway,#2f7a4f);opacity:0;animation:vin .5s var(--ios) var(--d) both}.vearn svg{flex:none}
+@keyframes vin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes strike{to{transform:scaleX(1)}}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -829,7 +841,7 @@ const qr=()=>{let h='';const seedq='11101110111100010101011010111011101011000100
 
 /* ---------- flows (guide) ---------- */
 const FLOWS=[
- {k:'c',t:'Coach sign-up',d:'Welcome → account → name → where → what → prices → hours → live → invite → tour',start:['coach','c.welcome'],prep:()=>{const c=S.coach;c.spec=[];c.obHours=null;c.onb=null;c.obPriced=false;c.photo=true},steps:[['c.welcome','Welcome'],['c.signup','Create account'],['c.ob1','Your name'],['c.ob2','Where you coach'],['c.ob3','What you teach'],['c.ob4','Prices'],['c.ob5','When you’re free'],['c.obLive','Your page is live'],['c.obInvite','Invite your students'],['c.today','Tour and checklist']]},
+ {k:'c',t:'Coach sign-up',d:'Welcome → account → name → where → what → prices → hours → live → invite → tour',start:['coach','c.welcome'],prep:()=>{const c=S.coach;c.spec=[];c.obHours=null;c.onb=null;c.obPriced=false;c.photo=true},steps:[['c.welcome','Welcome'],['c.value','What you get'],['c.signup','Create account'],['c.ob1','Your name'],['c.ob2','Where you coach'],['c.ob3','What you teach'],['c.ob4','Prices'],['c.ob5','When you’re free'],['c.obLive','Your page is live'],['c.obInvite','Invite your students'],['c.today','Tour and checklist']]},
  {k:'g',prep:()=>{stu('sk').status='invited';const g=S.golfer;g.joined=false;g.level=null;g.goals=[];S.justJoined=null},t:'Golfer sign-up by invite',d:'Coach’s text → account → name → game → goals → join → in',start:['golfer','g.landing'],steps:[['g.landing','Invite link'],['g.signup','Create account'],['g.ob0','Your name'],['g.ob1','Your game'],['g.ob2','Your goals'],['g.join','Join Chiragh'],['g.obDone','You’re in']]},
  {k:'g',prep:()=>{stu('sk').status='invited';const g=S.golfer;g.joined=false;g.level=null;g.goals=[];S.justJoined=null},t:'Golfer sign-up with a code',d:'No link: welcome → coach code → coach appears → account → …',start:['golfer','g.start'],steps:[['g.start','Welcome'],['g.code','Coach code'],['g.signup','Create account'],['g.ob0','Your name'],['g.ob1','Your game'],['g.ob2','Your goals'],['g.join','Join Chiragh'],['g.obDone','You’re in']]},
  {k:'b',prep:()=>{stu('sk').status='invited';S.golfer.joined=false;S.justJoined=null},t:'Pairing a student',d:'Coach shares a code → golfer joins',start:['both','c.invite','g.landing'],steps:[['c.invite','Coach: invite sheet'],['g.landing','Golfer: link opens'],['g.signup','Sign up'],['g.otp','Code'],['g.ob0','Name'],['g.join','Join Chiragh?'],['g.home','Golfer home'],['c.students','Coach sees “joined”']]},
@@ -1895,7 +1907,18 @@ const coachCard=(big)=>{const c=S.coach,o1=offer('single'),o2=offer('review');co
 def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real lesson behind one line. Get started or log in.',
  render(){return `<div class="ob-hero"><video src="img/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
  <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp">Coach more.<br>Chase less.</h1></div>
- <div class="ob-cta"><button class="btn w" data-go="c.signup">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+ <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+/* what coaches pay elsewhere for the same jobs, from each tool's published entry plan (USD a month, Nov 2026) */
+const STACK=[['play','Swing reviews with voice-over','V1 Pro',59],['cal','Booking, reminders and packages','Acuity',34],['video','Online lessons','Zoom Pro',16],['link','A page that sells your lessons','Stan',29]];
+const usd=n=>Math.round(n*84); /* money() takes rupees and shows the coach's currency */
+def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: what the same toolkit costs elsewhere, built up line by line, then struck through. Prices are each tool’s published entry plan, in the coach’s currency.',
+ render(){const tot=STACK.reduce((a,x)=>a+x[3],0);
+ return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div>
+ <div class="ob-stage"><div class="vstack">${STACK.map(([i,t,tool,p],k)=>`<div class="vrow" style="--d:${.15+k*.35}s"><span class="ico sm">${ic(i,16,2)}</span><span class="grow"><span class="t1">${t}</span><span class="t3">Usually ${tool}</span></span><b>${money(usd(p))}</b></div>`).join('')}
+ <div class="vtot" style="--d:${.15+STACK.length*.35}s"><span>Elsewhere</span><b class="vwas">${money(usd(tot))}<small>/mo</small></b></div>
+ <div class="vfore" style="--d:${.55+STACK.length*.35}s"><span class="disp">Fore<i>!</i></span><b class="disp">${money(0)}</b></div>
+ <div class="vearn" style="--d:${.95+STACK.length*.35}s">${ic('cash',16,2.2)}<span>0% on your own students. Every lesson, review and plan is yours.</span></div></div></div>
+ <div class="ob-panel"><h2 class="disp">All of it, free</h2><button class="btn w" data-go="c.signup">Create my free account</button><p class="ob-reassure">About ${money(usd(tot*12))} a year back in your pocket</p></div>`}});
 def('c.signup',{code:'NC23',name:'Create your account',note:'Apple or Google bring your name and photo, so step 1 is already done.',
  render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center"><div class="disp ob-logo dark">Fore<span>!</span></div></div><div class="ob-panel"><h2 class="disp">Create your account</h2><div class="ob-inputs">
  <button class="btn w apple" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w ghost" style="margin-top:10px" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
