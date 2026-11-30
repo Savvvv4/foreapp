@@ -52,6 +52,14 @@ const IC = {
  out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
 };
 const ic=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+function morphKids(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,i)=>{const o=A[i];if(!o){a.appendChild(n);return}morph(o,n)});for(let i=B.length;i<A.length;i++)A[i].remove()}
+function morph(o,n){if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
+ if(o.nodeType===3||o.nodeType===8){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
+ const focused=o===document.activeElement;
+ [...o.attributes].forEach(at=>{if(!n.hasAttribute(at.name))o.removeAttribute(at.name)});
+ [...n.attributes].forEach(at=>{if(focused&&at.name==='value')return;if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value)});
+ if((o.tagName==='INPUT'||o.tagName==='TEXTAREA')&&!focused){const v=n.tagName==='TEXTAREA'?n.value:(n.getAttribute('value')||'');if(o.value!==v)o.value=v}
+ if(o.tagName==='TEXTAREA')return;morphKids(o,n)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const REG={IN:{n:'India',f:'🇮🇳',cur:'INR',sym:'₹',rate:1,loc:'en-IN',cn:'Indian rupee'},US:{n:'United States',f:'🇺🇸',cur:'USD',sym:'$',rate:1/84,loc:'en-US',cn:'US dollar'},GB:{n:'United Kingdom',f:'🇬🇧',cur:'GBP',sym:'£',rate:1/106,loc:'en-GB',cn:'Pound sterling'},DE:{n:'Germany',f:'🇩🇪',cur:'EUR',sym:'€',rate:1/90,loc:'de-DE',cn:'Euro'}};
 const reg=()=>REG[(typeof S!=='undefined'&&S&&S.coach&&S.coach.cc)||'IN'];
@@ -185,7 +193,9 @@ class App{
   const nt=$('#'+this.role+'-note');if(nt)nt.textContent=sc.note||'';
   this.el.classList.toggle('dark-top',t.lvl==='full');}
  onInput(e){const t=e.target.closest('[data-f]');if(!t)return;const L=this.layerOf(t);if(!L)return;L.f[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
-  if(t.dataset.live!==undefined)this.paint(L);}
+  if(t.dataset.live!==undefined)this.softPaint(L);}
+ /* typing re-renders in place, so the focused field (and the phone keyboard) survive */
+ softPaint(L){const sc=SCREENS[L.id];let html=sc.render(this,L.p,L.f,L);if(L.lvl==='sheet')html=`<div class="scrim" data-close></div>${html}`;const tmp=document.createElement('div');tmp.innerHTML=html;try{morphKids(L.el,tmp)}catch(e){this.paint(L)}}
  layerOf(node){const el=node.closest('.layer');return this.stack.find(l=>l.el===el)}
  onClick(e){
   const t=e.target.closest('[data-go],[data-act],[data-back],[data-close],[data-tab],[data-set]');

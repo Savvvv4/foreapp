@@ -4,9 +4,12 @@ body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-cap{color:#a39b92;font-size:13px;display:flex;gap:10px;align-items:center}
 .am-cap b{color:#fff;font-weight:700}
 .am-cap .k{border:1px solid #ffffff2e;border-radius:6px;padding:1px 6px;font-size:11.5px;color:#d8d1c8}
-.devbox{position:relative;width:390px;height:844px;perspective:2200px;transform-origin:center center}
-.devbox .phone{position:absolute;inset:0;transform-origin:center center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .62s var(--ios),opacity 0s linear .26s;box-shadow:0 40px 90px #000a,0 0 0 1px #ffffff14}
-.devbox .phone.off{transform:rotateY(180deg);pointer-events:none;opacity:0}
+.devbox{position:relative;width:390px;height:844px;transform-origin:center center}
+/* 3D only while flipping: iOS routes swipes to hidden 3D layers otherwise */
+.devbox.flip{perspective:2200px}
+.devbox .phone{position:absolute;inset:0;transform-origin:center center;transition:transform .62s var(--ios),opacity 0s linear .26s,visibility 0s;box-shadow:0 40px 90px #000a,0 0 0 1px #ffffff14}
+.devbox.flip .phone{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.devbox .phone.off{transform:rotateY(180deg);pointer-events:none;opacity:0;visibility:hidden;transition:transform .62s var(--ios),opacity 0s linear .26s,visibility 0s linear .62s}
 .devbox .phone.off.l{transform:rotateY(-180deg)}
 .devbox.noanim .phone{transition:none}
 
@@ -84,7 +87,8 @@ body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 html.bleed body.appmode{background:var(--cream)}
 html.bleed .am-cap{display:none}
 html.bleed .am-stage{display:block}
-html.bleed .devbox{width:100vw!important;height:100vh;height:100dvh!important;transform:none!important;perspective:1600px}
+html.bleed .devbox{width:100vw!important;height:100vh;height:100dvh!important;transform:none!important;perspective:none}
+html.bleed .devbox.flip{perspective:1600px}
 html.bleed .devbox .phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform-origin:center center}
 html.bleed .devbox .phone.off{transform:rotateY(180deg)!important}
 html.bleed .devbox .phone.off.l{transform:rotateY(-180deg)!important}
@@ -105,3 +109,4 @@ html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .intro .pick .or{text-align:center;font-size:12.5px;color:#9c948a;margin:6px 0 2px}
 body.fresh #guide{display:none}
 body.touring #sw{opacity:0;pointer-events:none}
+body.tipping #sw{opacity:0;pointer-events:none;transition:opacity .2s}

@@ -17,6 +17,7 @@ function whoami(r){const w=$('#whoami');w.innerHTML=`<span class="face">${PEOPLE
 function switchTo(r,instant){if(r!=='coach'&&r!=='golfer')return;
  const box=$('#devbox'),cur=$('#app-'+ACTIVE),nxt=$('#app-'+r);
  if(r===ACTIVE){paintSwitcher();return}
+ box.classList.add('flip');clearTimeout(box._ft);box._ft=setTimeout(()=>box.classList.remove('flip'),instant?50:760);
  // park the incoming phone on the far side without animating, then flip both
  box.classList.add('noanim');nxt.classList.add('off');nxt.classList.remove('l');void nxt.offsetWidth;box.classList.remove('noanim');
  if(instant)box.classList.add('noanim');

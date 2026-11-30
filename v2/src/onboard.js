@@ -57,13 +57,14 @@ def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real
  <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Google, Apple or your number">Log in</button></div>`}});
 
 /* what coaches pay elsewhere for the same jobs, from each tool's published entry plan (USD a month, Nov 2026) */
-/* coaching apps golf coaches pay for today: each one's published monthly price, Nov 2026 */
-const STACK=[['Skillest','Coaching platform',59],['V1 Pro','Swing analysis and video lessons',59],['CoachNow','Video coaching, PRO plan',49.99],['OnForm','Video analysis, Coach plan',29.99]];
+/* coaching apps golf coaches (and their students) pay for today: each one's published monthly price, Nov–Dec 2026, held in rupees so money() shows the coach's currency */
+const US=n=>n*84,UK=n=>n*106;
+const STACK=[['Skillest','Coaching platform',US(59),''],['V1 Pro','Swing analysis and video lessons',US(59),''],['CoachNow','Video coaching, PRO plan',US(49.99),''],['OnForm','Video analysis, Coach plan',US(29.99),''],['Upgame','Strokes gained, Pro plan',US(29.99),''],['Clippd','Strokes gained',US(25),' per player'],['Shots Gained','Practice games and drills',UK(12.99),'']];
 const usd=n=>Math.round(n*84); /* money() takes rupees and shows the coach's currency */
-def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: the coaching apps golf coaches pay for every month, by name and price, then Fore! at zero.',
+def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: the apps coaching runs on today (lessons, video, strokes gained, practice games), by name and monthly price, then Fore! at zero.',
  render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div>
- <div class="ob-stage"><div class="vstack"><div class="t3 vhead">What coaches pay today</div>${STACK.map(([n,t,p],k)=>`<div class="vrow" style="--d:${.15+k*.3}s"><span class="vlogo">${n[0]}</span><span class="grow"><span class="t1">${n}</span><span class="t3">${t}</span></span><b class="vwas">${money(Math.round(p*84))}<small>/mo</small></b></div>`).join('')}
- <div class="vfore" style="--d:${.35+STACK.length*.3}s"><span class="disp">Fore<i>!</i></span><b class="disp">${money(0)}</b></div></div></div>
+ <div class="ob-stage"><div class="vstack"><div class="t3 vhead">What coaching runs on today</div>${STACK.map(([n,t,p,per],k)=>`<div class="vrow" style="--d:${.15+k*.22}s"><span class="vlogo">${n[0]}</span><span class="grow"><span class="t1">${n}</span><span class="t3">${t}</span></span><b class="vwas">${money(Math.round(p))}<small>/mo${per}</small></b></div>`).join('')}
+ <div class="vfore" style="--d:${.35+STACK.length*.22}s"><span class="disp">Fore<i>!</i></span><b class="disp">${money(0)}</b></div></div></div>
  <div class="ob-panel"><h2 class="disp">All of it, free</h2><button class="btn w" data-go="c.obName">Build my page</button><p class="ob-reassure">No subscription. No card.</p></div>`}});
 
 def('c.obMode',{code:'NC24',name:'How you coach',note:'One tap moves on. It decides which checklist steps and price rows the coach sees later.',
@@ -139,6 +140,7 @@ ACT.obInviteDone=a=>{const o=S.coach.onb||(S.coach.onb={live:true});a.reset('c.t
 /* ---------- after the account: Today does the rest ---------- */
 const readySteps=()=>{const c=S.coach,o=c.onb||{};const on=c.mode!=='inperson',live=c.mode!=='online';
  return [['prices','Set your prices','2 min',S.offers.some(x=>x.id!=='__pv'),'c.setPrices'],
+  ['more','Add a pack or monthly plan','2 min',S.offers.some(x=>x.pack||x.kind==='plan'||x.id==='trial'),'c.moreOffers'],
   ['paid','Choose how you get paid','2 min',!!(c.payouts||(c.direct&&c.direct.length)),'c.getPaid'],
   ...(live?[['where','Add where you coach','1 min',S.places.some(p=>!p.online),'c.places'],['hours','Add your hours','1 min',Object.values(S.hours||{}).some(d=>d&&d.length),'c.availability']]:[]),
   ['profile','Complete your profile','3 min',!!((c.quals&&c.quals.length)||(c.about&&c.about.how)),'c.editProfile'],
@@ -168,7 +170,21 @@ ACT.spSet=(a,arg,L)=>{const [k,v]=arg.split('|');L.f[k]=+v;a.paint(L)};
 ACT.spSave=(a,_,L)=>{const f=L.f;commit(()=>{if(f.live){let o=offer('single');if(!o){o=JSON.parse(JSON.stringify(OFFER_TPL.single));S.offers.push(o)}o.price=f.lp;o.dur=f.ld;o.inc[0]=`One-to-one, ${f.ld} min`}
   if(f.onl){let o=offer('review');if(!o){o=JSON.parse(JSON.stringify(OFFER_TPL.review));S.offers.push(o)}o.price=f.rp;o.turn=f.rt}},
   S.students.some(s=>s.status!=='invited')?{to:'golfer',ic:'cal',t:S.coach.first+' added lessons',s:'You can book now',go:['g.coach',{}]}:null);
- a.back();a.toast('Saved. Golfers can book you now')};
+ a.back();a.toast('Saved. Golfers can book you now');setTimeout(()=>a.open('c.moreOffers'),650)};
+
+
+/* right after prices: one-tap packs, plans and intro lessons built from the coach's own price */
+const moreTpl=()=>{const L=offer('single'),R=offer('review'),c=S.coach;const lp=L?L.price:null,rp=R?R.price:null,d=L?L.dur:60;const out=[];
+ if(lp){out.push({key:'pack5',ic:'cal',t:'5-lesson pack',s:`${money(Math.round(lp*4.5))} · saves ${money(Math.round(lp*.5))}`,why:'Students commit to a season',o:{id:'pack5',kind:'live',pack:5,name:'5-lesson pack',dur:d,price:Math.round(lp*4.5),pay:'now',valid:'3 months',best:'Steady progress over a season',inc:[`5 one-to-one lessons, ${d} min`,'Book any free time','Lesson notes after each one',`Save ${money(Math.round(lp*.5))}`]}});
+  out.push({key:'plan1',ic:'refresh',t:'Monthly plan',s:`${money(Math.round(lp*1.8+(rp||0)))} a month · 2 lessons${rp?' + 2 reviews':''}`,why:'Predictable income every month',o:{id:'plan1',kind:'plan',name:'Monthly',price:Math.round(lp*1.8+(rp||0)),lessons:2,reviews:rp?2:0,min:1,carry:false,best:'Keeping your game moving',inc:[`2 lessons a month, ${d} min`,...(rp?['2 swing reviews a month']:[]),`Message ${c.first} any time`,'Lesson notes after every lesson']}});
+  out.push({key:'trial',ic:'flag',t:'First lesson',s:`${money(Math.round(lp*.6))} · 45 min`,why:'An easy yes for new students',o:{id:'trial',kind:'live',name:'First lesson',dur:45,price:Math.round(lp*.6),pay:'after',best:'New students',inc:['Full swing assessment','Your one priority to work on','A plan for your next 4 weeks']}})}
+ if(rp)out.push({key:'rev4',ic:'video',t:'4 swing reviews',s:`${money(Math.round(rp*3.5))} · saves ${money(Math.round(rp*.5))}`,why:'Keeps students sending swings',o:{id:'rev4',kind:'online',pack:4,name:'4 reviews',price:Math.round(rp*3.5),turn:R.turn||48,best:'Working on one change over a month',inc:['4 swing reviews','Credits never expire','Same reply as a single review']}});
+ return out};
+def('c.moreOffers',{lvl:'sheet',code:'NC22b',name:'More ways to work with you',note:'Straight after prices, the next offers are one tap each, priced from the coach’s own lesson price. Anything else in Offers.',
+ render(){const T=moreTpl();return SHEET('',`<h2 class="disp" style="font-size:26px;margin:0 4px 4px">More ways to work with you</h2><p class="t2" style="margin:0 4px 14px">Coaches with a pack or a plan keep students longer.</p><div class="listgap">${T.map(x=>{const has=!!offer(x.key);return `<div class="opt mo"><span class="ico ${has?'g':'o'}">${ic(has?'check':x.ic,18,2.2)}</span><span class="grow"><span class="t1" style="display:block">${x.t}</span><span class="t3" style="display:block">${x.s}</span><span class="t3 mo-why">${x.why}</span></span>${has?'<span class="t3" style="font-weight:700;color:var(--green)">Added</span>':`<button class="btn sm" data-act="moAdd" data-arg="${x.key}">Add</button>`}</div>`}).join('')}</div>
+ <button class="t2 ob-alt" data-act="moOwn">Make your own</button>`,`<button class="btn w" data-close>Done</button>`)}});
+ACT.moAdd=(a,k)=>{const x=moreTpl().find(t=>t.key===k);if(!x||offer(k))return;commit(()=>S.offers.push(x.o));a.paint(a.top());a.toast(x.t+' added')};
+ACT.moOwn=a=>{a.back();setTimeout(()=>a.open('c.offers'),300)};
 
 /* the real reward: the first student joins */
 def('c.firstJoin',{lvl:'full',cls:'obfade',code:'NC25',name:'First student joins',note:'The moment Fore! starts working for the coach. One next step: prices if there are none, otherwise a lesson.',
@@ -187,8 +203,8 @@ const TIPS={coach:{'c.today':'Your lessons and anything that needs you','c.sched
 function showTip(a,id){const t=TIPS[a.role]&&TIPS[a.role][id];const L=a.top();const sc=L.el;if(!t||a.el.querySelector('.tour')||sc.querySelector('.tabtip'))return;const tab=sc.querySelector('.tabbar .tab.on');if(!tab)return;
  const s=sc.getBoundingClientRect(),r=tab.getBoundingClientRect(),k=s.width/sc.offsetWidth||1;const cx=(r.left-s.left+r.width/2)/k,H=sc.offsetHeight,y=(r.top-s.top)/k;
  const el=document.createElement('div');el.className='tabtip';el.innerHTML=`<div class="tabtip-b" style="bottom:${H-y+10}px;--x:${Math.max(40,Math.min(sc.offsetWidth-40,cx))}px"><span>${t}</span><button class="t2" aria-label="Got it">Got it</button></div>`;
- el.addEventListener('click',e=>{e.stopPropagation();el.classList.remove('show');setTimeout(()=>el.remove(),250)});sc.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'))}
-const _afterTip=App.prototype.after;App.prototype.after=function(){_afterTip.call(this);const t=this.top();if(!t)return;
+ el.addEventListener('click',e=>{e.stopPropagation();el.classList.remove('show');document.body.classList.remove('tipping');setTimeout(()=>el.remove(),250)});sc.appendChild(el);document.body.classList.add('tipping');requestAnimationFrame(()=>el.classList.add('show'))}
+const _afterTip=App.prototype.after;App.prototype.after=function(){_afterTip.call(this);const t=this.top();if(!t)return;if(!document.querySelector('.layer:last-child .tabtip.show'))document.body.classList.remove('tipping');
  if(this.role==='coach'){const o=S.coach.onb;if(!o)return;
   if(o.pendingJoin&&SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&(typeof ACTIVE==='undefined'||ACTIVE===this.role)){setTimeout(()=>{const id=o.pendingJoin;if(!id||this.top().id==='c.firstJoin')return;o.pendingJoin=null;this.open('c.firstJoin',{id})},450);return}
   o.tips=o.tips||{};if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.coach[t.id]&&this.stack.length===1){o.tips[t.id]=1;setTimeout(()=>{if(this.top()===t)showTip(this,t.id)},700)}}};
@@ -223,7 +239,7 @@ def('g.code',{code:'NG00b',name:'Coach code',note:'The coach appears as soon as 
  render(a,p,f){const clean=f.code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);const ok=codeOk(clean);const bad=clean.length===6&&!ok;const pl=S.places.find(p=>!p.online&&!p.off);
  return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center">${ok?`<div class="ob-found">${coachAv('xl')}<div class="t1">${esc(S.coach.name)}</div><div class="t3">Golf coach${pl?' · '+esc(pl.short):''}</div></div>`
   :`<div class="codebox">${[0,1,2,3,4,5].map(i=>`<span class="${i===clean.length?'f':''}${i===3?' gap':''}">${clean[i]||''}</span>`).join('')}</div>${bad?`<p class="t2 ob-bad">No coach with that code</p>`:''}`}</div>
- <div class="ob-panel"><h2 class="disp">${ok?'Is this your coach?':'Enter your coach’s code'}</h2>${ok?'':`<div class="ob-inputs"><div class="input"><input data-f="code" data-live value="${esc(f.code)}" placeholder="ABC-123" autocapitalize="characters" autocomplete="off" aria-label="Coach code"></div>${S.coach.onboarded?`<button class="pastechip" data-act="gPaste">${ic('copy',13,2)}Paste</button>`:''}</div>`}
+ <div class="ob-panel"><h2 class="disp">${ok?'Is this your coach?':'Enter your coach’s code'}</h2>${ok?'':`<div class="ob-inputs"><div class="input"><input data-f="code" data-live value="${esc(f.code)}" placeholder="ABC-123" autocapitalize="characters" autocomplete="off" aria-label="Coach code"></div>${S.coach.onboarded?`<button class="pastechip" data-act="gPaste">${ic('copy',13,2)}Paste</button>`:`<p class="t3" style="margin:10px 4px 0">Demo: sign up as the coach first, then use the code they get.</p>`}</div>`}
  <button class="btn w" ${ok?'data-go="g.signup"':'disabled'}>${ok?'Yes, continue':'Continue'}</button>${ok?`<button class="t2 ob-alt" data-set="code=">Not them</button>`:''}</div>`},
  mount(a,L){const i=L.el.querySelector('[data-f=code]');if(i){i.focus();i.setSelectionRange(99,99)}}});
 ACT.gPaste=(a,_,L)=>{L.f.code=S.coach.code;a.paint(L)};
