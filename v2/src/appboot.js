@@ -79,7 +79,7 @@ function boot(){
  APPS.coach.reset('c.today');APPS.golfer.reset('g.home');buildGuide();
  $('.swap').innerHTML=ic('flip',12,2.4);$('#swMenu').innerHTML=ic('more',20,2.2);$('#dmx').innerHTML=ic('x',18,2.2);
  $('#pick').innerHTML=`<button class="fresh" data-fresh><span class="face">${ic('flag',22,2.2)}</span><span><b>Start from scratch</b><span>Sign up as the coach, invite your student, and watch the app fill up as you use it</span></span><span class="go">${ic('chev',20,2.4)}</span></button><div class="or">or explore with sample data</div>`+['coach','golfer'].map(r=>`<button data-pick="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${r==='coach'?'I’m the coach':'I’m the golfer'}</b><span>${PEOPLE[r].name} · ${PEOPLE[r].desc.charAt(0).toLowerCase()+PEOPLE[r].desc.slice(1)}</span></span><span class="go">${ic('chev',20,2.4)}</span></button>`).join('');
- $('#pick').onclick=e=>{if(e.target.closest('[data-fresh]')){store.set('seen','1');$('#intro').classList.add('hide');startFresh();return}const b=e.target.closest('[data-pick]');if(!b)return;loadSample(true);switchTo(b.dataset.pick,true);store.set('seen','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
+ $('#pick').onclick=e=>{if(e.target.closest('[data-fresh]')){store.set('seen2','1');$('#intro').classList.add('hide');startFresh();return}const b=e.target.closest('[data-pick]');if(!b)return;loadSample(true);switchTo(b.dataset.pick,true);store.set('seen2','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
  $('#gofresh').onclick=()=>{closeMenu();setTimeout(()=>{startFresh();APPS.coach.toast('Fresh start · no data')},250)};
  $('#gosample').onclick=()=>{closeMenu();setTimeout(()=>{loadSample();APPS[ACTIVE].toast('Sample data loaded')},250)};
  $('#ccpick').innerHTML=Object.entries(REG).map(([k,r])=>`<button class="pill sm" data-cc="${k}">${r.f} ${r.n}</button>`).join('');
@@ -95,7 +95,7 @@ function boot(){
  const r0=new URLSearchParams(location.search).get('as')||store.get('role')||'coach';switchTo(r0==='golfer'?'golfer':'coach',true);paintSwitcher();
  const q=new URLSearchParams(location.search);
  if(q.get('fresh')!==null||(!q.get('as')&&store.get('mode')==='fresh')){startFresh();if(q.get('as')==='golfer')switchTo('golfer',true)}
- if(store.get('seen')||q.get('as')||q.get('fresh')!==null)$('#intro').classList.add('hide');
+ if(store.get('seen2')||q.get('as')||q.get('fresh')!==null)$('#intro').classList.add('hide');
  addEventListener('resize',fit);fit();
  addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
   if(e.key==='Escape'){if($('#dm').classList.contains('open')){closeMenu();return}const a=APPS[ACTIVE];if(a.stack.length>1)a.back()}
