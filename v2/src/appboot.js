@@ -1,7 +1,7 @@
 /* ================= APP MODE BOOT: one phone, switch between coach and golfer ================= */
 let VIEW='coach',ACTIVE='coach',UNSEEN={coach:0,golfer:0};
-const PEOPLE={coach:{name:'Chiragh',role:'Coach',face:'<img src="assets/coach.jpg" alt="">',desc:'Runs his lessons, students and payments'},
- golfer:{name:'Savdeep',role:'Golfer',face:'SK',desc:'One of Chiragh’s students'}};
+const PEOPLE={coach:{get name(){return S.coach.first||'Coach'},role:'Coach',face:'<img src="assets/coach.jpg" alt="">',desc:'Runs his lessons, students and payments'},
+ golfer:{get name(){return S.golfer.first||'Golfer'},role:'Golfer',get face(){return esc(initials(S.golfer.name)||'G')},desc:'One of Chiragh’s students'}};
 const other=r=>r==='coach'?'golfer':'coach';
 const store={get(k){try{return localStorage.getItem('forev2.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('forev2.'+k,v)}catch(e){}}};
 
@@ -70,12 +70,18 @@ function mountSwitcher(){const sw=$('#sw');let st=null;
  $('#swWho').addEventListener('click',e=>{if(e.detail===0)switchTo(other(ACTIVE))});$('#swMenu').addEventListener('click',e=>{if(e.detail===0)openMenu()});
  addEventListener('pointercancel',()=>{st=null;sw.classList.remove('drag')});}
 
+/* two ways to explore: an empty world from the very first screen, or a lived-in one */
+function clearSeen(){VISITED.coach.clear();VISITED.golfer.clear();UNSEEN={coach:0,golfer:0};progress()}
+function startFresh(){blankWorld();clearSeen();document.body.classList.add('fresh');APPS.coach.reset('c.welcome');APPS.golfer.reset('g.start');store.set('mode','fresh');switchTo('coach',true);paintSwitcher();paintCC()}
+function loadSample(quiet){FRESH=false;seed();clearSeen();document.body.classList.remove('fresh');APPS.coach.reset('c.today');APPS.golfer.reset('g.home');store.set('mode','sample');paintSwitcher();paintCC()}
 function boot(){
  APPS.coach=new App('coach',$('#app-coach'));APPS.golfer=new App('golfer',$('#app-golfer'));
  APPS.coach.reset('c.today');APPS.golfer.reset('g.home');buildGuide();
  $('.swap').innerHTML=ic('flip',12,2.4);$('#swMenu').innerHTML=ic('more',20,2.2);$('#dmx').innerHTML=ic('x',18,2.2);
- $('#pick').innerHTML=['coach','golfer'].map(r=>`<button data-pick="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${r==='coach'?'I’m the coach':'I’m the golfer'}</b><span>${PEOPLE[r].name} · ${PEOPLE[r].desc.charAt(0).toLowerCase()+PEOPLE[r].desc.slice(1)}</span></span><span class="go">${ic('chev',20,2.4)}</span></button>`).join('')+`<div class="newrow"><span>New here? Try sign-up as</span><button data-new="coach">a coach</button><button data-new="golfer">a golfer</button></div>`;
- $('#pick').onclick=e=>{const nb=e.target.closest('[data-new]');if(nb){const r=nb.dataset.new;store.set('seen','1');$('#intro').classList.add('hide');const i=FLOWS.findIndex(f=>f.t===(r==='coach'?'Coach sign-up':'Golfer sign-up by invite'));startFlow(i);return}const b=e.target.closest('[data-pick]');if(!b)return;switchTo(b.dataset.pick,true);store.set('seen','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
+ $('#pick').innerHTML=`<button class="fresh" data-fresh><span class="face">${ic('flag',22,2.2)}</span><span><b>Start from scratch</b><span>Sign up as the coach, invite your student, and watch the app fill up as you use it</span></span><span class="go">${ic('chev',20,2.4)}</span></button><div class="or">or explore with sample data</div>`+['coach','golfer'].map(r=>`<button data-pick="${r}"><span class="face">${PEOPLE[r].face}</span><span><b>${r==='coach'?'I’m the coach':'I’m the golfer'}</b><span>${PEOPLE[r].name} · ${PEOPLE[r].desc.charAt(0).toLowerCase()+PEOPLE[r].desc.slice(1)}</span></span><span class="go">${ic('chev',20,2.4)}</span></button>`).join('');
+ $('#pick').onclick=e=>{if(e.target.closest('[data-fresh]')){store.set('seen','1');$('#intro').classList.add('hide');startFresh();return}const b=e.target.closest('[data-pick]');if(!b)return;loadSample(true);switchTo(b.dataset.pick,true);store.set('seen','1');$('#intro').classList.add('hide');setTimeout(()=>{label(`Tap to be ${PEOPLE[other(ACTIVE)].name}`);$('#swWho').classList.add('pulse')},500)};
+ $('#gofresh').onclick=()=>{closeMenu();setTimeout(()=>{startFresh();APPS.coach.toast('Fresh start · no data')},250)};
+ $('#gosample').onclick=()=>{closeMenu();setTimeout(()=>{loadSample();APPS[ACTIVE].toast('Sample data loaded')},250)};
  $('#ccpick').innerHTML=Object.entries(REG).map(([k,r])=>`<button class="pill sm" data-cc="${k}">${r.f} ${r.n}</button>`).join('');
  $('#ccpick').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;setCoachCountry(b.dataset.cc);paintCC();APPS.coach.refresh();APPS.golfer.refresh();APPS[ACTIVE].toast('Chiragh now coaches in '+REG[b.dataset.cc].n)};
  paintCC();
@@ -87,7 +93,9 @@ function boot(){
  // on full-screen tools (analyser, compare, studio, camera) tuck the switcher up over the video so it never covers the controls
  setInterval(()=>{const ls=$('#app-'+ACTIVE).querySelectorAll('.layer');const t=ls[ls.length-1];$('#sw').classList.toggle('tuck',!!t&&t.classList.contains('lv-full'))},250);
  const r0=new URLSearchParams(location.search).get('as')||store.get('role')||'coach';switchTo(r0==='golfer'?'golfer':'coach',true);paintSwitcher();
- if(store.get('seen')||new URLSearchParams(location.search).get('as'))$('#intro').classList.add('hide');
+ const q=new URLSearchParams(location.search);
+ if(q.get('fresh')!==null||(!q.get('as')&&store.get('mode')==='fresh')){startFresh();if(q.get('as')==='golfer')switchTo('golfer',true)}
+ if(store.get('seen')||q.get('as')||q.get('fresh')!==null)$('#intro').classList.add('hide');
  addEventListener('resize',fit);fit();
  addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
   if(e.key==='Escape'){if($('#dm').classList.contains('open')){closeMenu();return}const a=APPS[ACTIVE];if(a.stack.length>1)a.back()}

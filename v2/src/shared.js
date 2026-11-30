@@ -26,7 +26,7 @@ def('chat',{code:'NC12',name:'Chat with event cards',note:'Every lesson, money a
 });
 ACT.sendMsg=(a,_,L)=>{const t=(L.f.msg||'').trim();if(!t)return;const sid=L.p.sid||'sk';L.f.msg='';
  commit(()=>{chatPush(sid,{k:a.role==='coach'?'c':'g',t});if(a.role==='coach'&&sid==='sk')S.unread.golfer++;if(a.role==='golfer')S.unread.coach.sk++},
-  sid==='sk'?{to:otherRole(a.role),ic:'msg',t:a.role==='coach'?'Chiragh Kumar':'Savdeep Kadian',s:t,go:['chat',{sid}]}:null)};
+  sid==='sk'?{to:otherRole(a.role),ic:'msg',t:a.role==='coach'?S.coach.name:S.golfer.name,s:t,go:['chat',{sid}]}:null)};
 ACT.toastMsg=(a,arg)=>a.toast(arg);
 function nextLesson(sid){return S.lessons.filter(l=>l.sid===sid&&(l.status==='confirmed'||l.status==='requested')&&(l.date+l.time)>=(iso(NOW)+'17:00')).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))[0]}
 
