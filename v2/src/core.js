@@ -9,7 +9,7 @@ const IC = {
  pause:'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
  video:'<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10 6-3.5v11l-6-3.5"/>',
  share:'<path d="M12 3v12M7 7.5 12 3l5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
- heart:'<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', heart:'<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
  heartf:'<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z" fill="currentColor"/>',
  back:'<path d="M15 4.5 7.5 12l7.5 7.5"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
  pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -233,7 +233,8 @@ const qr=()=>{let h='';const seedq='11101110111100010101011010111011101011000100
 
 /* ---------- flows (guide) ---------- */
 const FLOWS=[
- {k:'c',t:'Coach sign-up & set-up',d:'Welcome → 4 steps → Today',start:['coach','c.welcome'],steps:[['c.welcome','Welcome'],['c.ob1','You'],['c.ob2','Where you teach'],['c.ob3','What you offer'],['c.ob4','Invite students'],['c.today','Today']]},
+ {k:'c',t:'Coach sign-up',d:'Welcome → account → 5 questions (card builds live) → You’re live → invite → checklist',start:['coach','c.welcome'],prep:()=>{const c=S.coach;c.spec=[];c.obHours=null;c.onb=null;c.obPriced=false;c.photo=true},steps:[['c.welcome','Welcome'],['c.signup','Create account'],['c.ob1','Your name & photo'],['c.ob2','What you teach'],['c.ob3','Where you coach'],['c.ob4','First two offers'],['c.ob5','When you’re free'],['c.obLive','You’re live'],['c.obInvite','Bring your students'],['c.today','Getting started checklist']]},
+ {k:'g',prep:()=>{stu('sk').status='invited';const g=S.golfer;g.joined=false;g.level=null;g.goals=[];S.justJoined=null},t:'Golfer sign-up by invite',d:'Coach’s invite → account → your game → your goal → join → connected',start:['golfer','g.landing'],steps:[['g.landing','Invite from Chiragh'],['g.signup','Create account'],['g.ob1','Where’s your game at?'],['g.ob2','Your goal this year'],['g.join','Join Chiragh'],['g.obDone','You’re connected']]},
  {k:'b',prep:()=>{stu('sk').status='invited';S.golfer.joined=false;S.justJoined=null},t:'Pairing a student',d:'Coach shares a code → golfer joins',start:['both','c.invite','g.landing'],steps:[['c.invite','Coach: invite sheet'],['g.landing','Golfer: link opens'],['g.signup','Sign up'],['g.otp','Code'],['g.join','Join Chiragh?'],['g.home','Golfer home'],['c.students','Coach sees “joined”']]},
  {k:'g',t:'Book a live lesson',d:'Profile → lesson & place → time → confirm',start:['both','c.today','g.coach'],steps:[['g.coach','Coach profile (L1)'],['g.book','Book sheet (L2)'],['g.lesson','Lesson page'],['c.lesson','Coach approves']]},
  {k:'c',t:'Run the day',d:'Today → join call → finish → note + payment',start:['coach','c.today'],steps:[['c.today','Today'],['call','Online call (L3)'],['c.finish','Finish lesson'],['c.student','Student ledger']]},

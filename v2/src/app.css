@@ -98,3 +98,5 @@ html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .sw.tuck{top:38%!important;bottom:auto!important;opacity:.6;transform:scale(.86);transform-origin:right center}
 .sw.tuck.left{transform-origin:left center}
 .sw.tuck:hover,.sw.tuck:active{opacity:1}
+.intro .newrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;font-size:13.5px;color:#bdb5ab;flex-wrap:wrap}
+.intro .newrow button{background:#ffffff1a;border:1px solid #ffffff2e;border-radius:999px;padding:7px 12px;color:#fff;font-weight:700;font-size:13px;display:inline;flex-direction:row}
