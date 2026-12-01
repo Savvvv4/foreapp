@@ -722,3 +722,9 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ob-hello{font-size:26px;margin:2px 4px 12px}
 .spin.xs{margin:0;border-color:#1b191726;border-top-color:var(--orange)}
 .found-chip.pc{margin:10px 0 0}
+.ty-paper.hi h1{font-size:44px;margin-bottom:18px}
+.ty-paper.hi p,.ty-paper.hi .ty-sign{font-size:18px;line-height:1.5;opacity:0;animation:tyLine .7s var(--ios) var(--d) forwards}
+.ty-paper.hi .ty-sign{font-size:15px}
+@keyframes tyLine{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hi-go{opacity:0;animation:tyLine .5s var(--ios) 2.4s forwards}
+.ty-paper{background-image:none;border-radius:26px}

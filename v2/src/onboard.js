@@ -54,12 +54,22 @@ const coachCard=(big)=>{const c=S.coach;const pl=S.places.filter(p=>!p.online&&!
 def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real lesson behind one line. Get started or log in.',
  render(){return `<div class="ob-hero"><video src="assets/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
  <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp">Coach more.<br>Coach better.</h1><p>Everything your coaching needs, in one place.</p></div>
- <div class="ob-cta"><button class="btn w" data-go="c.value">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Google, Apple or your number">I already have an account</button></div>`}});
+ <div class="ob-cta"><button class="btn w" data-go="c.hi">Get started</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Google, Apple or your number">I already have an account</button></div>`}});
 
 /* what coaches pay elsewhere for the same jobs, from each tool's published entry plan (USD a month, Nov 2026) */
+
+/* hi, coach: a short hello on warm paper before anything is asked */
+def('c.hi',{lvl:'full',cls:'obfade',light:true,code:'NC23h',name:'Hi, coach',note:'A hello before anything is asked: who this is for and why. Lines fade in one at a time on the same paper as the thank-you note.',
+ render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ty"><div class="ty-paper hi">
+ <h1 class="disp">Hi, coach.</h1>
+ <p style="--d:.5s">Every golfer who got better had someone like you in their corner.</p>
+ <p style="--d:1.3s">Fore! is here to look after you, the way you look after them.</p>
+ <div class="ty-sign" style="--d:2s">The Fore! team</div></div></div>
+ <div class="ty-foot"><button class="btn w hi-go" data-go="c.value">Let’s go</button></div>`}});
+
 /* what a coach's toolkit costs today, two apps per job, each app's published monthly price (Nov–Dec 2026), held in rupees so money() shows the coach's currency */
 const US=n=>n*84,UK=n=>n*106;
-const STACK=[['cal','Coaching platform','Skillest · CoachNow',[US(59),US(49.99)]],['play','Swing analysis and video','V1 Pro · OnForm',[US(59),US(29.99)]],['flag','Strokes gained','Upgame · Clippd',[US(29.99),US(25)]],['target','Practice games and drills','Shots Gained · Birdietraining',[UK(12.99),US(22.99)]],['msg','Scheduling and messages','Calendar · WhatsApp',[0,0]]];
+const STACK=[['cal','Coaching platform','Skillest · CoachNow',[US(59),US(49.99)]],['play','Swing analysis and video','V1 Pro · OnForm',[US(59),US(29.99)]],['flag','Strokes gained','Upgame · Clippd',[US(29.99),US(25)]],['target','Practice games and drills','A notebook or diary',[0,0]],['msg','Scheduling and messages','Calendar · WhatsApp',[0,0]]];
 const rng=([x,y])=>{const lo=Math.min(x,y),hi=Math.max(x,y);return hi===0?'Free':money(Math.round(lo))+'–'+money(Math.round(hi)).replace(/^[^0-9]*/,'')};
 def('c.value',{code:'NC23a',name:'What you get',note:'Before asking for anything: the jobs a coach pays apps for today, two named apps per job with their price range, a monthly total, then Fore! at zero.',
  render(){const lo=STACK.reduce((t,x)=>t+Math.min(...x[3]),0),hi=STACK.reduce((t,x)=>t+Math.max(...x[3]),0);
