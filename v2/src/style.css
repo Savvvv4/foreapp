@@ -681,3 +681,44 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .inv-link-top{height:70px;background:radial-gradient(120% 140% at 0% 0%,#ee7a2f 0%,#c8412b 45%,#1f4a33 100%);justify-content:flex-start;align-items:flex-end;padding:0 12px;overflow:visible;position:relative}
 .pcard-av.sm{width:56px;height:56px;border-width:3px;transform:translateY(26px)}.pcard-av.sm .pcard-ini{font-size:20px}
 .inv-link-b{padding-top:32px}
+/* aim tiles */
+.ob-tile.slim{grid-template-columns:1fr;padding:12px 14px}.ob-tile.slim .t1,.ob-tile.slim .t3{display:block}
+/* founding coach */
+.pcard-found{position:absolute;left:122px;bottom:10px;z-index:2;display:inline-flex;gap:5px;align-items:center;padding:5px 10px;border-radius:999px;background:#fff;color:#a8540f;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px #0002}
+.pcard-photo{position:relative}
+.found-chip{display:inline-flex;gap:6px;align-items:center;margin:0 4px 10px;padding:6px 11px;border-radius:999px;background:#fff1e4;color:#a8540f;font-size:12.5px;font-weight:800}
+.fam{padding-top:6px}
+.fam-letter{position:relative;background:var(--paper);border-radius:24px;padding:22px 20px 18px;box-shadow:0 14px 34px #1b19171a;animation:pop .5s var(--spring) both}
+.fam-letter h1{font-size:34px;line-height:.95;margin:14px 0 10px}
+.fam-letter>p{margin:0 0 16px;font-size:15.5px;line-height:1.45}
+.fam-stamp{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#ee7a2f,#c8412b);color:#fff;font-size:12.5px;font-weight:800;transform:rotate(-2deg);box-shadow:0 6px 14px #c8412b44}
+.fam-perks{display:flex;flex-direction:column;gap:12px;padding:14px 0;border-top:1px dashed #00000018;border-bottom:1px dashed #00000018}
+.fam-perks>div{display:flex;gap:12px;align-items:center}.fam-perks b{display:block;font-size:14.5px}.fam-perks span:last-child{font-size:13px;color:var(--muted)}
+.fam-perks .ico{flex:none}
+.fam-sign{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.fam-sign .disp{font-size:20px}.fam-sign i{color:var(--orange);font-style:normal}.fam-sign span:last-child{font-style:italic;color:var(--muted);font-size:14px}
+.fam-h{font-size:24px;margin:24px 4px 12px}
+/* ---- thank-you note while we set things up ---- */
+.ty{position:absolute;left:0;right:0;top:64px;bottom:200px;display:flex;align-items:center;padding:0 18px}
+.ty-paper{position:relative;width:100%;padding:28px 22px 22px;border-radius:6px 26px 26px 26px;background:#fbf6ec;box-shadow:0 1px 0 #e9dfcc,0 18px 40px #1b191718;animation:tyIn .7s var(--ios) both;background-image:repeating-linear-gradient(transparent 0 27px,#e8dcc6 27px 28px);background-position:0 18px}
+.ty-paper h1{font-size:32px;line-height:1;margin:0 0 14px}
+.ty-paper p{margin:0 0 12px;font-size:15.5px;line-height:1.55;color:#3a352f}
+.ty-sign{margin-top:16px;font-style:italic;font-size:15px;color:#6b6157}
+.ty-sign::before{content:'— '}
+.ty-stamp{position:absolute;top:-14px;right:18px;display:inline-flex;gap:6px;align-items:center;padding:7px 13px;border-radius:999px;background:linear-gradient(135deg,#ee7a2f,#c8412b);color:#fff;font-size:12.5px;font-weight:800;opacity:0;transform:scale(1.8) rotate(-12deg)}
+.ty-paper.stamped .ty-stamp{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-4deg)}}
+@keyframes tyIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ty-foot{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 30px}
+.ty-steps{display:flex;flex-direction:column;gap:8px;margin:0 4px 16px}
+.ty-steps>div{display:flex;gap:10px;align-items:center;font-size:14px;color:#b3aaa0;transition:color .3s}
+.ty-steps>div.now{color:var(--ink);font-weight:600}.ty-steps>div.ok{color:var(--green);font-weight:600}
+.ty-tick{width:20px;height:20px;border-radius:50%;border:1.5px solid #d8cfc2;display:flex;align-items:center;justify-content:center;flex:none}
+.ty-steps>div.ok .ty-tick{background:var(--green);border-color:var(--green);color:#fff;animation:pop .3s var(--spring) both}
+.ty-steps>div.now .ty-tick{border-color:transparent}
+.spin.xs{width:16px;height:16px;border-width:2px}
+.ty-foot .btn{transition:background .3s,opacity .3s}
+.ob-hero-txt p{margin:10px 0 0;font-size:16px;color:#ffffffd9;max-width:280px}
+.fj-line{text-align:center;color:#d6e6dc;font-size:15.5px;margin:10px 20px 0;line-height:1.4}
+.ob-hello{font-size:26px;margin:2px 4px 12px}
+.spin.xs{margin:0;border-color:#1b191726;border-top-color:var(--orange)}
+.found-chip.pc{margin:10px 0 0}
