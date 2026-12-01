@@ -110,7 +110,7 @@ ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(
  setTimeout(()=>{commit(()=>{syncSpec();Object.assign(S.coach,{onboarded:true,founding:true,onb:{live:true,invited:0,tips:{}}})});a.open('c.obThanks')},700)};
 
 /* thank you: a note from us, read while the page is being made; the button wakes up when setup is done */
-const SETUP=['Giving your coaching a home','Putting your strengths up front','Opening your door to students','Getting ready for your best season yet'];
+const SETUP=['Showing golfers who you are','Putting your strengths first','Making room for every student','Let’s make this your best year yet'];
 def('c.obThanks',{lvl:'full',cls:'obfade',code:'NC23c',name:'Thank you',note:'A thank-you from the team on the same dark screen as Hi, coach, shown while the page is set up. Steps tick off underneath; the button lights up once done.',
  init:()=>({n:0}),
  render(a,p,f){const done=f.n>=SETUP.length;return `<div class="ob-dark warm"></div>${SB(true)}<div class="hi-txt ty-txt">
