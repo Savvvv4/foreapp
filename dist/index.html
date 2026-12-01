@@ -2488,7 +2488,7 @@ function showTip(a,id){const t=TIPS[a.role]&&TIPS[a.role][id];const L=a.top();co
 const _afterTip=App.prototype.after;App.prototype.after=function(){_afterTip.call(this);const t=this.top();if(!t)return;if(!document.querySelector('.layer:last-child .tabtip.show'))document.body.classList.remove('tipping');
  if(this.role==='coach'){const o=S.coach.onb;if(!o)return;
   if(o.pendingJoin&&SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&(typeof ACTIVE==='undefined'||ACTIVE===this.role)){setTimeout(()=>{const id=o.pendingJoin;if(!id||this.top().id==='c.firstJoin')return;o.pendingJoin=null;this.open('c.firstJoin',{id})},450);return}
-  o.tips=o.tips||{};if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.coach[t.id]&&this.stack.length===1){o.tips[t.id]=1;setTimeout(()=>{if(this.top()===t)showTip(this,t.id)},700)}}};
+  o.tips=o.tips||{};if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.coach[t.id]&&this.stack.length===1){o.tips[t.id]=1;/* per-tab tips removed: the spotlight tour covers it */}}};
 
 /* ---------- TOUR: where everything lives ---------- */
 const TOURS={
@@ -2599,7 +2599,7 @@ ACT.gFirst=(a,k)=>{a.reset('g.home');if(k==='swing')a.open('g.capture',{mode:'re
 const gTourCard=()=>{const o=S.golfer.onb;return (o&&!o.toured&&Date.now()-(o.at||0)<864e5?`<div class="card ob-tour"><span class="ico o">${ic('help',20,2)}</span><span class="grow"><span class="t1">Take a quick tour</span><span class="t3">See where everything lives</span></span><button class="btn sm" data-act="gTourStart">Show me</button></div>`:'')};
 ACT.gTourStart=a=>{if(S.golfer.onb)S.golfer.onb.toured=true;ACT.tourAgain(a)};
 const _afterG=App.prototype.after;App.prototype.after=function(){_afterG.call(this);if(this.role!=='golfer')return;const o=S.golfer.onb;const t=this.top();if(!o||!t)return;o.tips=o.tips||{};
- if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.golfer[t.id]&&this.stack.length===1){o.tips[t.id]=1;setTimeout(()=>{if(this.top()===t)showTip(this,t.id)},700)}};
+ if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.golfer[t.id]&&this.stack.length===1){o.tips[t.id]=1;/* per-tab tips removed: the spotlight tour covers it */}};
 
 /* permission primers: one honest line right before the system prompt, only when the feature needs it */
 const PERMS={camera:['cam','Film your swing','Fore! needs your camera and microphone to record swings. Nothing is shared until you send it.'],mic:['mic','Talk them through it','Fore! uses your microphone for voice-overs on swing reviews.'],photos:['upload','Pick a video','Choose a swing you’ve already filmed. Fore! only sees the videos you pick.']};
