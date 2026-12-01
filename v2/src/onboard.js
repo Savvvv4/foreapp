@@ -296,7 +296,9 @@ const ELITE=['scratch','comp','pro'];
 /* every goal, tagged with who it suits: a = everyone, c = club golfers, e = good and elite players */
 const GOALS=[['b100','Break 100','c'],['b90','Break 90','c'],['b80','Break 80','c'],['par','Shoot under par','e'],['consist','Play more consistently','a'],['win','Win more','e'],['dist','Hit it further','a'],['strike','Cleaner contact','a'],['short','Short game','a'],['putt','Putting','a'],['smart','Smarter course management','a'],['mental','Stronger under pressure','e'],['team','Make the team','e'],['turnpro','Turn pro','e'],['tour','Keep my tour card','e'],['enjoy','Enjoy it more','a']];
 /* the list shown depends on their game: no 'Break 100' for a scratch golfer, no 'Keep my tour card' for a beginner */
-const goalsFor=lv=>{const el=ELITE.includes(lv);return GOALS.filter(([k,,t])=>t==='a'||(el?t==='e':t==='c')).filter(([k])=>!(lv==='pro'&&['team','turnpro'].includes(k))&&!(lv!=='pro'&&k==='tour')).sort((x,y)=>(el?(x[2]==='e'?-1:0)-(y[2]==='e'?-1:0):0))};
+/* eight goals at most, chosen for their game: no 'Break 100' for a scratch golfer, no 'Keep my tour card' for a beginner */
+const GOALSET={new:['b100'],30:['b100','b90'],20:['b90','b80'],10:['b90','b80'],single:['b80','par'],scratch:['par','win','mental','turnpro'],comp:['par','win','mental','team'],pro:['win','mental','tour','smart']};
+const goalsFor=lv=>{const top=GOALSET[lv]||GOALSET[20],el=ELITE.includes(lv);return [...top,...(el?['consist','dist','short','putt']:['consist','dist','strike','short','putt','enjoy'])].map(k=>GOALS.find(x=>x[0]===k))};
 const CHEERS={b100:'breaking 100',b90:'breaking 90',b80:'breaking 80',par:'going under par',consist:'more consistent golf',win:'more wins',dist:'more distance',strike:'cleaner contact',short:'a sharper short game',putt:'more putts dropping',smart:'smarter golf',mental:'staying calm when it counts',team:'making the team',turnpro:'turning pro',tour:'keeping your card',enjoy:'enjoying it more'};
 const goalName=k=>(GOALS.find(x=>x[0]===k)||[,''])[1];
 const levelName=k=>(LEVELS.find(x=>x[0]===k)||[,''])[1];
@@ -317,7 +319,7 @@ def('g.ob2',{code:'NG01c',name:'3 · Your goals',note:'Up to three. The first is
 ACT.gGoal=(a,k)=>{const g=S.golfer.goals;const i=g.indexOf(k);if(i>=0)g.splice(i,1);else if(g.length<3)g.push(k);a.paint(a.top())};
 /* join + account in one step, with exactly what the coach will see */
 def('g.gSave',{code:'NG01b',name:'Join your coach',note:'Consent and account together: the golfer sees what the coach will see, then signs in to join.',
- render(){const c=S.coach;return OBBACK()+`<div class="ob-stage save">${pairTop(true)}</div><div class="ob-panel"><h2 class="disp">Ready to join ${esc(c.first)}?</h2><p class="ob-lede">He’ll see your name, your game and your goals. Nothing else.</p><div class="ob-inputs">
+ render(){const c=S.coach;return OBBACK()+`<div class="ob-stage save">${pairTop(true)}</div><div class="ob-panel"><h2 class="disp">Ready to join ${esc(c.first)}?</h2><div class="ob-inputs">
  <button class="btn w ghost" data-act="gAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="gAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="gAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
  <p class="ob-reassure">Free for golfers.</p></div>`}});
 ACT.gAuth=(a,how,L)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';setTimeout(()=>ACT.joinCoach(a),700)};
