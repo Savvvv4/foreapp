@@ -60,7 +60,7 @@ def('c.welcome',{lvl:'full',cls:'obfade',code:'NC23',name:'Welcome',note:'A real
 
 /* hi, coach: a short hello on warm paper before anything is asked */
 def('c.hi',{lvl:'full',cls:'obfade',light:true,code:'NC23h',name:'Hi, coach',note:'A hello before anything is asked: who this is for and why. Lines fade in one at a time on the same paper as the thank-you note.',
- render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ty"><div class="ty-paper hi">
+ render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ty"><div class="ty-paper hi"><span class="ty-seal disp">Fore<i>!</i></span>
  <h1 class="disp">Hi, coach.</h1>
  <p style="--d:.5s">Every golfer who got better had someone like you in their corner.</p>
  <p style="--d:1.3s">Fore! is here to look after you, the way you look after them.</p>
@@ -84,7 +84,7 @@ def('c.obMode',{code:'NC24',name:'How you coach',note:'One tap moves on. It deci
 ACT.obMode=(a,k)=>{const c=S.coach;c.mode=k;const on=place('online');if(on&&on.online)on.off=k==='inperson';a.paint(a.top());setTimeout(()=>{if(a.top().id==='c.obMode')a.open(obNext('c.obMode'))},320)};
 
 def('c.obName',{code:'NC23',name:'Name and photo',note:'The coach’s own photo and name, typed. Nothing is copied from the sign-in, so it works the same on iPhone and Android.',
- render(){const c=S.coach;return OBSTEP(OBN('c.obName'),coachCard(),'First, the face your students know.',`<div class="ob-namerow"><button class="ob-photo" data-go="c.obPhoto" aria-label="Add photo">${c.photo===false?ic('cam',22,2):'<img src="assets/coach.jpg" alt="">'}<span>${ic(c.photo===false?'plus':'cam',12,2.4)}</span></button><div class="input grow"><input data-ob="name" value="${esc(c.name)}" placeholder="First and last name" aria-label="Your name" autocomplete="name" autocapitalize="words"></div></div>`,`<button class="btn w" data-act="obGo" data-arg="c.obName" ${c.name.trim()?'':'disabled'}>Continue</button>`,'You can change this anytime','Add a photo and your name.')},
+ render(){const c=S.coach;return OBSTEP(OBN('c.obName'),coachCard(),'First, the face your students know.',`<div class="ob-namerow"><button class="ob-photo" data-go="c.obPhoto" aria-label="Add photo">${c.photo===false?ic('cam',22,2):'<img src="assets/coach.jpg" alt="">'}<span>${ic(c.photo===false?'plus':'cam',12,2.4)}</span></button><div class="input grow"><input data-ob="name" value="${esc(c.name)}" placeholder="First and last name" aria-label="Your name" autocomplete="name" autocapitalize="words"></div></div>`,`<button class="btn w" data-act="obGo" data-arg="c.obName" ${c.name.trim()?'':'disabled'}>Continue</button>`)},
  mount(a,L){const i=L.el.querySelector('[data-ob=name]');if(i)i.addEventListener('input',()=>{S.coach.name=i.value;S.coach.first=i.value.trim().split(' ')[0];const n=L.el.querySelector('.ccard-name');if(n)n.innerHTML=esc(i.value)||'<span class="ph">Your name</span>';const av=L.el.querySelector('.ccard-av .av.sand');if(av)av.textContent=initials(i.value)||'?';const b=L.el.querySelector('.ob-panel .btn');if(b)b.disabled=!i.value.trim()})}});
 ACT.obGo=(a,id)=>a.open(obNext(id));
 def('c.obPhoto',{lvl:'sheet',cls:'short',code:'NC23',name:'Add a photo',note:'Camera or library, cropped to a circle. A clear face gets more replies.',
@@ -111,27 +111,27 @@ ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(
  setTimeout(()=>{commit(()=>{syncSpec();Object.assign(S.coach,{onboarded:true,founding:true,onb:{live:true,invited:0,tips:{}}})});a.open('c.obThanks')},700)};
 
 /* thank you: a note from us, read while the page is being made; the button wakes up when setup is done */
-const SETUP=['Creating your page','Adding what you teach','Setting up your link','Making you a founding coach'];
+const SETUP=['Giving your coaching a home','Putting your strengths up front','Opening your door to students','Getting ready for your best season yet'];
 def('c.obThanks',{lvl:'full',cls:'obfade',light:true,code:'NC23c',name:'Thank you',note:'A note from the team on warm paper, shown while the page is set up. Steps tick off at the bottom; the button lights up once done, so the coach moves on after reading.',
  init:()=>({n:0}),
- render(a,p,f){const done=f.n>=SETUP.length;return SB()+`<div class="ty"><div class="ty-paper${done?' stamped':''}"><span class="ty-stamp">${ic('star',13,2.6)}Founding coach</span>
+ render(a,p,f){const done=f.n>=SETUP.length;return SB()+`<div class="ty"><div class="ty-paper"><span class="ty-seal disp">Fore<i>!</i></span>
  <h1 class="disp">Thank you for trusting us.</h1>
  <p>Your coaching and your students mean the world to you. We’ll treat them that way.</p>
- <p>Fore! is just getting started, and we’ll grow it with you. You’re one of our first coaches, so tell us what works, what doesn’t and what you need next. We’re listening.</p>
- <div class="ty-sign">Savdeep &amp; the Fore! team</div></div></div>
+ <p>Fore! is just getting started, and we’ll grow it with you. Tell us what works and what you need next. We’re listening.</p>
+ <div class="ty-sign">The Fore! team</div></div></div>
  <div class="ty-foot"><div class="ty-steps">${SETUP.map((t,i)=>`<div class="${i<f.n?'ok':i===f.n?'now':''}"><span class="ty-tick">${i<f.n?ic('check',11,3.2):i===f.n?'<span class="spin xs"></span>':''}</span>${t}</div>`).join('')}</div>
  <button class="btn w" ${done?'':'disabled'} data-act="tyGo">${done?'See my page':'Setting things up…'}</button></div>`},
  mount(a,L){if(L.f.n>=SETUP.length||L.tm)return;const step=()=>{if(a.top()!==L)return;L.f.n++;a.softPaint(L);if(L.f.n<SETUP.length)L.tm=setTimeout(step,1300)};L.tm=setTimeout(step,1300)}});
 ACT.tyGo=a=>a.replace('c.obLive');
 
-const proCard=()=>{const c=S.coach;const h=(c.help||[]).slice(0,3);return `<div class="pcard"><div class="pcard-photo"><span class="pcard-av">${c.photo===false?`<span class="pcard-ini disp">${esc(initials(c.name))}</span>`:'<img src="assets/coach.jpg" alt="">'}</span><span class="pcard-live"><i></i>Live</span></div>
- <div class="pcard-body"><div class="pcard-name disp">${esc(c.name)}</div><div class="pcard-role">Golf coach${c.mode?' · '+modeTxt():''}</div>${c.founding?`<span class="found-chip pc">${ic('star',12,2.4)}Founding coach</span>`:''}
+const proCard=()=>{const c=S.coach;const h=(c.help||[]).slice(0,3);return `<div class="pcard"><div class="pcard-photo"><span class="pcard-av">${c.photo===false?`<span class="pcard-ini disp">${esc(initials(c.name))}</span>`:'<img src="assets/coach.jpg" alt="">'}</span><span class="pcard-live"><i></i>Live</span>${c.founding?`<span class="pcard-stamp">${ic('star',12,2.6)}Founding coach</span>`:''}</div>
+ <div class="pcard-body"><div class="pcard-name disp">${esc(c.name)}</div><div class="pcard-role">Golf coach${c.mode?' · '+modeTxt():''}</div>
  ${h.length?`<div class="pcard-help">${h.map((x,i)=>`<span class="${i?'':'lead'}">${esc(x)}</span>`).join('')}</div>`:''}
  ${c.who&&c.who.length?`<div class="pcard-for">${whoLine(c.who)}</div>`:''}
  <div class="pcard-foot"><span class="pcard-logo disp">Fore<i>!</i></span><span class="pcard-url">${c.link}</span></div></div></div>`};
 def('c.obLive',{lvl:'full',cls:'obfade',code:'NC23',name:'This is you',note:'The reward: the coach sees their own page as a finished, premium card, with one personal line about what it does for them. Then on to students.',
  render(){const c=S.coach;return `<div class="ob-dark green"></div><div class="ob-lines" aria-hidden="true"></div>${SB(true)}${confetti(40)}
- <div class="ob-live v2"><h1 class="disp">This is you, ${esc(c.first)}.</h1><p>Your page is live. Lessons, students, swing reviews and payments now run themselves, so you get more time to coach.</p>
+ <div class="ob-live v2"><h1 class="disp">This is you, ${esc(c.first)}.</h1><p>Your page is live. Your students get more from every lesson, and you get your time back.</p>
  <div class="ob-flip">${proCard()}</div></div>
  <div class="ob-cta"><button class="btn w" data-go="c.obInvite">Bring in your students</button><div class="ob-cta-row"><button data-act="share" data-arg="Copy">${ic('link',16,2)}Copy link</button><button data-act="obInviteDone">${ic('home',16,2)}Open my app</button></div></div>`}});
 
@@ -185,7 +185,7 @@ const obChecklist=()=>{const c=S.coach,o=c.onb;if(!o)return '';
   :`<button class="card ob-wait" data-go="c.obInvite"><div class="ob-wait-row"><span class="ico o">${ic('users',20,2)}</span><span class="grow ob-wait-txt"><span class="t1">Invite your students</span><span class="t3">Your first win on Fore!</span></span>${CHEV}</div></button>`):'';
  const hello=!joined.length?`<h2 class="disp ob-hello">Welcome to Fore!</h2>`:'';
  if(o.hide)return hello+hero;const st=readySteps(),done=st.filter(x=>x[3]).length;if(done===st.length)return hello+hero;const next=st.find(x=>!x[3]);
- return hello+hero+`<div class="card ob-check"><div style="display:flex;align-items:center;gap:10px"><div class="grow t1">A few things before your first booking</div><button class="t2" data-act="obHide">Not now</button></div><div class="ob-bar"><i style="width:${done/st.length*100}%"></i></div><span class="t3">${done}/${st.length}</span>
+ return hello+hero+`<div class="card ob-check"><div style="display:flex;align-items:center;gap:10px"><div class="grow t1">A few things before your first booking</div></div><div class="ob-bar"><i style="width:${done/st.length*100}%"></i></div><span class="t3">${done}/${st.length}</span>
  <div class="ob-steps">${st.map(([k,t,m,ok,go])=>k===next[0]?`<div class="ob-next"><div style="display:flex;align-items:center;gap:10px"><span class="tick"></span><span class="grow t1">${t}</span><span class="t3">${m}</span></div><button class="btn w sm" data-go="${go}">Continue</button></div>`:`<button class="${ok?'ok':''}" ${ok?'':`data-go="${go}"`}><span class="tick">${ok?ic('check',12,3):''}</span><span class="grow">${t}</span><span class="t3">${ok?'':m}</span></button>`).join('')}</div></div>`};
 ACT.obHide=a=>{S.coach.onb.hide=true;a.refresh()};
 ACT.obRemind=a=>a.toast('Reminder sent to everyone who hasn’t joined');
