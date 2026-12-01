@@ -107,7 +107,7 @@ def('c.obSave',{code:'NC23',name:'Save your page',note:'The account comes after 
  <button class="btn w ghost" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
  <p class="ob-reassure">Free. No card needed.</p></div>`}});
 ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';
- setTimeout(()=>{commit(()=>{syncSpec();Object.assign(S.coach,{onboarded:true,founding:true,onb:{live:true,invited:0,tips:{}}})});a.open('c.obThanks')},700)};
+ setTimeout(()=>{commit(()=>{syncSpec();Object.assign(S.coach,{onboarded:true,founding:true,onb:{live:true,invited:0,tips:{},at:Date.now()}})});a.open('c.obThanks')},700)};
 
 /* thank you: a note from us, read while the page is being made; the button wakes up when setup is done */
 const SETUP=['Showing golfers who you are','Putting your strengths first','Making room for every student','Let’s make this your best year yet'];
@@ -181,9 +181,11 @@ const obChecklist=()=>{const c=S.coach,o=c.onb;if(!o)return '';
  const hero=!joined.length?(inv.length?`<div class="card ob-wait"><div class="ob-wait-row"><div class="ob-wait-avs">${inv.slice(0,4).map(s=>`<span class="av s sand">${esc(s.ini)}</span>`).join('')}</div><div class="grow"><div class="t1">${inv.length} invite${inv.length>1?'s':''} out</div><div class="t3">We’ll tell you the moment they join.</div></div></div><div class="ob-wait-acts"><button class="btn sm line" data-act="obRemind">Send a reminder</button><button class="btn sm line" data-go="c.obInvite">Invite more</button></div></div>`
   :`<button class="card ob-wait" data-go="c.obInvite"><div class="ob-wait-row"><span class="ico o">${ic('users',20,2)}</span><span class="grow ob-wait-txt"><span class="t1">Invite your students</span><span class="t3">Your first win on Fore!</span></span>${CHEV}</div></button>`):'';
  const hello='';
- if(o.hide)return hello+hero;const st=readySteps(),done=st.filter(x=>x[3]).length;if(done===st.length)return hello+hero;const next=st.find(x=>!x[3]);
+ /* a tour card for the first day; after that it lives in the profile as 'Show me around' */
+ const tour=!o.toured&&Date.now()-(o.at||0)<864e5?`<div class="card ob-tour"><span class="ico o">${ic('help',20,2)}</span><span class="grow"><span class="t1">Take a quick tour</span><span class="t3">See where everything lives</span></span><button class="btn sm" data-act="tourStart">Show me</button></div>`:'';
+ if(o.hide)return hello+hero+tour;const st=readySteps(),done=st.filter(x=>x[3]).length;if(done===st.length)return hello+hero+tour;const next=st.find(x=>!x[3]);
  return hello+hero+`<div class="card ob-check"><div style="display:flex;align-items:center;gap:10px"><div class="grow t1">A few things before your first booking</div></div><div class="ob-bar"><i style="width:${done/st.length*100}%"></i></div><span class="t3">${done}/${st.length}</span>
- <div class="ob-steps">${st.map(([k,t,m,ok,go])=>k===next[0]?`<div class="ob-next"><div style="display:flex;align-items:center;gap:10px"><span class="tick"></span><span class="grow t1">${t}</span><span class="t3">${m}</span></div><button class="btn w sm" data-go="${go}">Continue</button></div>`:`<button class="${ok?'ok':''}" ${ok?'':`data-go="${go}"`}><span class="tick">${ok?ic('check',12,3):''}</span><span class="grow">${t}</span><span class="t3">${ok?'':m}</span></button>`).join('')}</div></div>`};
+ <div class="ob-steps">${st.map(([k,t,m,ok,go])=>k===next[0]?`<div class="ob-next"><div style="display:flex;align-items:center;gap:10px"><span class="tick"></span><span class="grow t1">${t}</span><span class="t3">${m}</span></div><button class="btn w sm" data-go="${go}">Continue</button></div>`:`<button class="${ok?'ok':''}" ${ok?'':`data-go="${go}"`}><span class="tick">${ok?ic('check',12,3):''}</span><span class="grow">${t}</span><span class="t3">${ok?'':m}</span></button>`).join('')}</div></div>`+tour};
 ACT.obHide=a=>{S.coach.onb.hide=true;a.refresh()};
 ACT.obRemind=a=>a.toast('Reminder sent to everyone who hasn’t joined');
 
@@ -258,6 +260,7 @@ function startTour(a,i=0){const T=TOURS[a.role];const sc=a.el.querySelector('.sc
   sc.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'))};
  const cur=a.top()&&a.top().id;
  if(on&&cur!==on){a.open(on);setTimeout(show,480)}else if(!on&&cur!==root){a.backTo(root);setTimeout(show,120)}else show()}
+ACT.tourStart=a=>{if(S.coach.onb)S.coach.onb.toured=true;ACT.tourAgain(a)};
 ACT.tourAgain=a=>{a.reset(a.role==='coach'?'c.today':'g.home');setTimeout(()=>startTour(a),450)};
 
 /* ---------- GOLFER ---------- */
