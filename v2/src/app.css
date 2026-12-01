@@ -110,3 +110,7 @@ html.bleed .sw{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 body.fresh #guide{display:none}
 body.touring #sw{opacity:0;pointer-events:none}
 body.tipping #sw{opacity:0;pointer-events:none;transition:opacity .2s}
+.dob{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:var(--card,rgba(255,255,255,.06));margin-bottom:6px}
+.dob input{background:none;border:0;color:inherit;font:inherit;text-align:right;min-width:0;flex:1}
+.dob-why{margin:0 0 14px;text-align:left}
+.ob-tour .grow{min-width:0}.t3.ell{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
