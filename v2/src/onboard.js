@@ -103,7 +103,7 @@ ACT.obHelp=(a,x)=>{if(!capPick(S.coach.help,x,5))a.toast('Up to 5. Tap one to sw
 
 /* ---------- the account: saving what they built ---------- */
 def('c.obSave',{code:'NC23',name:'Save your page',note:'The account comes after the page exists, so it reads as saving their work. Sign-in copies nothing into the profile.',
- render(){return OBBACK()+`<div class="ob-stage">${coachCard(true)}</div><div class="ob-panel"><h2 class="disp">Ready when you are.</h2><p class="ob-lede">Save your page and we’ll set up the rest.</p><div class="ob-inputs">
+ render(){return OBBACK()+`<div class="ob-stage save">${proCard()}</div><div class="ob-panel"><h2 class="disp">Ready when you are.</h2><p class="ob-lede">Save your page and we’ll set up the rest.</p><div class="ob-inputs">
  <button class="btn w ghost" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
  <p class="ob-reassure">Free. No card needed.</p></div>`}});
 ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';

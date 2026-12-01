@@ -777,6 +777,11 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tabtip-hole{position:absolute;border-radius:22px;box-shadow:0 0 0 2px #ffffffcc,0 0 0 2000px #0b0a09a6;pointer-events:none;transition:all .3s var(--ios)}
 .ob-hero-h{font-size:40px!important;line-height:.95!important}
 .ob-hero-p{max-width:none!important}.ob-hero-p span{white-space:nowrap}
+.ob-stage.save{top:96px}
+.ob-stage.save .pcard{box-shadow:0 18px 40px #1b19171f;animation:pop .5s var(--spring) both}
+.ob-stage.save .pcard-photo{height:72px}.ob-stage.save .pcard-av{width:84px;height:84px;transform:translateY(40px)}
+.ob-stage.save .pcard-body{padding:48px 18px 18px}.ob-stage.save .pcard-name{font-size:26px}
+.ob-stage.save{top:112px;bottom:392px;display:flex;align-items:center}.ob-stage.save .pcard{width:100%}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -2183,7 +2188,7 @@ ACT.obHelp=(a,x)=>{if(!capPick(S.coach.help,x,5))a.toast('Up to 5. Tap one to sw
 
 /* ---------- the account: saving what they built ---------- */
 def('c.obSave',{code:'NC23',name:'Save your page',note:'The account comes after the page exists, so it reads as saving their work. Sign-in copies nothing into the profile.',
- render(){return OBBACK()+`<div class="ob-stage">${coachCard(true)}</div><div class="ob-panel"><h2 class="disp">Ready when you are.</h2><p class="ob-lede">Save your page and we’ll set up the rest.</p><div class="ob-inputs">
+ render(){return OBBACK()+`<div class="ob-stage save">${proCard()}</div><div class="ob-panel"><h2 class="disp">Ready when you are.</h2><p class="ob-lede">Save your page and we’ll set up the rest.</p><div class="ob-inputs">
  <button class="btn w ghost" data-act="obAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="obAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="obAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
  <p class="ob-reassure">Free. No card needed.</p></div>`}});
 ACT.obAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';
