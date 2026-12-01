@@ -263,60 +263,86 @@ function startTour(a,i=0){const T=TOURS[a.role];const sc=a.el.querySelector('.sc
 ACT.tourStart=a=>{if(S.coach.onb)S.coach.onb.toured=true;ACT.tourAgain(a)};
 ACT.tourAgain=a=>{a.reset(a.role==='coach'?'c.today':'g.home');setTimeout(()=>startTour(a),450)};
 
-/* ---------- GOLFER ---------- */
-def('g.start',{lvl:'full',cls:'obfade',code:'NG00',name:'Welcome',note:'Golfers who don’t have the coach’s link start here with the coach’s code.',
+/* ---------- GOLFER ----------
+   Same voice as the coach side: one warm conversation, their name once at the end.
+   Build first (name, game, goals), then join + account in one step, a thank-you while we connect them, then their goal. */
+def('g.start',{lvl:'full',cls:'obfade',code:'NG00',name:'Welcome',note:'Golfers without the coach’s link start here and use the coach’s code.',
  render(){return `<div class="ob-hero"><video src="assets/sample-swing.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
- <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp">Get better,<br>with your coach.</h1></div>
- <div class="ob-cta"><button class="btn w" data-go="g.code">Enter coach code</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Apple, Google or your number">Log in</button></div>`}});
+ <div class="ob-hero-txt"><div class="disp ob-logo">Fore<span>!</span></div><h1 class="disp ob-hero-h"><span>Play better.</span> <span>Enjoy it more.</span></h1><p class="ob-hero-p"><span>You and your coach,</span> <span>on the same page.</span></p></div>
+ <div class="ob-cta"><button class="btn w" data-go="g.hi">I have a coach code</button><button class="btn w ob-ghost" style="margin-top:10px" data-act="toastMsg" data-arg="Log in with Google, Apple or your number">I already have an account</button></div>`}});
+def('g.landing',{lvl:'full',cls:'obfade',code:'NG01',name:'Invite link',note:'Opened from the coach’s text: their face, and an invitation in their name.',
+ render(){const c=S.coach;return `<div class="ob-hero"><video src="assets/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
+ <div class="ob-hero-txt"><span class="ob-invav">${coachAv('xl')}</span><h1 class="disp ob-hero-h"><span>${esc(c.first)}’s invited you.</span></h1><p class="ob-hero-p"><span>Your lessons, swings and notes,</span> <span>all in one place.</span></p></div>
+ <div class="ob-cta"><button class="btn w" data-go="g.hi" data-p='{"via":"link"}'>Accept invite</button></div>`}});
+def('g.hi',{lvl:'full',cls:'obfade',code:'NG00h',name:'Hi',note:'A hello before anything is asked, on the same dark screen as the coach’s.',
+ render(a,p){return `<div class="ob-dark warm"></div>${SB(true)}<div class="ob-top"><button class="cbtn glass" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="hi-txt">
+ <h1 class="disp">Every golfer is a work in progress.</h1>
+ <p style="--d:.5s">The good part? You’re not doing it alone.</p>
+ <p style="--d:1.3s">Fore! keeps you and your coach on the same page, one lesson at a time.</p></div>
+ <div class="ob-cta"><button class="btn w hi-go" data-go="${p.via==='link'?'g.ob0':'g.code'}">Let’s go</button></div>`}});
 const codeOk=c=>{const clean=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return S.coach.onboarded&&clean===S.coach.code.replace(/-/g,'')};
 def('g.code',{code:'NG00b',name:'Coach code',note:'The coach appears as soon as the code matches. Paste works if they texted it.',
  init:()=>({code:''}),
- render(a,p,f){const clean=f.code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);const ok=codeOk(clean);const bad=clean.length===6&&!ok;const pl=S.places.find(p=>!p.online&&!p.off);
- return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center">${ok?`<div class="ob-found">${coachAv('xl')}<div class="t1">${esc(S.coach.name)}</div><div class="t3">Golf coach${pl?' · '+esc(pl.short):''}</div></div>`
+ render(a,p,f){const clean=f.code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);const ok=codeOk(clean);const bad=clean.length===6&&!ok;
+ return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center">${ok?`<div class="ob-found">${coachAv('xl')}<div class="t1">${esc(S.coach.name)}</div><div class="t3">Golf coach${S.coach.mode?' · '+modeTxt():''}</div></div>`
   :`<div class="codebox">${[0,1,2,3,4,5].map(i=>`<span class="${i===clean.length?'f':''}${i===3?' gap':''}">${clean[i]||''}</span>`).join('')}</div>${bad?`<p class="t2 ob-bad">No coach with that code</p>`:''}`}</div>
- <div class="ob-panel"><h2 class="disp">${ok?'Is this your coach?':'Enter your coach’s code'}</h2>${ok?'':`<div class="ob-inputs"><div class="input"><input data-f="code" data-live value="${esc(f.code)}" placeholder="ABC-123" autocapitalize="characters" autocomplete="off" aria-label="Coach code"></div>${S.coach.onboarded?`<button class="pastechip" data-act="gPaste">${ic('copy',13,2)}Paste</button>`:`<p class="t3" style="margin:10px 4px 0">Demo: sign up as the coach first, then use the code they get.</p>`}</div>`}
- <button class="btn w" ${ok?'data-go="g.signup"':'disabled'}>${ok?'Yes, continue':'Continue'}</button>${ok?`<button class="t2 ob-alt" data-set="code=">Not them</button>`:''}</div>`},
+ <div class="ob-panel"><h2 class="disp">${ok?'Is this your coach?':'What’s your coach’s code?'}</h2>${ok?'':`<p class="ob-lede">It’s on the message they sent you.</p><div class="ob-inputs"><div class="input"><input data-f="code" data-live value="${esc(f.code)}" placeholder="ABC-123" autocapitalize="characters" autocomplete="off" aria-label="Coach code"></div>${S.coach.onboarded?`<button class="pastechip" data-act="gPaste">${ic('copy',13,2)}Paste</button>`:`<p class="t3" style="margin:10px 4px 0">Demo: sign up as the coach first, then use the code they get.</p>`}</div>`}
+ <button class="btn w" ${ok?'data-go="g.ob0"':'disabled'}>${ok?'Yes, that’s my coach':'Continue'}</button>${ok?`<button class="t2 ob-alt" data-set="code=">Not them</button>`:''}</div>`},
  mount(a,L){const i=L.el.querySelector('[data-f=code]');if(i){i.focus();i.setSelectionRange(99,99)}}});
 ACT.gPaste=(a,_,L)=>{L.f.code=S.coach.code;a.paint(L)};
-def('g.landing',{lvl:'full',cls:'obfade',code:'NG01',name:'Invite link',note:'Opened from the coach’s text: their face and their words.',
- render(){const c=S.coach;return `<div class="ob-hero"><video src="assets/sample-demo.mp4" autoplay muted loop playsinline></video><div class="ob-shade"></div></div>${SB(true)}
- <div class="ob-hero-txt"><span class="ob-invav">${coachAv('xl')}</span><h1 class="disp">Train with ${esc(c.first)}</h1></div>
- <div class="ob-cta"><button class="btn w" data-go="g.signup">Accept invite</button></div>`}});
-const pairTop=()=>{const g=S.golfer;const goal=goalName((g.goals||[])[0]);return `<div class="gcard"><div class="ob-pair">${coachAv('l')}<span class="ob-link-line"><i></i></span><span class="av l sand ob-you">${esc(initials(g.name)||'You')}</span></div>
- <div class="t1 gname">${esc(g.name)||'<span class="ph">Your name</span>'}</div><div class="gmeta">${g.level?`<span>${esc(levelName(g.level))}</span>`:'<span class="ph">Your game</span>'}${goal?`<span class="goal">${ic('flag',12,2.4)}${esc(goal)}${g.goals.length>1?' +'+(g.goals.length-1):''}</span>`:'<span class="ph">Your goal</span>'}</div><div class="t3">with ${esc(S.coach.first)}</div></div>`};
-def('g.signup',{code:'NG01',name:'Create your account',note:'Apple or Google bring your name; phone gets a code that fills itself.',
- render(){return SB()+`<div class="ob-top"><button class="cbtn" data-back aria-label="Back">${ic('back',20,2.2)}</button></div><div class="ob-stage center"><div class="ob-pair">${coachAv('xl')}<span class="ob-plus">+</span><span class="av xl sand ob-you">You</span></div></div><div class="ob-panel"><h2 class="disp">Create your account</h2><div class="ob-inputs">
- <button class="btn w apple" data-act="gAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w ghost" style="margin-top:10px" data-act="gAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w line" style="margin-top:10px" data-act="gAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
- <p class="ob-reassure">Free for golfers</p></div>`}});
-ACT.gAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';setTimeout(()=>{if(how!=='phone'&&!S.golfer.name){S.golfer.name='Savdeep Kadian';S.golfer.first='Savdeep'}a.open('g.ob0')},600)};
-def('g.ob0',{code:'NG01c',name:'1 · Name',note:'Prefilled from Apple/Google.',
- render(){const g=S.golfer;return OBSTEP(OBBAR(1,4),pairTop(),'What’s your name?',`<div class="input"><input data-ob="gname" value="${esc(g.name)}" placeholder="Full name" aria-label="Your name" autocomplete="name"></div>`,`<button class="btn w" data-go="g.ob1" ${g.name.trim()?'':'disabled'}>Continue</button>`)},
- mount(a,L){const i=L.el.querySelector('[data-ob=gname]');if(i)i.addEventListener('input',()=>{S.golfer.name=i.value;S.golfer.first=i.value.trim().split(' ')[0];const n=L.el.querySelector('.gname');if(n)n.innerHTML=esc(i.value)||'<span class="ph">Your name</span>';const y=L.el.querySelector('.ob-you');if(y)y.textContent=initials(i.value)||'You';const b=L.el.querySelector('.ob-panel .btn');if(b)b.disabled=!i.value.trim()})}});
+
 const LEVELS=[['new','Just starting'],['30','Handicap 30+'],['20','Handicap 20–29'],['10','Handicap 10–19'],['single','Single figures']];
 const GOALS=[['b100','Break 100','flag'],['b90','Break 90','flag'],['b80','Break 80','flag'],['dist','Hit it further','bolt'],['strike','Cleaner contact','target'],['short','Short game','flag'],['putt','Putting','target'],['enjoy','Enjoy it more','heart']];
-def('g.ob1',{code:'NG01c',name:'2 · Your game',note:'One tap moves on.',
- render(){const g=S.golfer;return OBSTEP(OBBAR(2,4),pairTop(),'Where’s your game at?',`<div class="ob-chips">${LEVELS.map(([k,t])=>`<button class="${g.level===k?'on':''}" data-act="gLevel" data-arg="${k}">${t}</button>`).join('')}</div>`,'')}});
-ACT.gLevel=(a,k)=>{S.golfer.level=k;a.paint(a.top());setTimeout(()=>{if(a.top().id==='g.ob1')a.open('g.ob2')},350)};
-def('g.ob2',{code:'NG01c',name:'3 · Your goals',note:'Up to three. The first is the goal on Home; the coach sees them all.',
- render(){const g=S.golfer;g.goals=g.goals||[];return OBSTEP(OBBAR(3,4),pairTop(),'What are you working towards?',`<div class="ob-chips">${GOALS.map(([k,t])=>{const n=g.goals.indexOf(k);return `<button class="${n>=0?'on':''}" data-act="gGoal" data-arg="${k}">${n>=0?`<b class="gn">${n+1}</b>`:''}${t}</button>`}).join('')}</div>`,
- `<button class="btn w" data-go="g.join" ${g.goals.length?'':'disabled'}>Continue</button>`,'Pick up to three. You can change this anytime')}});
-ACT.gGoal=(a,k)=>{const g=S.golfer.goals;const i=g.indexOf(k);if(i>=0)g.splice(i,1);else if(g.length<3)g.push(k);a.paint(a.top())};
 const goalName=k=>(GOALS.find(x=>x[0]===k)||[,''])[1];
 const levelName=k=>(LEVELS.find(x=>x[0]===k)||[,''])[1];
-def('g.join',{code:'NG01b',name:'4 · Join your coach',note:'The golfer sees exactly what the coach will see before joining.',
- render(){const c=S.coach;return OBSTEP(OBBAR(4,4),pairTop(),`Join ${esc(c.first)}`,`<div class="ob-sees"><span class="t3">${esc(c.first)} will see</span>${['Your name, game and goals','Your lessons, payments and swings'].map(t=>`<span>${ic('check',16,2.6)}${t}</span>`).join('')}</div>`,
- `<button class="btn w" data-act="joinCoach">Join ${esc(c.first)}</button>`,'You can leave anytime')}});
+/* the pair card: coach and golfer side by side, filling in as they answer; same family as the coach's card */
+const pairTop=(big)=>{const g=S.golfer,c=S.coach;const gl=(g.goals||[]).map(goalName);
+ return `<div class="pcard v3 pair ${big?'big':''}"><div class="pcard-photo"><span class="pair-avs"><span class="pcard-av">${c.photo===false?`<span class="pcard-ini disp">${esc(initials(c.name))}</span>`:'<img src="assets/coach.jpg" alt="">'}</span><span class="pcard-av you"><span class="pcard-ini disp gname-ini">${esc(initials(g.name)||'You')}</span></span></span></div>
+ <div class="pcard-body"><div class="pcard-name disp gname">${esc(g.name)||'<span class="ph">Your name</span>'}</div><div class="pcard-role">with Coach ${esc(c.first)}</div>
+ <div class="pcard-help">${g.level?`<span>${esc(levelName(g.level))}</span>`:'<span class="ph">Your game</span>'}${gl.length?gl.map((x,i)=>`<span class="${i?'':'lead'}">${i?'':ic('flag',11,2.6)} ${esc(x)}</span>`).join(''):'<span class="ph">Your goals</span>'}</div></div></div>`};
+def('g.ob0',{code:'NG01c',name:'1 · Name',note:'Typed, not copied from the sign-in.',
+ render(){const g=S.golfer;return OBSTEP(OBBAR(1,3),pairTop(),'First, what should we call you?',`<div class="input"><input data-ob="gname" value="${esc(g.name)}" placeholder="First and last name" aria-label="Your name" autocomplete="name" autocapitalize="words"></div>`,`<button class="btn w" data-go="g.ob1" ${g.name.trim()?'':'disabled'}>Continue</button>`)},
+ mount(a,L){const i=L.el.querySelector('[data-ob=gname]');if(i)i.addEventListener('input',()=>{S.golfer.name=i.value;S.golfer.first=i.value.trim().split(' ')[0];const n=L.el.querySelector('.gname');if(n)n.innerHTML=esc(i.value)||'<span class="ph">Your name</span>';const y=L.el.querySelector('.gname-ini');if(y)y.textContent=initials(i.value)||'You';const b=L.el.querySelector('.ob-panel .btn');if(b)b.disabled=!i.value.trim()})}});
+def('g.ob1',{code:'NG01c',name:'2 · Your game',note:'One tap moves on.',
+ render(){const g=S.golfer;return OBSTEP(OBBAR(2,3),pairTop(),'How’s your game right now?',`<div class="ob-chips">${LEVELS.map(([k,t])=>`<button class="${g.level===k?'on':''}" data-act="gLevel" data-arg="${k}">${t}</button>`).join('')}</div>`,'','No wrong answers')}});
+ACT.gLevel=(a,k)=>{S.golfer.level=k;a.paint(a.top());setTimeout(()=>{if(a.top().id==='g.ob1')a.open('g.ob2')},350)};
+def('g.ob2',{code:'NG01c',name:'3 · Your goals',note:'Up to three. The first is the goal on Home; the coach sees them all.',
+ render(){const g=S.golfer;g.goals=g.goals||[];return OBSTEP(OBBAR(3,3),pairTop(),'What are you working towards?',`<div class="ob-chips">${GOALS.map(([k,t])=>{const n=g.goals.indexOf(k);return `<button class="${n>=0?'on':''}" data-act="gGoal" data-arg="${k}">${n>=0?`<b class="gn">${n+1}</b>`:''}${t}</button>`}).join('')}</div>`,
+ `<button class="btn w" data-go="g.gSave" ${g.goals.length?'':'disabled'}>Continue</button>`,'Up to 3. Your first one leads.')}});
+ACT.gGoal=(a,k)=>{const g=S.golfer.goals;const i=g.indexOf(k);if(i>=0)g.splice(i,1);else if(g.length<3)g.push(k);a.paint(a.top())};
+/* join + account in one step, with exactly what the coach will see */
+def('g.gSave',{code:'NG01b',name:'Join your coach',note:'Consent and account together: the golfer sees what the coach will see, then signs in to join.',
+ render(){const c=S.coach;return OBBACK()+`<div class="ob-stage save">${pairTop(true)}</div><div class="ob-panel"><h2 class="disp">Ready to join ${esc(c.first)}?</h2><p class="ob-lede">He’ll see your name, your game and your goals. Nothing else.</p><div class="ob-inputs">
+ <button class="btn w ghost" data-act="gAuth" data-arg="google"><b style="font-family:Arial;color:#4285f4">G</b> Continue with Google</button><button class="btn w apple" style="margin-top:10px" data-act="gAuth" data-arg="apple">${ic('lock',16,2.4)} Continue with Apple</button><button class="btn w line" style="margin-top:10px" data-act="gAuth" data-arg="phone">${ic('phone',16,2)} Continue with phone</button></div>
+ <p class="ob-reassure">Free for golfers.</p></div>`}});
+ACT.gAuth=(a,how)=>{const b=a.top().el.querySelector(`[data-arg="${how}"]`);if(b)b.innerHTML='<span class="spin sm"></span>';setTimeout(()=>ACT.joinCoach(a),700)};
 ACT.joinCoach=a=>{const g=S.golfer;const fj=S.coach.onb&&!S.coach.onb.firstJoin;
- commit(()=>{if(fj){S.coach.onb.firstJoin=true;S.coach.onb.pendingJoin='sk'}g.joined=true;g.since='Nov 2026';let s=stu('sk');if(!s){s={id:'sk',cls:'sand'};S.students.push(s)}Object.assign(s,{name:g.name,ini:initials(g.name),status:'active',since:'Nov 2026',goals:[...(g.goals||[])],levelK:g.level,level:levelName(g.level)||s.level||'',phone:loc().ph+' '+loc().num});S.unread.coach.sk=S.unread.coach.sk||0;S.chats.sk=S.chats.sk||[];S.justJoined='sk';chatPush('sk',{k:'ev',ic:'check',t:g.first+' joined',s:g.goals&&g.goals.length?'Goal: '+goalName(g.goals[0]):''})},
-  {to:'coach',ic:'users',t:g.first+' joined you',s:[goalName((g.goals||[])[0]),levelName(g.level)].filter(Boolean).join(' · '),go:[fj?'c.firstJoin':'c.student',{id:'sk'}]});a.open('g.obDone')};
-def('g.obDone',{lvl:'full',cls:'obfade',code:'NG01d',name:'You’re in',note:'Both faces join, the goal becomes a card to aim at, and one first step.',
+ commit(()=>{if(fj){S.coach.onb.firstJoin=true;S.coach.onb.pendingJoin='sk'}g.joined=true;g.since='Nov 2026';g.onb={at:Date.now(),tips:{}};let s=stu('sk');if(!s){s={id:'sk',cls:'sand'};S.students.push(s)}Object.assign(s,{name:g.name,ini:initials(g.name),status:'active',since:'Nov 2026',goals:[...(g.goals||[])],levelK:g.level,level:levelName(g.level)||s.level||'',phone:loc().ph+' '+loc().num});S.unread.coach.sk=S.unread.coach.sk||0;S.chats.sk=S.chats.sk||[];S.justJoined='sk';chatPush('sk',{k:'ev',ic:'check',t:g.first+' joined',s:g.goals&&g.goals.length?'Goal: '+goalName(g.goals[0]):''})},
+  {to:'coach',ic:'users',t:g.first+' joined you',s:[goalName((g.goals||[])[0]),levelName(g.level)].filter(Boolean).join(' · '),go:[fj?'c.firstJoin':'c.student',{id:'sk'}]});a.open('g.gThanks')};
+/* thank you, while we connect them */
+const GSETUP=()=>[`Telling ${S.coach.first} you’re here`,'Sharing your goals','Setting up your swing locker','Getting your first lesson ready'];
+def('g.gThanks',{lvl:'full',cls:'obfade',code:'NG01t',name:'Thank you',note:'Same dark thank-you as the coach’s, read while they’re connected to the coach.',
+ init:()=>({n:0}),
+ render(a,p,f){const st=GSETUP(),done=f.n>=st.length;return `<div class="ob-dark warm"></div>${SB(true)}<div class="hi-txt ty-txt">
+ <h1 class="disp">Thanks for joining us.</h1>
+ <p>Getting better takes time. We’ll help you see every bit of progress along the way.</p>
+ <p>Fore! is just getting started, and we’d love to hear what would help your game. We’re listening.</p></div>
+ <div class="ob-cta"><div class="ty-steps dark">${st.map((t,i)=>`<div class="${i<f.n?'ok':i===f.n?'now':''}"><span class="ty-tick">${i<f.n?ic('check',11,3.2):i===f.n?'<span class="spin xs"></span>':''}</span>${t}</div>`).join('')}</div>
+ <button class="btn w" ${done?'':'disabled'} data-act="gtyGo">${done?'Let’s go':'Connecting you…'}</button></div>`},
+ mount(a,L){const n=GSETUP().length;if(L.f.n>=n||L.tm)return;const step=()=>{if(a.top()!==L)return;L.f.n++;a.softPaint(L);if(L.f.n<n)L.tm=setTimeout(step,1300)};L.tm=setTimeout(step,1300)}});
+ACT.gtyGo=a=>a.replace('g.obDone');
+def('g.obDone',{lvl:'full',cls:'obfade',code:'NG01d',name:'You’re in',note:'Their name, once, with their goal. One first step.',
  render(){const c=S.coach,g=S.golfer,goal=goalName((g.goals||[])[0]);const canReview=!!offer('review');const canBook=S.offers.some(o=>o.kind==='live'&&!o.pack);
- return `<div class="ob-dark green"></div>${SB(true)}${confetti()}<div class="ob-live">
- <div class="ob-pair">${coachAv('xl')}<span class="ob-link-line"><i></i>${ic('check',16,3)}</span><span class="av xl sand ob-you">${esc(initials(g.name))}</span></div>
- <h1 class="disp" style="text-align:center">You’re in, ${esc(g.first)}</h1>
- ${goal?`<div class="ob-goalcard"><span>Your goal</span><b class="disp">${esc(goal)}</b></div>`:''}</div>
- <div class="ob-cta">${canReview?`<button class="btn w" data-act="gFirst" data-arg="swing">Send ${esc(c.first)} a swing</button>`:''}${canBook?`<button class="btn w ob-ghost" style="margin-top:10px" data-act="gFirst" data-arg="book">Book a lesson</button>`:''}<button class="t2 ob-alt light" data-act="gFirst" data-arg="home">Go to Home</button></div>`}});
-ACT.gFirst=(a,k)=>{a.reset('g.home');if(k==='swing')a.open('g.capture',{mode:'review'});else if(k==='book')a.open('g.book',{});a.tourPending=true;a.after()};
+ return `<div class="ob-dark green"></div><div class="ob-lines" aria-hidden="true"></div>${SB(true)}${confetti()}<div class="ob-live v2">
+ <h1 class="disp">${goal?`Here’s to ${esc(goal.charAt(0).toLowerCase()+goal.slice(1))}, ${esc(g.first)}.`:`Here’s to your best golf, ${esc(g.first)}.`}</h1><p>You and ${esc(c.first)} are connected. Send a swing or book a lesson whenever you’re ready.</p>
+ <div class="ob-flip">${pairTop(true)}</div></div>
+ <div class="ob-cta">${canReview?`<button class="btn w" data-act="gFirst" data-arg="swing">Send ${esc(c.first)} a swing</button>`:canBook?`<button class="btn w" data-act="gFirst" data-arg="book">Book a lesson</button>`:''}<div class="ob-cta-row">${canReview&&canBook?`<button data-act="gFirst" data-arg="book">${ic('cal',16,2)}Book a lesson</button>`:''}<button data-act="gFirst" data-arg="home">${ic('home',16,2)}Open my app</button></div></div>`}});
+ACT.gFirst=(a,k)=>{a.reset('g.home');if(k==='swing')a.open('g.capture',{mode:'review'});else if(k==='book')a.open('g.book',{})};
+/* first day on Home: a tour card under the goal; then 'Show me around' in the profile */
+const gTourCard=()=>{const o=S.golfer.onb;return o&&!o.toured&&Date.now()-(o.at||0)<864e5?`<div class="card ob-tour"><span class="ico o">${ic('help',20,2)}</span><span class="grow"><span class="t1">Take a quick tour</span><span class="t3">See where everything lives</span></span><button class="btn sm" data-act="gTourStart">Show me</button></div>`:''};
+ACT.gTourStart=a=>{if(S.golfer.onb)S.golfer.onb.toured=true;ACT.tourAgain(a)};
+const _afterG=App.prototype.after;App.prototype.after=function(){_afterG.call(this);if(this.role!=='golfer')return;const o=S.golfer.onb;const t=this.top();if(!o||!t)return;o.tips=o.tips||{};
+ if(SCREENS[t.id]&&SCREENS[t.id].lvl==='tab'&&!o.tips[t.id]&&TIPS.golfer[t.id]&&this.stack.length===1){o.tips[t.id]=1;setTimeout(()=>{if(this.top()===t)showTip(this,t.id)},700)}};
 
 /* goal on Home */
 const goalStrip=()=>{const g=S.golfer;const goal=goalName((g.goals||[])[0]);return goal?`<div class="goalstrip">${ic('flag',14,2.4)}<span>Goal: <b>${esc(goal)}</b></span></div>`:''};

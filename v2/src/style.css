@@ -778,3 +778,13 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ob-stage.save .pcard-body{padding:48px 18px 18px}.ob-stage.save .pcard-name{font-size:26px}
 .ob-stage.save{top:112px;bottom:392px;display:flex;align-items:center}.ob-stage.save .pcard{width:100%}
 .card.ob-tour{display:flex;gap:12px;align-items:center;margin-top:12px}.ob-tour .t1,.ob-tour .t3{display:block}
+/* golfer pair card: coach and golfer side by side */
+.pcard.pair .pair-avs{display:flex;transform:translateY(44px)}
+.pcard.pair .pcard-av{transform:none}
+.pcard.pair .pcard-av.you{margin-left:-18px;background:#e7d8c4}.pcard.pair .pcard-av.you .pcard-ini{color:#5a4632;font-size:26px}
+.pcard.pair .pcard-help span{display:inline-flex;gap:4px;align-items:center}
+.pcard.pair .pcard-help .ph,.pcard.pair .pcard-name .ph{background:none;border:1.5px dashed #0000001f;color:#b3aaa0;font-weight:500}
+.pcard.pair .pcard-name .ph{border:0;font-size:22px}
+.ob-stage:not(.save) .pcard.pair{box-shadow:0 14px 34px #1b19171f}
+.ob-stage:not(.save) .pcard.pair .pcard-photo{height:64px}.ob-stage:not(.save) .pcard.pair .pair-avs{transform:translateY(34px)}
+.ob-stage:not(.save) .pcard.pair .pcard-av{width:72px;height:72px}.ob-stage:not(.save) .pcard.pair .pcard-body{padding:44px 16px 16px}.ob-stage:not(.save) .pcard.pair .pcard-name{font-size:24px}
