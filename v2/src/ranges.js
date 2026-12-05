@@ -5,19 +5,8 @@
    Bay numbers, free bays and ratings are sample data. Prices always show in rupees: the ranges are in Gurugram. */
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
 const RANGES={
- hamoni:{id:'hamoni',name:'Hamoni Golf Camp',short:'Hamoni',area:'Sector 23A, Gurugram',addr:'CK Farm, Carterpuri, Sector 23A, Gurugram',near:'Near Palam Vihar, opposite Maruti Udyog',phone:'+91 96431 51511',
-  img:'assets/hamoni.jpg',hours:'6 AM – 10 PM · closed Mondays',open:6,last:21,closed:[1],gst:true,cap:10,rating:'4.8 (228)',tags:['Floodlit','Grass bays','Academy'],from:500,fromNote:'/ person + GST',
-  about:'A floodlit practice camp near Palam Vihar with mat and grass bays, a pitch & putt, FlightScope and a full golf academy.',
-  groups:[['Bays',['mat','grass','day']]],
-  opts:{mat:{n:'Mat bay',s:'Entry · add ball bags',p:[500,500],cap:7,bags:true},
-   grass:{n:'Grass bay',s:'Entry · natural grass tee · add ball bags',p:[500,500],cap:3,bags:true},
-   day:{n:'Day Pass',s:'All day · unlimited balls, grass bays and the Ace Pen',p:[1000,1000],day:true,elig:'For top-5 amateurs, IGU-ranked juniors and current PGTI, WGAI and IGPL pros. Bring proof at check-in.'}},
-  adds:{bags:{n:'Ball bag',s:'50 Srixon balls',p:150},clubs:{n:'Club rental',s:'Per club',p:200}},
-  rates:[['Entry','Per person, with your HGC card or the Hamoni app','₹500'],['Day Pass','Unlimited balls, grass bays and the Ace Pen','₹1,000'],['Ball bag','50 Srixon balls','₹150'],['Club rental','Per club','₹200'],['FlightScope','30 min','₹1,500']],
-  rateNote:'Plus 18% GST.',
-  amen:[['flag','Pitch & putt'],['target','FlightScope'],['sun','Floodlit till 10 PM'],['users','Golf academy'],['tag','Pro shop'],['bolt','Club repair']]},
  zen:{id:'zen',name:'Zen Golf Range & Academy',short:'Zen Golf',area:'Sector 59, Gurugram',addr:'SEZ Road, near Ascendas IT Park, Alahawas, Sector 59, Gurugram',near:'Off Golf Course Extension Road, near Optum',
-  img:null,hours:'6 AM – 9 PM · every day',open:6,last:20,closed:[],gst:false,cap:16,tags:['Mini-course range','11 acres','Floodlit'],from:700,fromNote:'/ 30 min · balls & club incl.',
+  img:null,featured:true,hours:'6 AM – 9 PM · every day',open:6,last:20,closed:[],gst:false,cap:16,tags:['Mini-course range','11 acres','Floodlit'],from:700,fromNote:'/ 30 min · balls & club incl.',
   about:'An independent driving range laid out like a mini-course over eleven acres, with covered bays, grass tees, a short-game area and the Birdie & Brekkie café.',
   groups:[['Play',['par3','birdie','eagle']],['Play + coaching',['chip','fairway','hio']],['Bring friends',['g3','g4','g6']]],
   opts:{par3:{n:'Par 3',s:'30 min · 1 bucket · 1 club',p:[700,800],dur:30},
@@ -32,7 +21,18 @@ const RANGES={
   adds:{},
   rates:[['Par 3 · 30 min','1 bucket, 1 club','₹700 / ₹800'],['Birdie · 60 min','2 buckets, 1 club','₹800 / ₹900'],['Eagle · 90 min','3 buckets, 1 club','₹900 / ₹1,000'],['Chip Shot','15 min coaching, 1 bucket','₹1,090 / ₹1,190'],['Fairway Drive','25 min coaching, 1 bucket','₹1,290 / ₹1,390'],['Hole-in-One','35 min coaching, 1 bucket','₹1,490 / ₹1,590'],['Group Fun','3, 4 or 6 people','from ₹1,600']],
   rateNote:'Mon–Fri / Sat–Sun. Every pass includes entry and green fee.',
-  amen:[['flag','Mini-course layout'],['sun','Floodlit bays'],['target','Short-game area'],['users','Kids’ academy · 6+'],['heart','Birdie & Brekkie café'],['tag','Pro shop']]}};
+  amen:[['flag','Mini-course layout'],['sun','Floodlit bays'],['target','Short-game area'],['users','Kids’ academy · 6+'],['heart','Birdie & Brekkie café'],['tag','Pro shop']]},
+ hamoni:{id:'hamoni',name:'Hamoni Golf Camp',short:'Hamoni',area:'Sector 23A, Gurugram',addr:'CK Farm, Carterpuri, Sector 23A, Gurugram',near:'Near Palam Vihar, opposite Maruti Udyog',phone:'+91 96431 51511',
+  img:'assets/hamoni.jpg',hours:'6 AM – 10 PM · closed Mondays',open:6,last:21,closed:[1],gst:true,cap:10,rating:'4.8 (228)',tags:['Floodlit','Grass bays','Academy'],from:500,fromNote:'/ person + GST',
+  about:'A floodlit practice camp near Palam Vihar with mat and grass bays, a pitch & putt, FlightScope and a full golf academy.',
+  groups:[['Bays',['mat','grass','day']]],
+  opts:{mat:{n:'Mat bay',s:'Entry · add ball bags',p:[500,500],cap:7,bags:true},
+   grass:{n:'Grass bay',s:'Entry · natural grass tee · add ball bags',p:[500,500],cap:3,bags:true},
+   day:{n:'Day Pass',s:'All day · unlimited balls, grass bays and the Ace Pen',p:[1000,1000],day:true,elig:'For top-5 amateurs, IGU-ranked juniors and current PGTI, WGAI and IGPL pros. Bring proof at check-in.'}},
+  adds:{bags:{n:'Ball bag',s:'50 Srixon balls',p:150},clubs:{n:'Club rental',s:'Per club',p:200}},
+  rates:[['Entry','Per person, with your HGC card or the Hamoni app','₹500'],['Day Pass','Unlimited balls, grass bays and the Ace Pen','₹1,000'],['Ball bag','50 Srixon balls','₹150'],['Club rental','Per club','₹200'],['FlightScope','30 min','₹1,500']],
+  rateNote:'Plus 18% GST.',
+  amen:[['flag','Pitch & putt'],['target','FlightScope'],['sun','Floodlit till 10 PM'],['users','Golf academy'],['tag','Pro shop'],['bolt','Club repair']]}};
 const SOON_RANGES=[{id:'dgc',name:'Delhi Golf Club Range',area:'Lodhi Road, New Delhi',from:'₹900 / entry'},{id:'dwarka',name:'DDA Dwarka Range',area:'Sector 24, Dwarka',from:'₹150 / entry'}];
 
 /* ---- dates, slots, prices ---- */
@@ -67,7 +67,7 @@ const zenArt=(h=220)=>{const id='z'+Math.random().toString(36).slice(2,7);return
 const rCover=(r,h)=>r.img?`<img class="bg" src="${r.img}" alt="" style="object-fit:cover;object-position:center 65%">`:zenArt(h);
 
 /* ---- list ---- */
-const rCard=r=>`<div class="rcard"><button class="rimg" ${goA('g.range',{id:r.id})} aria-label="${esc(r.name)}">${rCover(r,190)}<span class="rtop"><span class="chip solid">${ic('check',12,2.6)} Book on Fore!</span></span><span class="rnm"><span class="disp" style="font-size:24px;display:block">${esc(r.name)}</span><span style="font-size:13.5px;opacity:.92;display:flex;gap:5px;align-items:center">${ic('pin',13,2)}${esc(r.area)}${r.rating?` · ${ic('star',12)} ${r.rating}`:''}</span></span></button>
+const rCard=r=>`<div class="rcard"><button class="rimg" ${goA('g.range',{id:r.id})} aria-label="${esc(r.name)}">${rCover(r,190)}<span class="rtop">${r.featured?`<span class="chip solid">${ic('star',12)} Featured</span>`:`<span class="chip dark">${ic('check',12,2.6)} Book on Fore!</span>`}</span><span class="rnm"><span class="disp" style="font-size:24px;display:block">${esc(r.name)}</span><span style="font-size:13.5px;opacity:.92;display:flex;gap:5px;align-items:center">${ic('pin',13,2)}${esc(r.area)}${r.rating?` · ${ic('star',12)} ${r.rating}`:''}</span></span></button>
  <div class="rfoot"><span class="grow"><span class="pills" style="gap:6px">${r.tags.slice(0,2).map(t=>chip(esc(t))).join('')}</span><span class="t2" style="display:block;margin-top:6px">From <b style="color:var(--ink)">${inr(r.from)}</b> ${esc(r.fromNote)}</span></span><button class="btn sm" ${goA('g.rbook',{r:r.id})}>Book</button></div></div>`;
 def('g.ranges',{code:'NG30',name:'Book a range bay',note:'L1 from Home. Ranges you can book on Fore! first, then ones coming soon with a waitlist. Your next bay sits on top.',
  render(a){const nx=rUpcoming()[0];
