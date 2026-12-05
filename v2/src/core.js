@@ -128,6 +128,7 @@ function seed(){
   payouts:{next:12500,date:'Mon 30 Nov',hist:[['Mon 23 Nov',6,18000],['Mon 16 Nov',4,11500],['Mon 9 Nov',3,9000]]},
   notify:{rounds:true,drills:true,tee:false,find:false},
   golfer:{name:'Savdeep Kadian',first:'Savdeep',joined:true,fav:false,credits:0,reviewCredits:0},
+  bays:[],rsaved:{},rwait:{},
   swings:[{id:'W2',club:'Driver',angle:'',when:'Thu',status:'replied',rid:'R2'},{id:'W1',club:'7-iron',angle:'Face on',when:'Mon',status:'replied',rid:'R0',img:'p'}],
  };
 }
@@ -261,6 +262,7 @@ const FLOWS=[
  {k:'c',t:'Send a video lesson',d:'Coach records a drill → lands in golfer Swings',start:['both','c.student','g.swings'],sp:{id:'sk'},steps:[['c.videoLesson','Video lesson sheet'],['g.video','Golfer watches']]},
  {k:'g',t:'Change, cancel, rate',d:'Lesson → change sheet → chat event',start:['golfer','g.lessons'],steps:[['g.lessons','Lessons'],['g.lesson','Lesson page'],['g.change','Change sheet'],['g.rate','Rate a lesson'],['chat','Chat with events']]},
  {k:'c',t:'Profile, places & offers',d:'Hub → preview as golfer → edit offers',start:['coach','c.hub'],steps:[['c.hub','Profile hub'],['c.preview','Preview as golfer'],['c.places','Places'],['c.offers','Offers & prices'],['c.offerEdit','Edit an offer'],['c.reviews','Reviews & replies']]},
+ {k:'g',t:'Book a range bay',d:'Home → ranges → Zen Golf or Hamoni → pass → move or cancel',start:['golfer','g.ranges'],steps:[['g.ranges','Range list'],['g.range','Venue page'],['g.rbook','Book: what, when, pay'],['g.bay','Bay pass']]},
  {k:'g',t:'Profile, payments, coming soon',d:'Avatar → profile → payments → notify me',start:['golfer','g.profile'],steps:[['g.profile','Profile'],['g.payments','Payments'],['soon','Coming soon']]},
 ];
 const VISITED={coach:new Set(),golfer:new Set()};
