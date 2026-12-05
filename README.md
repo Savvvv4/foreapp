@@ -17,7 +17,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
 - Full screen on a phone (add it to the home screen to use it like an installed app); a framed phone on desktop.
 - The floating button swaps between coach and golfer in one tap (drag it out of the way if it covers something). Its ⋯ opens the demo menu: guided flows, reset, tap targets.
 - Notifications meant for the other person appear on your screen; tap one to switch to them.
-- Range bays (golfer side, from Home): book a bay at Hamoni Golf Camp (brought over from v1) or Zen Golf Range & Academy, Sector 59 (Par 3 / Birdie / Eagle passes, coaching passes and group passes at Zen's published weekday and weekend prices). Bay pass with QR, move and cancel. Sources in `v2/src/ranges.js`.
+- Range bays (golfer side, from Home): Zen Golf Range & Academy, Sector 59, at the prices on Zen's counter boards (effective 1 May 2026, same as the Zen-Prototype repo): range sessions and Day Pass with Zen Card or standard rates, resident and senior coach lessons (single and group), lesson packs, the Beginners' Golf Programme, Regular and VIP memberships with family discounts, and event enquiries. Booking pass with QR, move and cancel. Sources in `v2/src/ranges.js`.
 - On desktop: `S` switches, `M` opens the menu, `Esc` goes back. `?as=golfer` opens straight into the golfer's side.
 - `/both.html` shows both phones side by side with the flow guide.
 

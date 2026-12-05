@@ -810,3 +810,14 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .qt>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14.5px}
 .qt .mute{color:var(--muted)}.qt .tot{font-weight:700;font-size:16px;border-top:1px solid var(--sep,#0000000d);margin-top:6px;padding-top:10px}
 .row .stepper b{min-width:28px}.row .stepper button{width:30px;height:30px;font-size:18px}.stepper button:disabled{opacity:.35}
+.tgl{width:46px;height:28px;border-radius:999px;background:#d9d2c7;position:relative;flex:none;transition:background .2s}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.tgl.on{background:var(--green)}.tgl.on::after{transform:translateX(18px)}
+.ztbl>div{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;padding:7px 0;font-size:14px;align-items:center}
+.ztbl>div+div{border-top:1px solid var(--sep,#0000000d)}.ztbl b{text-align:right}
+.ztbl .zh{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.ztbl .zh span{text-align:right}
+.zmem{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zm{background:var(--paper);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:2px}
+.zm b{font-size:17px}.zm.on{box-shadow:inset 0 0 0 2px var(--green)}
+.zbegin{background:linear-gradient(160deg,#eef5ec,#fff)}
+.zlist{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:6px;font-size:14px}.zlist li{display:flex;gap:8px;align-items:center}.zlist svg{color:var(--green);flex:none}
