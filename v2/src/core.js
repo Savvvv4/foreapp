@@ -101,7 +101,7 @@ function seed(){
    {id:'pack5',kind:'live',pack:5,name:'5-lesson pack',dur:60,price:16000,pay:'now',valid:'3 months',best:'Steady progress over a season',inc:['5 one-to-one lessons, 60 min','Book any free time','Lesson notes after each one','Save ₹1,500']},
    {id:'review',kind:'online',name:'Swing review',price:500,turn:48,best:'A quick fix between lessons',inc:['Voice-over on your swing, with lines drawn','Demo clip of the fix or drill','Written summary to reread','One follow-up question'],sample:{src:'assets/sample-swing.mp4',title:'7-iron · pull',dur:'1:42',from:'R0',consent:'Shared with Savdeep’s permission'}},
    {id:'rev4',kind:'online',pack:4,name:'4 reviews',price:1800,turn:48,best:'Working on one change over a month',inc:['4 swing reviews','Credits never expire','Same reply as a single review']}],
-  students:[{id:'sk',name:'Savdeep Kadian',ini:'SK',cls:'sand',status:'active',level:'Mid handicap',since:'Nov 2026',phone:LOC[COACH_CC].ph+' '+LOC[COACH_CC].num},
+  students:[{id:'sk',name:'Savdeep Kadian',ini:'SK',cls:'sand',status:'active',level:'Competitive amateur · +1',levelK:'comp',goals:['par','win'],since:'Nov 2026',phone:LOC[COACH_CC].ph+' '+LOC[COACH_CC].num},
    {id:'it',name:'Itish',ini:'I',cls:'o',status:'active',level:'Beginner',since:'Oct 2026'},{id:'mp',name:'Meera Pillai',ini:'MP',cls:'ink',status:'active',level:'Junior · 14',since:'Sep 2026'},
    {id:'rm',name:'Rohan Malhotra',ini:'RM',cls:'',status:'active',level:'Handicap 18',since:'Aug 2026'},{id:'gb',name:'Golfer B',ini:'GB',cls:'ink',status:'invited',level:'',since:''}],
   lessons:[
@@ -127,7 +127,7 @@ function seed(){
    golfer:[{ic:'note',t:'New note from Chiragh',s:'“Same pace back and through…” · Sat',go:['g.lesson',{id:'L0'}],at:'Sat'}]},
   payouts:{next:12500,date:'Mon 30 Nov',hist:[['Mon 23 Nov',6,18000],['Mon 16 Nov',4,11500],['Mon 9 Nov',3,9000]]},
   notify:{rounds:true,drills:true,tee:false,find:false},
-  golfer:{name:'Savdeep Kadian',first:'Savdeep',joined:true,fav:false,credits:0,reviewCredits:0},
+  golfer:{name:'Savdeep Kadian',first:'Savdeep',joined:true,level:'comp',goals:['par','win'],fav:false,credits:0,reviewCredits:0},
   bays:[],rsaved:{},rwait:{},zen:{card:false,member:null,credits:{},buys:[]},
   swings:[{id:'W2',club:'Driver',angle:'',when:'Thu',status:'replied',rid:'R2'},{id:'W1',club:'7-iron',angle:'Face on',when:'Mon',status:'replied',rid:'R0',img:'p'}],
  };
