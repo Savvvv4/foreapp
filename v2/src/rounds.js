@@ -28,7 +28,7 @@ function sxRound(r,h0){const cats={ott:0,app:0,arg:0,putt:0},holes=[],shots=[];r
 function sxEquiv(shots,cat){const f=h=>shots.filter(s=>!cat||s.cat===cat).reduce((t,s)=>t+sxE(s.lie,s.d,h)-(s.next?sxE(s.next.lie,s.next.d,h):0)-1-s.pen,0);let lo=-6,hi=40;if(f(lo)>=0)return lo;if(f(hi)<=0)return hi;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(f(m)<0)lo=m;else hi=m}return (lo+hi)/2}
 const sxHc=h=>h<-.5?'+'+Math.round(-h):String(Math.round(h));
 const sx2=v=>{const r=+v.toFixed(2);return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(2)};
-const sg1=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+const sg1=v=>Math.abs(v)<.05?'0.0':(v>=0?'+':'−')+Math.abs(v).toFixed(1);
 const sxCls=v=>v>=.05?'sgp':v<=-.05?'sgn':'';
 const sxOrd=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 const sxWord=n=>['no','one','two','three','four','five'][n]||String(n);
@@ -58,14 +58,27 @@ function sxSimRound(seed,c,P,d){const r=sxRng(seed);return {id:nid('rd'),course:
 
 /* ---------- the store: rounds per student, in the shared world ---------- */
 /* a season for Savdeep: sand is the leak all year; putting jumps after Chiragh's putting lesson on Sat 21 Nov */
-const SEASON=[[0,'2026-08-09'],[1,'2026-08-23'],[0,'2026-09-06'],[2,'2026-09-13'],[0,'2026-09-27'],[0,'2026-10-04'],[1,'2026-10-18'],[0,'2026-10-25'],[0,'2026-10-31'],[2,'2026-11-07'],[0,'2026-11-14'],[1,'2026-11-19'],[0,'2026-11-22'],[2,'2026-11-24'],[0,'2026-11-26'],[0,'2026-11-28']];
+/* the season: events (tournaments, qualifiers) with markers and field averages, plus practice and casual rounds */
+const SEASON=[[0,'2026-08-09',{type:'prac'}],
+ [1,'2026-08-20',{type:'tour',event:'Sohna Amateur Open',rd:1,of:3,wind:'calm'}],[1,'2026-08-21',{type:'tour',event:'Sohna Amateur Open',rd:2,of:3,wind:'breezy'}],[1,'2026-08-22',{type:'tour',event:'Sohna Amateur Open',rd:3,of:3,wind:'calm'}],
+ [0,'2026-09-06',{type:'prac'}],
+ [2,'2026-09-13',{type:'qual',event:'State team trials',rd:1,of:2,wind:'windy'}],[2,'2026-09-14',{type:'qual',event:'State team trials',rd:2,of:2,wind:'breezy'}],
+ [0,'2026-10-04',{type:'casual'}],
+ [0,'2026-10-15',{type:'tour',event:'Aravalli Links Championship',rd:1,of:3,wind:'calm'}],[0,'2026-10-16',{type:'tour',event:'Aravalli Links Championship',rd:2,of:3,wind:'calm'}],[0,'2026-10-17',{type:'tour',event:'Aravalli Links Championship',rd:3,of:3,wind:'breezy'}],
+ [0,'2026-11-07',{type:'prac'}],[1,'2026-11-14',{type:'casual'}],[0,'2026-11-22',{type:'prac'}],
+ [2,'2026-11-24',{type:'tour',event:'Golfers’ Green Classic',rd:1,of:2,wind:'breezy'}],[2,'2026-11-25',{type:'tour',event:'Golfers’ Green Classic',rd:2,of:2,wind:'calm'}]];
+const MARKERS=['Arjun Mehta','Kabir Sethi','Rhea Kapoor','Ishaan Bedi','Vikram Rao'];
 const SEASON_SEED=300,GK=1.75,MI=1.0;
 function seasonP(d,i){const after=d>'2026-11-21',t=i/15;return {dr:258+t*6,gk:GK+t*.2,mi:MI+t*.1,cl:.14,pk:after?11.5:8.6+t*.4,sd:1.2,lg:after?.035:.05}}
 const CLUBS=['Driver','3-wood','5-wood','2-iron','4-iron','5-iron','6-iron','7-iron','8-iron','9-iron','PW','50°','54°','58°'];
 const CLUB_YD=[290,255,235,225,212,200,188,176,163,150,137,120,102,85];
 function clubFor(p,i,par){const d=p.d;if(i===0&&par>3)return d>=400?'Driver':(d*7)%3?'Driver':'3-wood';if(p.lie==='S'&&d<=40)return '58°';if(d<=60)return d<=30&&p.lie!=='R'&&(d%3)?'54°':'58°';let b=0,bd=1e9;CLUB_YD.forEach((y,j)=>{const t=Math.abs(y-(d+(p.lie==='R'?8:p.lie==='S'?10:0)));if(t<bd&&j>0){bd=t;b=j}});return CLUBS[b]}
 function tourTag(r,seed){r.detail='tour';r.holes.forEach((h,k)=>h.pos.forEach((p,i)=>{if(p.lie==='G'){if(i<h.pos.length-1){const q=(seed*31+k*17+i*7)%20;p.miss=q<8?'short':q<11?'long':q<16?'right':'left'}}else p.club=clubFor(p,i,h.p)}))}
-function roundsSample(){return {sk:SEASON.map(([c,d],i)=>{const r=sxSimRound(SEASON_SEED+i,COURSES[c],seasonP(d,i),d);if(i>=6)tourTag(r,i);return r})}}
+/* pressure shows up where it does for most elite players: the first tee and the closing holes of an event, most in a final round */
+function simCtx(seed,c,P,d,ctx){const r=sxRng(seed),comp=ctx.type==='tour'||ctx.type==='qual',fin=comp&&ctx.rd===ctx.of;
+ return {id:nid('rd'),course:c.n,d,sbs:true,ctx:{...ctx},holes:c.p.map((p,i)=>{let Q=P;if(comp&&(i===0||i>=15))Q={...P,pk:P.pk*(fin?.62:.8),gk:P.gk*(fin?.8:.9),dr:P.dr-5};if(ctx.wind==='windy')Q={...Q,gk:Q.gk*.88,dr:Q.dr-6};else if(ctx.wind==='breezy')Q={...Q,gk:Q.gk*.95};return sxHoleFromPos(sxSimHole(r,c.y[i],p,Q),p)})}}
+function roundsSample(){return {sk:SEASON.map(([c,d,ctx],i)=>{const r=simCtx(SEASON_SEED+i,COURSES[c],seasonP(d,i),d,ctx);if(i>=6)tourTag(r,i);
+  if(ctx.type==='tour'||ctx.type==='qual'){const sc=r.holes.reduce((t,h)=>t+h.s,0),ex=sc+sxRound(r,null).total;r.ctx.field=Math.round((ex+3.6+({windy:1.8,breezy:.7}[ctx.wind]||0)+((i*37)%9-4)/10)*10)/10;r.ver={by:MARKERS[i%MARKERS.length],at:d}}return r})}}
 const rds=sid=>{if(!S.rds){S.rds=FRESH?{}:roundsSample();S.se=null;S.arMode='sbs'}return S.rds[sid]||(S.rds[sid]=[])};
 const findR=id=>{rds('sk');for(const w in S.rds){const r=S.rds[w].find(x=>x.id===id);if(r)return {r,w}}return {}};
 function rstat(r){let fwN=0,fwH=0,gir=0,putts=0,miss=0,saved=0,score=0,par=0;r.holes.forEach(h=>{score+=h.s;par+=h.p;putts+=h.pt;if(h.p>3){fwN++;if(h.fw==='hit')fwH++}if(h.s-h.pt<=h.p-2)gir++;else{miss++;if(h.s<=h.p)saved++}});return {fwN,fwH,gir,putts,miss,saved,score,par,n:r.holes.length}}
@@ -173,10 +186,18 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
 
 /* ---------- ADD A ROUND ---------- */
 def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three levels of detail: Score only (an estimate, a minute), Shot by shot (exact strokes gained, 3 minutes) and Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
- render(){const m=S.arMode||'sbs';rds('sk');return SHEET('Add a round',`<div class="seg">${[['card','Score only'],['sbs','Shot by shot'],['tour','Tour detail']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="arMode" data-arg="${k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 4px 14px">${m==='tour'?'About 5 minutes. Shot by shot plus the club for every full shot and how each putt missed. Unlocks strokes gained by club, proximity by club and miss patterns.':m==='sbs'?'About 3 minutes after you play. Where each shot was played from and how far. Exact strokes gained for every shot.':'About a minute. Score, putts and fairways for each hole. Strokes gained is estimated.'}</p>
- <div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
+ render(a,p,f){const m=S.arMode||'sbs';rds('sk');return SHEET('Add a round',`<div class="seg">${[['card','Score only'],['sbs','Shot by shot'],['tour','Tour detail']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="arMode" data-arg="${k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 4px 14px">${m==='tour'?'About 5 minutes. Shot by shot plus the club for every full shot and how each putt missed. Unlocks strokes gained by club, proximity by club and miss patterns.':m==='sbs'?'About 3 minutes after you play. Where each shot was played from and how far. Exact strokes gained for every shot.':'About a minute. Score, putts and fairways for each hole. Strokes gained is estimated.'}</p>
+ ${arCtxUI(f)}<div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
 ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};
-ACT.arGo=(a,i)=>{const c=COURSES[+i];a.back();setTimeout(()=>{if((S.arMode||'sbs')==='card'){S.ar={c,h:0,d:iso(NOW),holes:c.p.map(p=>({p,s:p,pt:2,fw:p>3?'hit':null}))};a.open('g.ar')}else{sxStart(c);a.open('g.se')}},280)};
+const RTYPE={tour:'Tournament',qual:'Qualifier',prac:'Practice',casual:'Casual'},WIND={calm:'Calm',breezy:'Breezy',windy:'Windy'};
+const isComp=r=>!!(r&&r.ctx&&(r.ctx.type==='tour'||r.ctx.type==='qual'));
+function arCtxUI(f){const c=S.arCtx||(S.arCtx={type:'prac',rd:1,of:1,wind:'calm'}),comp=c.type==='tour'||c.type==='qual';
+ return `<div class="lbl">Round type</div><div class="seg">${['prac','casual','qual','tour'].map(k=>`<button class="${c.type===k?'on':''}" data-act="arCtx" data-arg="type=${k}">${RTYPE[k]}</button>`).join('')}</div>
+ ${comp?`<input class="input" style="margin-top:10px" data-f="ev" value="${esc(f.ev!=null?f.ev:(c.event||''))}" placeholder="Event name" aria-label="Event name"><div class="row" style="padding:10px 2px 0"><span class="t2 grow" style="margin:0">Round</span><div class="pills">${[1,2,3,4].map(n=>`<button class="pill sm ${c.rd===n?'on':''}" data-act="arCtx" data-arg="rd=${n}">${n}</button>`).join('')}</div></div><div class="row" style="padding:6px 2px 0"><span class="t2 grow" style="margin:0">Rounds in the event</span><div class="pills">${[1,2,3,4].map(n=>`<button class="pill sm ${c.of===n?'on':''}" data-act="arCtx" data-arg="of=${n}">${n}</button>`).join('')}</div></div>`:''}
+ <div class="row" style="padding:10px 2px 0"><span class="t2 grow" style="margin:0">Wind</span><div class="pills">${Object.entries(WIND).map(([k,l])=>`<button class="pill sm ${c.wind===k?'on':''}" data-act="arCtx" data-arg="wind=${k}">${l}</button>`).join('')}</div></div>`}
+ACT.arCtx=(a,arg,L)=>{const [k,v]=arg.split('=');const c=S.arCtx;c[k]=k==='rd'||k==='of'?+v:v;if(k==='rd'&&c.of<c.rd)c.of=c.rd;if(k==='of'&&c.rd>c.of)c.rd=c.of;a.paint(L)};
+const arCtxNow=L=>{const c={...(S.arCtx||{type:'prac',wind:'calm'})};if(c.type==='tour'||c.type==='qual')c.event=((L&&L.f.ev)||c.event||'').trim()||(c.type==='qual'?'Qualifier':'Tournament');else{delete c.event;delete c.rd;delete c.of}return c};
+ACT.arGo=(a,i,L)=>{const c=COURSES[+i],ctx=arCtxNow(L);a.back();setTimeout(()=>{if((S.arMode||'sbs')==='card'){S.ar={c,h:0,d:iso(NOW),ctx,holes:c.p.map(p=>({p,s:p,pt:2,fw:p>3?'hit':null}))};a.open('g.ar')}else{sxStart(c);S.se.ctx=ctx;a.open('g.se')}},280)};
 def('g.addCourse',{lvl:'sheet',short:true,code:'NG23',name:'Add a course',init:()=>({n:'Noida Golf Course'}),
  render(a,p,f){return SHEET('Add a course',`<p class="t2" style="font-size:14.5px;margin:0 4px 14px">Take a photo of the scorecard. We read par, stroke index and yardages. You can play it straight away, and our team checks it within two days.</p><div class="lbl" style="margin-top:0">Course name</div><input class="input" data-f="n" value="${esc(f.n)}" aria-label="Course name"><p class="t3" style="margin:10px 4px 0">In the prototype the photo step is simulated.</p>`,`<button class="btn w" data-act="sxScan">${ic('cam',18,2)}Use the sample scorecard</button>`)}});
 ACT.sxScan=(a,_,L)=>{const n=(L.f.n||'').trim()||'New course',p=[4,4,3,5,4,3,4,5,4,4,3,4,5,4,4,3,4,5],c={n,p,y:p.map((x,i)=>x===3?155+(i*13)%35:x===4?350+(i*41)%70:500+(i*17)%45),si:[9,3,15,1,7,17,11,5,13,10,16,4,2,8,6,18,12,14]};COURSES.push(c);
@@ -254,7 +275,7 @@ function sxStart(c,edit){const holes=c.p.map(()=>({f:null}));if(edit){edit.holes
 function sxSetHole(a,i){const e=S.se;e.h=i;e.buf='';e.more=false;const f=e.holes[i].f;e.fi=sxNext(f);if(e.fi.k==='done'&&!sxHoled(f))e.fi={k:'putts'};const L=a.stack.find(l=>l.id==='g.se');if(L)L.sy=0;seRedraw(a)}
 function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>sxHoled(x.f)?sxHoleFromPos(sxPos(x.f),c.p[i]):null).filter(Boolean);if(!hs.length){a.toast('Fill in at least one hole');return}
  let r;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active';
- commit(()=>{if(e.edit){r=findR(e.edit).r;r.holes=hs;r.detail=e.detail}else{r={id:nid('rd'),course:c.n,d:e.d,sbs:true,detail:e.detail,holes:hs};rds('sk').push(r)}S.se=null},
+ commit(()=>{if(e.edit){r=findR(e.edit).r;r.holes=hs;r.detail=e.detail}else{r={id:nid('rd'),course:c.n,d:e.d,sbs:true,detail:e.detail,ctx:e.ctx||{type:'prac'},holes:hs};rds('sk').push(r)}S.se=null},
   coach&&!e.edit?{to:'coach',ic:'flag',t:`${S.golfer.first||'Savdeep'} logged a round`,s:`${hs.reduce((t,h)=>t+h.s,0)} at ${c.n} · shot by shot`,go:['round',{id:null,sid:'sk'}]}:null);
  if(coach&&!e.edit){const u=S.updates.coach[0];if(u&&u.go&&u.go[0]==='round')u.go[1].id=r.id}
  a.replace('round',{id:r.id,sid:'sk'});a.toast(e.edit?'Round updated':'Round saved')}
@@ -308,7 +329,7 @@ def('g.ar',{code:'NG25',name:'Score only',note:'L1. Score, putts and fairway for
 const arH=()=>S.ar.holes[S.ar.h];
 Object.assign(ACT,{arS:(a,n)=>{const h=arH();h.s=Math.max(1,h.s+ +n);if(h.pt>h.s-1)h.pt=Math.max(0,h.s-1);a.refresh()},arP:(a,n)=>{const h=arH();h.pt=Math.max(0,Math.min(Math.max(0,h.s-1),h.pt+ +n));a.refresh()},arF:(a,v)=>{arH().fw=v;a.refresh()},
  arN:(a,n)=>{const r=S.ar,i=r.h+ +n;if(i<r.holes.length){r.h=i;a.refresh();return}let rd;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active',sc=r.holes.reduce((t,h)=>t+h.s,0);
-  commit(()=>{if(r.edit){rd=findR(r.edit).r;rd.holes=r.holes}else{rd={id:nid('rd'),course:r.c.n,d:r.d,holes:r.holes};rds('sk').push(rd)}S.ar=null},coach&&!r.edit?{to:'coach',ic:'flag',t:`${S.golfer.first||'Savdeep'} logged a round`,s:`${sc} at ${r.c.n}`,go:['round',{id:null,sid:'sk'}]}:null);
+  commit(()=>{if(r.edit){rd=findR(r.edit).r;rd.holes=r.holes}else{rd={id:nid('rd'),course:r.c.n,d:r.d,ctx:r.ctx||{type:'prac'},holes:r.holes};rds('sk').push(rd)}S.ar=null},coach&&!r.edit?{to:'coach',ic:'flag',t:`${S.golfer.first||'Savdeep'} logged a round`,s:`${sc} at ${r.c.n}`,go:['round',{id:null,sid:'sk'}]}:null);
   if(coach&&!r.edit){const u=S.updates.coach[0];if(u&&u.go&&u.go[0]==='round')u.go[1].id=rd.id}
   a.replace('round',{id:rd.id,sid:'sk'});a.toast(r.edit?'Round updated':'Round saved')}});
 

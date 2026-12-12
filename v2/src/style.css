@@ -1104,3 +1104,18 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-mt{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.in-mt i{display:block;height:100%;background:var(--muted2);border-radius:5px}.in-mt i.top{background:var(--orange)}
 .in-rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .in-rstats div{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:10px 8px;text-align:center;display:flex;flex-direction:column}.in-rstats b{font-size:24px;line-height:1}.in-rstats span{font-size:11px;color:var(--muted)}
+/* tournament golf: filter, round context, field-adjusted, profile */
+.in-filt{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.in-filt button{flex:none;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;background:var(--paper);box-shadow:var(--shadow);color:var(--muted)}
+.in-filt button.on{background:var(--orange);color:var(--ink);box-shadow:none}
+.in-filt.sm{margin:0}.in-filt.sm button{padding:5px 10px;font-size:12px}
+.in-ctx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 2px 0}.in-ctx .chip svg{margin-right:1px}
+.in-fa{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 0}
+.in-ctxa{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 2px 0}
+.in-vt{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;vertical-align:1px}
+.in-prof{background:var(--paper);border-radius:22px;box-shadow:var(--shadow);padding:20px 18px}
+.in-ph{display:flex;gap:14px;align-items:center}
+.in-vbadge{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;font-weight:800;color:var(--fairway);background:var(--green-soft);padding:4px 10px;border-radius:999px}.in-vbadge svg{background:var(--green);color:#fff;border-radius:50%;padding:2px;width:16px;height:16px}
+.in-pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--sep)}.in-pk div{display:flex;flex-direction:column}.in-pk b{font-size:28px;line-height:1}.in-pk span{font-size:11px;color:var(--muted)}
+.in-pr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--sep)}.in-pr:first-of-type{border-top:0}
+.in-sbtn.dk{justify-content:space-around}.in-sbtn.dk button{color:var(--ink)}.in-sbtn.dk svg{background:var(--fill)}
