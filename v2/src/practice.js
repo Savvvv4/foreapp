@@ -97,6 +97,8 @@ function prRx(sid,a){const D=inData(sid,rbase(a,sid));if(!D.n)return null;const 
  return {k:c[0],l:c[1],v,band,list}}
 
 const prBand=rx=>rx.band[0].replace(/^From /,rx.l+' from ');
+/* the focus, said the same way everywhere: area, total cost a round, and where most of it goes */
+const prFocusLine=(rx,me=true)=>`${rx.l} costs ${me?'you':'him'} ${(-rx.v).toFixed(1)} shots a round${rx.band&&rx.band[1]<0?`, most of it ${rx.band[0].replace(/^From/,'from').replace(/^Putts/,'on putts')}`:''}.`;
 /* ---------- small pieces ---------- */
 const prDot=a=>`<i class="pr-ad" style="background:${PA[a][1]}"></i>`;
 const prIco=d=>`<span class="ico pr-ic" style="--c:${PA[d.a][1]}">${ic(d.press?'clock':d.a==='putt'?'flag':d.a==='ott'?'arrow':'drill',18,2)}</span>`;
@@ -121,7 +123,7 @@ const prScoreTxt=(d,s)=>`${s}<small>/${prMax(d)}</small>`;
 function prUpNext(sid,a){const P=prS(sid),dow=NOW.getDay(),asg=P.assigned.filter(x=>!P.sessions.some(s=>s.d===x.d&&s.date>=x.date)).pop(),rt=P.routines.find(r=>r.days.includes(dow)),rx=prRx(sid,a);
  if(asg){const d=drill(asg.d);return {ey:`From ${S.coach.first}`,t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:`“${asg.note}”`,go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
  if(rt)return {ey:`Your ${DAYN[dow]} routine`,t:rt.name,m:`${rt.items.length} drills · ${rtMin(rt)} min`,why:rt.items.map(i=>drill(i).n).join(' · '),go:`data-act="prStartRt2" data-arg="${rt.id}"`,open:goA('pr.rt',{id:rt.id,sid})};
- if(rx){const d=rx.list[0];return {ey:'Biggest gain',t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:rx.band&&rx.band[1]<0?`${prBand(rx)} costs you ${(-rx.band[1]).toFixed(1)} shots a round.`:`${rx.l} costs you the most shots.`,go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
+ if(rx){const d=rx.list[0];return {ey:'For your focus',t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:prFocusLine(rx,true),go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
  return null}
 function prProgressCard(v,sid){const bar=(l,x,c)=>`<div class="pr-pb2"><span>${l}</span><div><i class="${c}" style="width:${x!=null?Math.round(x*100):0}%"></i></div><b>${x!=null?pct(x):'–'}</b></div>`;
  return `<button class="card pr-pc" ${goA('pr.link',{k:v.k,sid})}><span class="pr-pch"><span><b>${v.L.t}</b><span class="t2">${prPlain(v)}</span></span>${CHEV}</span>${bar('Practice',v.P.rate,'p')}${bar('Rounds',v.C.all,'r')}${bar('Tournaments',v.C.comp,'t')}</button>`}
@@ -131,7 +133,7 @@ def('pr.hub',{code:'NG40',name:'Practice',note:'L1 with four tabs. Today: one th
  render(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',P=prS(sid),nm=meName(sid),rx=prRx(sid,a);let body='';
   if(f.seg==='today'){const up=me?prUpNext(sid,a):null;
    const hero=up?`<div class="pr-up"><button class="pr-upt" ${up.open}><span class="ey">${esc(up.ey)}</span><b class="disp">${esc(up.t)}</b><span class="m">${esc(up.m)}</span><span class="w">${esc(up.why)}</span></button><button class="btn" ${up.go}>${ic('play',16)}Start</button></div>`:'';
-   const rec=rx?`<div class="sec"><h2 class="disp">Recommended</h2></div><div class="card tight"><p class="pr-recw">${rx.band&&rx.band[1]<0?`From ${me?'your':esc(nm)+'’s'} rounds: ${esc(prBand(rx).replace(/^./,c=>c.toLowerCase()))} costs ${me?'you':'him'} <b>${(-rx.band[1]).toFixed(1)} shots</b> a round.`:`${rx.l} costs the most shots.`}</p>${rx.list.map(d=>prRow(d,sid)).join('')}</div>`:'';
+   const rec=rx?`<div class="sec"><h2 class="disp">Recommended</h2></div><div class="card tight"><p class="pr-recw">${prFocusLine(rx,me)}</p>${rx.list.map(d=>prRow(d,sid)).join('')}</div>`:'';
    const asg=!me&&P.assigned.length?`<div class="sec"><h2 class="disp">You sent</h2></div><div class="card tight">${P.assigned.slice().reverse().map(x=>{const d=drill(x.d),n=P.sessions.filter(s=>s.d===x.d&&s.date>=x.date).length;return row(prIco(d),esc(d.n),esc(x.note),n?`<span class="t3">Done ${n}×</span>`:chip('Not yet','mute'),goA('pr.drill',{id:d.id,sid}))}).join('')}</div>`:'';
    const mon=new Date(NOW);mon.setDate(NOW.getDate()-((NOW.getDay()+6)%7));const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(mon.getTime()+i*864e5),iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {l:DAYN[d.getDay()][0],n:P.sessions.filter(s=>s.date===iso).length,fut:d>NOW}});
    const wk=P.sessions.filter(s=>pdate(s.date)>=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate())),min=wk.reduce((t,s)=>t+drill(s.d).min,0);
@@ -289,7 +291,7 @@ function prHomeCard(sid){const P=prS(sid),since=new Date(NOW.getTime()-7*864e5),
  const lead=today?`Today: ${esc(today.name)}`:asg?`From ${esc(S.coach.first)}: ${esc(drill(asg.d).n)}`:'Drills for every part of your game';
  return `<button class="card pr-home" ${goA('pr.hub',{sid})}><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Practice</span>${CHEV}</span><span class="pr-homel"><span class="ico pr-ic" style="--c:var(--green)">${ic('drill',20,2)}</span><span class="grow"><span class="t1" style="display:block">${lead}</span><span class="t2" style="display:block">${wk.length?`This week ${min>=60?Math.floor(min/60)+' h ':''}${min%60} min · ${wk.length} session${wk.length>1?'s':''}`:'Score a drill with one thumb'}</span></span></span></button>`}
 function prGameCard(a,sid){const rx=prRx(sid,a);if(!rx)return '';const me=a.role==='golfer';
- return `<div class="card pr-gc"><div class="rcardh"><span class="t1">Practise it</span><button class="in-link" ${goA('pr.hub',{sid})}>${me?'Practice':'Their practice'}</button></div><p class="t2" style="margin:2px 0 8px">${rx.band&&rx.band[1]<0?`${esc(prBand(rx))}: ${sg1(rx.band[1])} a round`:esc(rx.l)}</p>${rx.list.map(d=>prRow(d,sid)).join('')}</div>`}
+ return `<div class="card pr-gc"><div class="rcardh"><span class="t1">Practise it</span><button class="in-link" ${goA('pr.hub',{sid})}>${me?'Practice':'Their practice'}</button></div><p class="t2" style="margin:2px 0 8px">${esc(prFocusLine(rx,me))}</p>${rx.list.map(d=>prRow(d,sid)).join('')}</div>`}
 (function(){
  const gh=SCREENS['g.home'],_gh=gh.render;gh.render=function(a){let h=_gh.apply(this,arguments);if(!S.golfer.joined)return h;const k=`data-go="game" data-p='{"sid":"sk"}'`,i=h.indexOf(k);
   if(i>=0){const j=h.indexOf('</button>',i)+9;h=h.slice(0,j)+prHomeCard('sk')+h.slice(j)}return h};

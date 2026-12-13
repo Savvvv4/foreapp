@@ -28,13 +28,14 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers and field averages (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
 - Performance tab (golfer; `v2/src/perf.js`), in place of Swings. One tab for getting better, with four sections:
-  - **Overview:**
-    - Your focus from strokes gained ("Approach costs you 2.9 shots a round, most of it from 100–150 yd"), with three ways to work on it: Practise, Film it, Ask Chiragh.
-    - One line each for Rounds, Practice and Swings.
-    - "Is it working?" (practice vs course).
-  - **Rounds:** strokes gained (Your game), recent rounds, courses.
-  - **Practice:** up next, Drills / Routines / Practice vs course, recommended, this week, recent.
-  - **Swings:** analyse, get a review, from your coach, your swings.
+  - **Overview:** Your focus, worded the same way everywhere ("Approach costs you 2.9 shots a round, most of it from 100–150 yd"), and a plan for this week that ticks itself off:
+    - practise it 3 times;
+    - send the coach a swing;
+    - play a round and see if it moved.
+    Then one line each for Rounds, Practice and Swings, and "Is practice working?".
+  - **Rounds:** in order, Your rounds (score trend, recent rounds), Where your shots go (Your game, Leak map, Under pressure), What we found, and More (profile, digest, season, courses).
+  - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
+  - **Swings:** a nudge to film your focus if the plan still needs a swing, then analyse, get a review, from your coach, your swings.
   - The + button adds a round, starts practice, or analyses or sends a swing.
   - Anything that used to open Your game, Practice or Swings now lands on the matching section. Their sub-pages open on top.
   - Home shows one Performance card in place of the separate cards.
