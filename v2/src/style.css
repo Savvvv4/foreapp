@@ -1214,7 +1214,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pr-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.pr-days button{height:44px;text-align:center;border-radius:12px;background:var(--paper);box-shadow:var(--shadow);font-weight:700}.pr-days button.on{background:var(--ink);color:#fff;box-shadow:none}
 .pr-ck{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;flex:none}.pr-ck.on{background:var(--orange);box-shadow:none}
 /* practice v2: tabs and plain progress */
-.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr)}.pr-tabs button{padding:0 4px;text-align:center}
+.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 .ico.pr-go{width:36px;height:36px;border-radius:50%;background:var(--orange);color:var(--ink);display:grid;place-items:center;flex:none}
 .pr-up{background:var(--ink);color:#fff;border-radius:24px;padding:18px 16px 16px}
 .pr-upt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;color:#fff;margin-bottom:14px}
@@ -1237,7 +1237,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pr-balp{margin:0 0 12px}
 
 /* ================= PERFORMANCE TAB (perf.js) ================= */
-.pf-seg{display:grid;grid-template-columns:repeat(4,1fr)}.pf-seg button{padding:0 2px;text-align:center}
+.pf-seg{display:grid;grid-template-columns:repeat(4,1fr)}
 .cbtn.pf-add{background:var(--orange);color:var(--ink)}
 .pf-focus{background:var(--orange);border-radius:24px;padding:18px 16px 14px;display:flex;flex-direction:column}
 .pf-focus .ey{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -1268,3 +1268,33 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pf-tiles .ico{margin-bottom:6px}.pf-tiles b{font-size:15px}.pf-tiles span:last-child{font-size:12.5px;color:var(--muted)}
 .pf-nudge{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--accent-soft);border-radius:18px;padding:12px 14px;margin-bottom:12px}.pf-nudge .grow{display:flex;flex-direction:column}
 .pf-hf .t2{margin-top:2px}.pf-hp{display:flex;align-items:center;gap:10px;border-top:1px solid var(--sep);padding-top:10px}
+
+/* ================= CONTROLS v2 (13 Dec): bigger, clearer switchers and buttons =================
+   Rule: ink shows where you are (selected switcher, selected filter); orange is for doing something (primary buttons).
+   Every control is at least 44 px tall to tap, with 15 px labels. */
+.seg{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:18px;padding:4px;gap:4px;min-height:52px}
+.seg button{min-height:44px;padding:0 6px;border-radius:14px;font-size:15px;font-weight:700;color:color-mix(in srgb,var(--ink) 62%,transparent);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s,transform .15s}
+.seg button:active{transform:scale(.97)}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 4px 12px #1b191733;animation:segOn .28s var(--spring,cubic-bezier(.34,1.4,.5,1))}
+@keyframes segOn{from{transform:scale(.94)}}
+.seg button.on b{color:var(--orange)}
+.seg-d{border-radius:14px;padding:4px;gap:4px}.seg-d button{min-height:38px;padding:0 14px;border-radius:11px;font-size:14px;font-weight:700}
+.pill{min-height:42px;padding:0 16px;border-radius:999px;font-size:14.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);transition:background .2s,color .2s,transform .15s}
+.pill:active{transform:scale(.96)}
+.pill.sm{min-height:38px;padding:0 14px;font-size:14px}
+.pill.on,.pill.dk.on{background:var(--ink);color:#fff;box-shadow:none}
+.pill.on svg{color:var(--orange)}
+.pills{gap:8px}.pills.nw{padding:4px 16px}
+.btn{height:54px;border-radius:18px;font-size:16px}
+.btn.sm{height:44px;font-size:15px;border-radius:14px;padding:0 16px}
+.cbtn{width:44px;height:44px}
+.cbtn.sm{width:38px;height:38px}
+.in-link{min-height:36px;padding:0 12px;margin-right:-4px;border-radius:999px;background:var(--accent-soft);font-size:14px}
+.in-link::after{content:"›";font-size:18px;line-height:1;margin-left:2px;margin-top:-2px}
+.in-lens{min-height:48px;padding:0 16px;border-radius:16px;font-size:14.5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pf-sb{min-height:42px;padding:0 18px;font-size:15px}
+.pr-days button{height:48px;font-size:15px}
+.seg button{white-space:nowrap}
+.seg:has(>button:nth-child(5)) button{font-size:14px;padding:0 2px}
+.sheet .seg+.lbl,.sheet .seg{margin-bottom:0}
+.in-fsw{min-height:44px;flex:none}.in-fsw button{flex:none;min-height:36px;padding:0 14px;font-size:14px;border-radius:12px}

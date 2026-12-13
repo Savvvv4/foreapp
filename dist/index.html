@@ -1230,7 +1230,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pr-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.pr-days button{height:44px;text-align:center;border-radius:12px;background:var(--paper);box-shadow:var(--shadow);font-weight:700}.pr-days button.on{background:var(--ink);color:#fff;box-shadow:none}
 .pr-ck{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;flex:none}.pr-ck.on{background:var(--orange);box-shadow:none}
 /* practice v2: tabs and plain progress */
-.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr)}.pr-tabs button{padding:0 4px;text-align:center}
+.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 .ico.pr-go{width:36px;height:36px;border-radius:50%;background:var(--orange);color:var(--ink);display:grid;place-items:center;flex:none}
 .pr-up{background:var(--ink);color:#fff;border-radius:24px;padding:18px 16px 16px}
 .pr-upt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;color:#fff;margin-bottom:14px}
@@ -1253,7 +1253,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pr-balp{margin:0 0 12px}
 
 /* ================= PERFORMANCE TAB (perf.js) ================= */
-.pf-seg{display:grid;grid-template-columns:repeat(4,1fr)}.pf-seg button{padding:0 2px;text-align:center}
+.pf-seg{display:grid;grid-template-columns:repeat(4,1fr)}
 .cbtn.pf-add{background:var(--orange);color:var(--ink)}
 .pf-focus{background:var(--orange);border-radius:24px;padding:18px 16px 14px;display:flex;flex-direction:column}
 .pf-focus .ey{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -1284,6 +1284,36 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pf-tiles .ico{margin-bottom:6px}.pf-tiles b{font-size:15px}.pf-tiles span:last-child{font-size:12.5px;color:var(--muted)}
 .pf-nudge{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--accent-soft);border-radius:18px;padding:12px 14px;margin-bottom:12px}.pf-nudge .grow{display:flex;flex-direction:column}
 .pf-hf .t2{margin-top:2px}.pf-hp{display:flex;align-items:center;gap:10px;border-top:1px solid var(--sep);padding-top:10px}
+
+/* ================= CONTROLS v2 (13 Dec): bigger, clearer switchers and buttons =================
+   Rule: ink shows where you are (selected switcher, selected filter); orange is for doing something (primary buttons).
+   Every control is at least 44 px tall to tap, with 15 px labels. */
+.seg{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:18px;padding:4px;gap:4px;min-height:52px}
+.seg button{min-height:44px;padding:0 6px;border-radius:14px;font-size:15px;font-weight:700;color:color-mix(in srgb,var(--ink) 62%,transparent);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s,transform .15s}
+.seg button:active{transform:scale(.97)}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 4px 12px #1b191733;animation:segOn .28s var(--spring,cubic-bezier(.34,1.4,.5,1))}
+@keyframes segOn{from{transform:scale(.94)}}
+.seg button.on b{color:var(--orange)}
+.seg-d{border-radius:14px;padding:4px;gap:4px}.seg-d button{min-height:38px;padding:0 14px;border-radius:11px;font-size:14px;font-weight:700}
+.pill{min-height:42px;padding:0 16px;border-radius:999px;font-size:14.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);transition:background .2s,color .2s,transform .15s}
+.pill:active{transform:scale(.96)}
+.pill.sm{min-height:38px;padding:0 14px;font-size:14px}
+.pill.on,.pill.dk.on{background:var(--ink);color:#fff;box-shadow:none}
+.pill.on svg{color:var(--orange)}
+.pills{gap:8px}.pills.nw{padding:4px 16px}
+.btn{height:54px;border-radius:18px;font-size:16px}
+.btn.sm{height:44px;font-size:15px;border-radius:14px;padding:0 16px}
+.cbtn{width:44px;height:44px}
+.cbtn.sm{width:38px;height:38px}
+.in-link{min-height:36px;padding:0 12px;margin-right:-4px;border-radius:999px;background:var(--accent-soft);font-size:14px}
+.in-link::after{content:"›";font-size:18px;line-height:1;margin-left:2px;margin-top:-2px}
+.in-lens{min-height:48px;padding:0 16px;border-radius:16px;font-size:14.5px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pf-sb{min-height:42px;padding:0 18px;font-size:15px}
+.pr-days button{height:48px;font-size:15px}
+.seg button{white-space:nowrap}
+.seg:has(>button:nth-child(5)) button{font-size:14px;padding:0 2px}
+.sheet .seg+.lbl,.sheet .seg{margin-bottom:0}
+.in-fsw{min-height:44px;flex:none}.in-fsw button{flex:none;min-height:36px;padding:0 14px;font-size:14px;border-radius:12px}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -3407,7 +3437,7 @@ ACT.rBase=(a,bk,L)=>{S.rbase=S.rbase||{};S.rbase[a.role+(L.p.sid||'sk')]=bk;a.re
 const meName=sid=>sid==='sk'?(S.golfer.first||(stu('sk')||{}).name||'You').split(' ')[0]:((stu(sid)||{}).name||'').split(' ')[0];
 
 /* ---------- shared pieces ---------- */
-const baseSeg=(a,sid)=>{const bk=rbase(a,sid);return `<div class="seg">${BK_ORDER.map(b=>[b,BASE[b]]).map(([b,o])=>`<button class="${bk===b?'on':''}" data-act="rBase" data-arg="${b}" aria-pressed="${bk===b}">${o.n.replace(' handicap','')}</button>`).join('')}</div>`};
+const baseSeg=(a,sid)=>{const bk=rbase(a,sid);return `<div class="seg">${BK_ORDER.map(b=>[b,BASE[b]]).map(([b,o])=>`<button class="${bk===b?'on':''}" data-act="rBase" data-arg="${b}" aria-pressed="${bk===b}">${o.n.replace(' handicap','').replace('Tour pro','Tour')}</button>`).join('')}</div>`};
 function sgBars(g,sid,go=true){const M=Math.max(2,...Object.values(g).map(Math.abs));return `<div class="sgb">${CATS.map(([k,n])=>{const v=g[k],w=Math.abs(v)/M*50;return `<${go?'button':'div'} class="sgr" ${go?goA('sg',{id:k,sid}):''}><span class="t2" style="color:var(--ink);margin:0">${n}</span><span class="tr"><i class="${v>=0?'p':'n'}" style="width:${w}%;${v>=0?'left:50%':'right:50%'}"></i><u></u></span><b class="${v>=0?'sgp':'sgn'}">${sg1(v)}</b></${go?'button':'div'}>`}).join('')}</div>`}
 function scorecard(r){const cell=h=>{const d=h.s-h.p;return `<i class="${d<=-2?'eg':d===-1?'bd':d===1?'bg':d>=2?'db':''}"><span>${h.s}</span></i>`};
  const part=(a,lbl)=>{const hs=r.holes.slice(a,a+9);if(!hs.length)return '';return `<div class="scg"><b>Hole</b>${hs.map((h,i)=>`<b>${a+i+1}</b>`).join('')}<b>${lbl}</b><span>Par</span>${hs.map(h=>`<span>${h.p}</span>`).join('')}<span>${hs.reduce((x,h)=>x+h.p,0)}</span><span class="me">Score</span>${hs.map(cell).join('')}<b class="tot">${hs.reduce((x,h)=>x+h.s,0)}</b></div>`};
@@ -3698,7 +3728,7 @@ function inParts(list,k,n){let rows;
  return rows.filter(x=>x[1].length).map(([l,ss])=>[l,ss.reduce((t,s)=>t+s.sg,0)/n,ss.length])}
 
 /* ---------- levels of detail: Essentials (the one thing), Full (the analysis), Tour (the numbers a tour analyst reads) ---------- */
-const depthSeg=()=>{const d=S.depth||'full';return `<div class="in-depth" role="group" aria-label="Level of detail">${[['ess','Essentials'],['full','Full'],['tour','Tour']].map(([k,l])=>`<button class="${d===k?'on':''}" data-act="depth" data-arg="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>`};
+const depthSeg=()=>{const d=S.depth||'full';return `<div class="seg" role="group" aria-label="Level of detail">${[['ess','Essentials'],['full','Full'],['tour','Tour']].map(([k,l])=>`<button class="${d===k?'on':''}" data-act="depth" data-arg="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>`};
 ACT.depth=(a,k)=>{S.depth=k;Object.values(APPS).forEach(x=>x.refresh())};
 const tourMake=d=>Math.max(.02,Math.min(1,2-sxInterp(SGT.G,d)));
 const TOURAVG={drive:'300',fw:'60%',gir:'67%',prox:'33 ft',scr:'59%',sand:'50%',pgir:'1.76',three:'97%',conv:'30%',bog:'85%',p3:'3.06',p4:'4.04',p5:'4.64'};
@@ -3721,14 +3751,14 @@ function roundTour(r,res,sid){const st=tStats([{r,res}]).filter(x=>['fw','gir','
  <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Every shot</h2><span class="t3">${res.shots.length}</span></div><div class="card" style="padding:4px 12px"><div class="in-tbl c5 shots"><b>Hole</b><b>Club</b><b>From</b><b>Result</b><b>SG</b>${res.shots.map((s,j)=>{const first=j===0||res.shots[j-1].hole!==s.hole,to=!s.next?'Holed':s.next.lie==='G'?(s.lie==='G'?`${s.next.d} ft${s.miss?' · '+s.miss:''}`:`Green ${s.next.d} ft`):`${LIEN[s.next.lie]} ${s.next.d}`;return `<span>${first?s.hole+1:''}</span><span>${s.lie==='G'?'Putter':s.club||'–'}</span><span><i class="in-ld" style="background:${LIEC[s.lie]}"></i>${s.lie==='T'?'Tee':LIEN[s.lie]} ${s.d}${s.lie==='G'?' ft':''}</span><span>${to}${s.pen?' · pen':''}</span><span class="${sxCls(s.sg)}">${sx2(s.sg)}</span>`}).join('')}</div></div>`}
 
 {const _avg=sgAvg;sgAvg=function(sid,bk,n){const R=n?rFilt(rds(sid)).slice(-n):rFilt(rds(sid));if(!R.length)return null;const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const g=sgOf(r,bk);for(const k in o)o[k]+=g[k]/R.length});return o}}
-const filtSeg=()=>{const f=S.rfilt||'all';return `<div class="in-filt" role="group" aria-label="Which rounds">${[['all','All rounds'],['comp','Competitive'],['prac','Practice']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="rFilt" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>`};
+const filtSeg=()=>{const f=S.rfilt||'all';return `<div class="seg" role="group" aria-label="Which rounds">${[['all','All rounds'],['comp','Competitive'],['prac','Practice']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="rFilt" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>`};
 ACT.rFilt=(a,k)=>{S.rfilt=k;Object.values(APPS).forEach(x=>x.refresh())};
 /* field-adjusted strokes gained: you against the field that day. The day's difference (field average − the benchmark's expected score) is spread over the four areas by share of shots */
 function inFA(res,r){const sc=r.holes.reduce((t,h)=>t+h.s,0),exp=sc+res.total,adj=r.ctx.field-exp,n=res.shots.length,cats={};CATS.forEach(([k])=>{cats[k]=res.cats[k]+adj*res.shots.filter(x=>x.cat===k).length/n});return {...res,cats,total:r.ctx.field-sc}}
 const ctxLabel=r=>{const c=r.ctx||{};return isComp(r)?`${esc(c.event||RTYPE[c.type])}${c.rd?` · R${c.rd}${c.of>1?' of '+c.of:''}`:''}`:RTYPE[c.type||'prac']};
 function ctxRow(r,f,me){const c=r.ctx||{type:'prac'},comp=isComp(r);
  return `<div class="in-ctx"><span class="chip ${comp?'dark':'mute'}">${comp?(c.type==='qual'?'Qualifier':'Tournament'):RTYPE[c.type]}</span>${comp?`<span class="t2" style="margin:0">${ctxLabel(r)}</span>`:''}${c.wind&&c.wind!=='calm'?`<span class="chip mute">${WIND[c.wind]}</span>`:''}${r.ver?`<span class="chip ok">${ic('check',12,3)}Verified</span>`:''}</div>
- ${c.field?`<div class="in-fa"><span class="t2" style="margin:0">Field average ${c.field.toFixed(1)}</span><div class="in-filt sm">${[[false,'Raw'],[true,'Field-adjusted']].map(([v,l])=>`<button class="${!!f.fa===v?'on':''}" data-set="fa=${v}">${l}</button>`).join('')}</div></div>`:''}
+ ${c.field?`<div class="in-fa"><span class="t2" style="margin:0">Field average ${c.field.toFixed(1)}</span><div class="seg in-fsw">${[[false,'Raw'],[true,'Field-adjusted']].map(([v,l])=>`<button class="${!!f.fa===v?'on':''}" data-set="fa=${v}">${l}</button>`).join('')}</div></div>`:''}
  ${me?`<div class="in-ctxa"><button class="in-link" ${goA('g.rctx',{id:r.id})}>Round details</button>${comp&&!r.ver?`<button class="in-link" ${goA('g.verify',{id:r.id})}>${r.verReq?'Waiting for '+esc(r.verReq.split(' ')[0]):'Verify with your marker'}</button>`:''}</div>`:''}`}
 const inRoundRow=(r,sid)=>{const s=rstat(r),d=s.score-s.par,comp=isComp(r);return row(`<span class="ico ${isSbs(r)?'g':''} rscore">${s.score}</span>`,`${esc(r.course)}${r.ver?` <span class="in-vt" aria-label="Verified">${ic('check',11,3.2)}</span>`:''}`,`${fdate(r.d)} · ${comp?ctxLabel(r):RTYPE[(r.ctx||{}).type||'prac']}${isSbs(r)?'':' · score only'}`,`<span class="t1" style="margin-right:2px">${d===0?'E':(d>0?'+':'−')+Math.abs(d)}</span>${CHEV}`,goA('round',{id:r.id,sid}))};
 
