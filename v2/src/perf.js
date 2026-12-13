@@ -56,7 +56,7 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  const kids=[...el.children],find=fn=>kids.find(fn),txt=n=>n.textContent||'';
  const lens=find(n=>n.classList.contains('in-lens')),game=find(n=>/^Your game/.test(txt(n).trim())&&!n.classList.contains('sec')),pr=find(n=>n.querySelector&&n.querySelector('.pr-gc')),tools=find(n=>n.classList.contains('in-tools'));
  const after=t=>{const i=kids.findIndex(n=>n.classList.contains('sec')&&txt(n).trim().startsWith(t));return i>=0?kids[i+1]:null};
- const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));const tourB=find(n=>n.classList.contains('in-tourblk'));
+ const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));
  if(!game&&!R.length)return el.innerHTML;
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`,o=n=>n?n.outerHTML:'';
  const recent=R.length?`<div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>`:'';
@@ -64,7 +64,7 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  return `${o(lens)}${S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:''}
   ${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
   ${game?H('Where your shots go')+o(game.firstElementChild&&game.children.length===1?game.firstElementChild:game)+o(tools):''}
-  ${o(tourB)}${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
+  ${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
 
 /* Practice: up next, the three places to go, then the focus drills */
 function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'today',cat:'all',q:''},['.pr-tabs'],a);if(!el)return '';

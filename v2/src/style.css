@@ -1304,3 +1304,5 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-disp{display:flex;gap:3px;height:14px;margin:8px 0 6px}.in-disp i{border-radius:4px;min-width:4px}
 .in-disp i.l{background:#c9bfb1}.in-disp i.c{background:var(--green)}.in-disp i.r{background:var(--orange)}.in-disp i.p{background:var(--ink)}.in-disp i.c2{background:#e3a066}.in-disp i.r2{background:#8f8579}
 .in-displ{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}.in-displ b{color:var(--ink);margin-right:4px}
+
+.in-bm{display:inline-flex;align-items:center;gap:3px;padding:5px 8px 5px 11px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:700;color:var(--ink)}.in-bm svg{transform:rotate(90deg);color:var(--muted)}
