@@ -23,7 +23,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - One View control (a single line at the top of each analysis page) opens a sheet with which rounds, the benchmark and the level of detail.
   - Three levels of analysis, one switch on the round report and Your game: Essentials (the leak and one thing to practise), Full, Tour (the numbers with approximate tour averages, approach by distance and lie, putting by length against tour make rates, strokes gained by club, miss patterns, every shot of a round).
   - Round report: a reveal right after saving, the worm (strokes gained hole by hole; tap a hole for its story), the bridge (benchmark average → your score), share card.
-  - Your game: Handicap DNA, What if (drag each part of the game to a handicap), Leak map (lie × distance), Lesson impact (before and after each lesson, with confidence), Course DNA and a game plan the coach can add to, findings labelled Early sign / Likely / Clear pattern, the Sunday digest and "Your 2026 in golf".
+  - Your game: Handicap DNA, Leak map (lie × distance), Under pressure, Course DNA and a game plan the coach can add to, findings labelled Early sign / Likely / Clear pattern, the Sunday digest and "Your 2026 in golf".
   - Tournament golf: every round has a type (practice, casual, qualifier, tournament) with event, round number and wind, set when adding the round or later in Round details. With the field's scoring average, the round report switches between Raw and Field-adjusted strokes gained. An All / Competitive / Practice filter applies to all the analysis. Under pressure compares competitive and practice rounds, the first tee, the closing three holes, final rounds, bouncing back, protecting a good round and short putts. The player profile is a shareable page of verified competitive results (the playing marker confirms the scorecard from a WhatsApp link), strokes gained against tour, the numbers and form, with privacy toggles.
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers and field averages (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
@@ -31,7 +31,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - **Overview:**
     - Your focus from strokes gained ("Approach costs you 2.9 shots a round, most of it from 100–150 yd"), with three ways to work on it: Practise, Film it, Ask Chiragh.
     - One line each for Rounds, Practice and Swings.
-    - "Is it working?" (practice vs course, lesson impact).
+    - "Is it working?" (practice vs course).
   - **Rounds:** strokes gained (Your game), recent rounds, courses.
   - **Practice:** up next, Drills / Routines / Practice vs course, recommended, this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.

@@ -25,9 +25,9 @@ function pfOverview(a){const sid='sk',P=prS(sid),R=rds(sid),rx=prRx(sid,a);let h
   ${mod('rounds','flag','g','Rounds',last?`Last: ${rstat(last).score} at ${esc(last.course)} · ${dShort(last.d)}`:'No rounds yet',avg?`Scoring average ${avg.toFixed(1)} · last ${Math.min(R.length,10)}`:'')}
   ${mod('practice','target','o','Practice',`This week: ${wk} session${wk===1?'':'s'}`,up?`Up next: ${esc(up.t)}`:'')}
   ${mod('swings','video','','Swings',nv?`${nv} new from ${esc(S.coach.first)}`:inrev?`${inrev} with ${esc(S.coach.first)} for review`:`${S.swings.length} swing${S.swings.length===1?'':'s'} saved`,'',nv?chip('New','solid'):'')}</div>`;
- /* is it working? practice against the course, and lessons against the course */
+ /* is it working? practice against the course */
  const keys=Object.keys(LINK).filter(k=>P.sessions.some(s=>drill(s.d).link===k)),V=keys.map(k=>linkView(sid,k)).sort((x,y)=>y.gap-x.gap);
- if(V.length||R.length){h+=`<div class="sec"><h2 class="disp">Is it working?</h2></div>${V.length?prProgressCard(V[0],sid):''}<div class="card tight">${V.length>1?row(`<span class="ico o">${ic('target',18,2)}</span>`,'Practice vs course',`${V.length} skills · ${V.filter(v=>v.st&&v.st[1]==='gap').length} better in practice`,CHEV,goA('pr.hub',{sid,seg:'progress'})):''}${row(`<span class="ico g">${ic('line',18,2)}</span>`,'Lesson impact','What each lesson changed on the course',CHEV,goA('impact',{sid}))}</div>`}
+ if(V.length){h+=`<div class="sec"><h2 class="disp">Is it working?</h2></div>${prProgressCard(V[0],sid)}${V.length>1?`<div class="card tight">${row(`<span class="ico o">${ic('target',18,2)}</span>`,'Practice vs course',`${V.length} skills · ${V.filter(v=>v.st&&v.st[1]==='gap').length} better in practice`,CHEV,goA('pr.hub',{sid,seg:'progress'}))}</div>`:''}`}
  return h}
 function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over'},['.seg'],a);let h=el?el.innerHTML:'';
  if(R.length)h+=`<div class="sec"><h2 class="disp">Recent rounds</h2><button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button></div><div class="card tight">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}${row(`<span class="ico">${ic('pin',18,2)}</span>`,'Courses','How you play each course, and a plan for it',CHEV,goA('game',{sid,seg:'courses'}))}</div>`;
@@ -38,7 +38,7 @@ function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'
  return el.innerHTML}
 function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);return el?el.innerHTML:''}
 
-def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (the focus from strokes gained with Practise · Film it · Ask the coach, one line per module, is it working?), Rounds (strokes gained), Practice (drills and routines), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
+def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (the focus from strokes gained with Practise · Film it · Ask the coach, one line per module, is practice showing up on the course?), Rounds (strokes gained), Practice (drills and routines), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
  init:p=>({seg:p.seg||S.perfSeg||'over'}),
  render(a,p,f){S.perfSeg=f.seg;const body=f.seg==='rounds'?pfRounds(a):f.seg==='practice'?pfPractice(a):f.seg==='swings'?pfSwings(a):pfOverview(a);
   return SB()+SCROLL(H0('Performance','',`<button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button>`)+`<div class="pad"><div class="seg pf-seg">${PERF_SEGS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}">${l}</button>`).join('')}</div><div class="pf-body" style="margin-top:14px">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});
