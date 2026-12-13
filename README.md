@@ -27,6 +27,17 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Tournament golf: every round has a type (practice, casual, qualifier, tournament) with event, round number and wind, set when adding the round or later in Round details. With the field's scoring average, the round report switches between Raw and Field-adjusted strokes gained. An All / Competitive / Practice filter applies to all the analysis. Under pressure compares competitive and practice rounds, the first tee, the closing three holes, final rounds, bouncing back, protecting a good round and short putts. The player profile is a shareable page of verified competitive results (the playing marker confirms the scorecard from a WhatsApp link), strokes gained against tour, the numbers and form, with privacy toggles.
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers and field averages (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
+- Performance tab (golfer; `v2/src/perf.js`), in place of Swings. One tab for getting better, with four sections:
+  - **Overview:**
+    - Your focus from strokes gained ("Approach costs you 2.9 shots a round, most of it from 100–150 yd"), with three ways to work on it: Practise, Film it, Ask Chiragh.
+    - One line each for Rounds, Practice and Swings.
+    - "Is it working?" (practice vs course, lesson impact).
+  - **Rounds:** strokes gained (Your game), recent rounds, courses.
+  - **Practice:** up next, Drills / Routines / Practice vs course, recommended, this week, recent.
+  - **Swings:** analyse, get a review, from your coach, your swings.
+  - The + button adds a round, starts practice, or analyses or sends a swing.
+  - Anything that used to open Your game, Practice or Swings now lands on the matching section. Their sub-pages open on top.
+  - Home shows one Performance card in place of the separate cards.
 - Practice (`v2/src/practice.js`; golfer: Home card, Your game, each strokes gained page, avatar › My golf; coach: the student's game → their practice). One screen with four tabs:
   - **Today:** one thing to do now, chosen in this order: the coach's drill, today's routine, or the biggest gain from your rounds, each with its reason. Below it: recommended drills ("approach from 100–150 yd costs you 1.3 shots a round"), this week as day dots, and recent scores.
   - **Drills:** search and filters, saved drills first, then by part of the game. There are 15 drills, five of them pressure drills.

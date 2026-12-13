@@ -153,8 +153,8 @@ def('pr.hub',{code:'NG40',name:'Practice',note:'L1 with four tabs. Today: one th
     const bar=(o,t)=>`<div class="pr-bar">${CATS.map(([k])=>o[k]?`<i style="width:${o[k]/t*100}%;background:${PA[k][1]}"></i>`:'').join('')}</div>`;
     bal=`<div class="sec"><h2 class="disp">Where your time goes</h2><span class="t3">Last 4 weeks</span></div><div class="card">${top!==rx.k?`<p class="pr-balp">Most of ${me?'your':'his'} practice is ${PA[top][0].toLowerCase()}, but ${rx.l.toLowerCase()} costs the most shots.</p>`:`<p class="pr-balp">${me?'Your':'His'} practice matches where ${me?'you lose':'he loses'} shots.</p>`}<div class="pr-balr"><span class="t2">Practice time</span>${bar(mins,tot)}</div><div class="pr-balr"><span class="t2">Shots lost</span>${bar(loss,lt)}</div><div class="pr-leg">${CATS.slice().reverse().map(([k,l])=>`<span>${prDot(k)}${l}</span>`).join('')}</div></div>`}
    body=V.length?`<p class="pr-intro">Each drill is matched to the same shots in ${me?'your':'his'} rounds.</p>${V.map(v=>prProgressCard(v,sid)).join('')}${bal}`:`<div class="empty" style="margin-top:20px"><span class="ico g">${ic('chart',22,2)}</span>Practise a drill and this shows how the same shots go on the course.</div>`}
-  const tabs=`<div class="seg pr-tabs">${PR_TABS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-set="seg=${k}">${l}</button>`).join('')}</div>`;
-  return SB()+H1(me?'Practice':esc(nm)+'’s practice')+SCROLL(`<div class="pad">${tabs}<div style="margin-top:14px">${body}</div></div>`,102,me?'':'pb-bar')
+  const tabs=p.only?'':`<div class="seg pr-tabs">${PR_TABS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-set="seg=${k}">${l}</button>`).join('')}</div>`;
+  return SB()+H1(p.only?{drills:'Drills',routines:'Routines',progress:'Practice vs course'}[f.seg]||'Practice':me?'Practice':esc(nm)+'’s practice')+SCROLL(`<div class="pad">${tabs}<div style="margin-top:${p.only?4:14}px">${body}</div></div>`,102,me?'':'pb-bar')
    +(me?'':ABAR('',`<button class="btn" ${goA('pr.assign',{sid})}>${ic('plus',18,2.2)}Send a drill</button>`))}});
 
 /* ---------- DRILL ---------- */
