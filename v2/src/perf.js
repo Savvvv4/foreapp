@@ -16,26 +16,28 @@ function pfBody(id,p,f,strip,a){pfTpl.innerHTML=SCREENS[id].render(a,p,f);const 
    practise it, film it for the coach, play a round and see if it moved. Each step ticks itself from real activity. */
 const pfMon=()=>{const m=new Date(NOW);m.setDate(NOW.getDate()-((NOW.getDay()+6)%7));m.setHours(0,0,0,0);return m};
 const pfWeek=P=>P.sessions.filter(s=>pdate(s.date)>=pfMon()).length;
-function pfFocus(a){const rx=prRx('sk',a);if(!rx)return null;const band=rx.band&&rx.band[1]<0?rx.band[0].replace(/^From/,'from').replace(/^Putts/,'on putts'):'';
- return {...rx,area:rx.l,cost:-rx.v,line:`Costs you ${(-rx.v).toFixed(1)} shots a round${band?`, most of it ${band}`:''}.`,short:band?`${rx.l}, ${band}`:rx.l}}
+function pfFocus(a){const rx=prRx('sk',a);if(!rx)return null;const bk=rbase(a,'sk'),vs=bk==='tour'?'a tour pro':'a '+BASE[bk].n.toLowerCase(),b=rx.band&&rx.band[1]<0?rx.band[0]:'';
+ const title=!b?rx.l:rx.k==='app'?'Approach '+b.replace(/^From/,'from'):rx.k==='putt'?b:b;
+ return {...rx,area:rx.l,cost:-rx.v,vs,title,line:`${rx.l} loses you ${(-rx.v).toFixed(1)} shots a round to ${vs}${b?`, and the most comes ${rx.k==='app'||rx.k==='putt'?'from here':'from '+b.toLowerCase()}`:''}.`,short:b?`${rx.l}, ${b.toLowerCase()}`:rx.l}}
 function pfPlan(a){const F=pfFocus(a);if(!F)return null;const P=prS('sk'),mon=pfMon(),R=rds('sk');
  const prac=P.sessions.filter(s=>pdate(s.date)>=mon&&drill(s.d).a===F.k).length;
  const wkRev=S.reviews.filter(r=>r.sid==='sk'&&(/Today|Yesterday/.test(r.sent||'')||(()=>{const m=/(\d{1,2}) Nov/.exec(r.sent||'');return m&&+m[1]>=mon.getDate()&&NOW.getMonth()===10})())).length;
  const wkR=R.filter(r=>pdate(r.d)>=mon),last=wkR[wkR.length-1];let rsub='';
- if(last){const D=inData('sk',rbase(a,'sk')),pr=D.per.find(x=>x.r===last)||D.per[D.per.length-1];const v=pr?pr.res.cats[F.k]:null;rsub=v!=null?`${F.area} ${sg1(v)} on ${dShort(last.d)} · your average ${sg1(-F.cost)}`:`${rstat(last).score} on ${dShort(last.d)}`}
+ if(last){const D=inData('sk',rbase(a,'sk')),pr=D.per.find(x=>x.r===last);const v=pr?pr.res.cats[F.k]:null;
+  rsub=v==null?`${rstat(last).score} on ${dShort(last.d)}`:`${dShort(last.d)}: ${F.area.toLowerCase()} ${v<0?'lost '+(-v).toFixed(1):'gained '+v.toFixed(1)} (you usually lose ${F.cost.toFixed(1)})`}
+ const what=F.k==='putt'?'putting stroke':F.k==='ott'?'driver swing':F.k==='arg'?'chip':'wedge swing';
  const steps=[
-  {k:'prac',done:prac>=3,t:'Practise it',s:prac>=3?`${prac} ${F.area.toLowerCase()} sessions this week`:`${prac} of 3 ${F.area.toLowerCase()} sessions this week`,btn:'Start',go:goA('pr.drill',{id:F.list[0].id,sid:'sk'})},
-  {k:'film',done:wkRev>0,t:`Send ${S.coach.first} a swing`,s:wkRev>0?`Sent this week`:`Film an ${F.k==='putt'?'putting stroke':F.k==='ott'?'driver swing':F.k==='arg'?'chip':'iron swing'} for a review`,btn:'Film',go:goA('g.capture',{mode:'review'})},
-  {k:'play',done:!!last,t:'Play a round',s:last?rsub:'See if it moved',btn:'Add',go:'data-go="g.addRound"'}];
+  {k:'prac',done:prac>=3,t:'Practise it three times',s:prac>=3?'Done this week':`${prac} done · next: ${F.list[0].n}`,btn:'Start',go:goA('pr.drill',{id:F.list[0].id,sid:'sk'})},
+  {k:'film',done:wkRev>0,t:`Film it for ${S.coach.first}`,s:wkRev>0?'Sent this week':`Send a ${what} for a review`,btn:'Film',go:goA('g.capture',{mode:'review'})},
+  {k:'play',done:!!last,t:'Play a round',s:last?rsub:'Then see if it moved',btn:'Add',go:'data-go="g.addRound"'}];
  return {F,steps,n:steps.filter(s=>s.done).length,prac}}
 function pfPlanCard(a){const pl=pfPlan(a);
  if(!pl)return `<div class="pf-focus"><span class="ey">Your focus</span><b class="disp">Log a round</b><span class="m">Strokes gained finds where you lose shots. Then you get a plan for the week.</span><div class="pf-acts one"><button data-go="g.addRound">${ic('plus',18,2.2)}<span>Add a round</span></button></div></div>`;
  const {F,steps,n}=pl;
- return `<div class="pf-focus"><button class="pf-fh" ${goA('sg',{id:F.k,sid:'sk'})}><span class="ey">Your focus</span><b class="disp">${esc(F.area)}</b><span class="m">${esc(F.line)}</span></button>
-  <div class="pf-plan"><div class="pf-ph"><span>This week</span><span class="pf-pd">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span><b>${n} of 3</b></div>
+ return `<div class="pf-focus"><button class="pf-fh" ${goA('sg',{id:F.k,sid:'sk'})}><span class="ey">Your focus</span><b class="disp">${esc(F.title)}</b><span class="m">${esc(F.line)}</span></button>
+  <div class="pf-plan"><div class="pf-ph"><span>This week</span><b>${n} of 3 done</b></div>
   ${steps.map((s,i)=>`<div class="pf-step ${s.done?'done':''}"><span class="pf-ck">${s.done?ic('check',14,3):i+1}</span><span class="grow"><span class="t1">${s.t}</span><span class="t2">${esc(s.s)}</span></span>${s.done?'':`<button class="pf-sb" ${s.go}>${s.btn}</button>`}</div>`).join('')}
-  ${n===3?`<p class="pf-alldone">Plan done. Keep going, or see what changed in Rounds.</p>`:''}
-  <button class="pf-ask" data-act="sgAsk" data-arg="${F.k}">${ic('msg',15,2)}Ask ${esc(S.coach.first)} about ${esc(F.area.toLowerCase())}</button></div></div>`}
+  ${n===3?`<p class="pf-alldone">Plan done for this week.</p>`:''}</div></div>`}
 
 function pfOverview(a){const sid='sk',P=prS(sid),R=rds(sid);let h=pfPlanCard(a);
  const last=R[R.length-1],avg=R.length?inMean(R.slice(-10).map(r=>rstat(r).score)):null,wk=pfWeek(P),up=prUpNext(sid,a);
@@ -54,7 +56,7 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  const kids=[...el.children],find=fn=>kids.find(fn),txt=n=>n.textContent||'';
  const lens=find(n=>n.classList.contains('in-lens')),game=find(n=>/^Your game/.test(txt(n).trim())&&!n.classList.contains('sec')),pr=find(n=>n.querySelector&&n.querySelector('.pr-gc')),tools=find(n=>n.classList.contains('in-tools'));
  const after=t=>{const i=kids.findIndex(n=>n.classList.contains('sec')&&txt(n).trim().startsWith(t));return i>=0?kids[i+1]:null};
- const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));
+ const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));const tourB=find(n=>n.classList.contains('in-tourblk'));
  if(!game&&!R.length)return el.innerHTML;
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`,o=n=>n?n.outerHTML:'';
  const recent=R.length?`<div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>`:'';
@@ -62,7 +64,7 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  return `${o(lens)}${S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:''}
   ${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
   ${game?H('Where your shots go')+o(game.firstElementChild&&game.children.length===1?game.firstElementChild:game)+o(tools):''}
-  ${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
+  ${o(tourB)}${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
 
 /* Practice: up next, the three places to go, then the focus drills */
 function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'today',cat:'all',q:''},['.pr-tabs'],a);if(!el)return '';
@@ -105,6 +107,6 @@ ACT.perfRt=(a,id)=>{a.back();setTimeout(()=>ACT.prStartRt2(a,id),120)};
   const cut=(s,startTok)=>{const i=s.indexOf(startTok);if(i<0)return [s,-1];const st=s.lastIndexOf('<button',i),e=s.indexOf('</button>',i)+9;return [s.slice(0,st)+s.slice(e),st]};
   let at;[h]=cut(h,'class="card pr-home"');[h,at]=cut(h,`data-go="game" data-p='{"sid":"sk"}'`);
   const pl=pfPlan(a);
-  const card=`<button class="card pf-home" data-act="perfSeg" data-arg="over"><span class="pf-hh"><span class="t3">Performance</span>${CHEV}</span>${pl?`<span class="pf-hf"><span class="t3">Your focus</span><b>${esc(pl.F.area)}</b><span class="t2">${esc(pl.F.line)}</span></span><span class="pf-hp"><span class="pf-pd dk">${[0,1,2].map(i=>`<i class="${i<pl.n?'on':''}"></i>`).join('')}</span><span class="t2">This week: <b>${pl.n} of 3</b> done${pl.n<3?` · next: ${esc(pl.steps.find(x=>!x.done).t.toLowerCase())}`:''}</span></span>`:`<span class="pf-hf"><b>Rounds, practice and swings</b><span class="t2">Log a round to get your focus for the week.</span></span>`}</button>`;
+  const card=`<button class="card pf-home" data-act="perfSeg" data-arg="over"><span class="pf-hh"><span class="t3">Performance</span>${CHEV}</span>${pl?`<span class="pf-hf"><span class="t3">Your focus</span><b>${esc(pl.F.title)}</b><span class="t2">${esc(pl.F.line)}</span></span><span class="pf-hp"><span class="pf-pd dk">${[0,1,2].map(i=>`<i class="${i<pl.n?'on':''}"></i>`).join('')}</span><span class="t2">This week: <b>${pl.n} of 3</b> done${pl.n<3?` · next: ${esc(pl.steps.find(x=>!x.done).t.toLowerCase())}`:''}</span></span>`:`<span class="pf-hf"><b>Rounds, practice and swings</b><span class="t2">Log a round to get your focus for the week.</span></span>`}</button>`;
   if(at>=0)h=h.slice(0,at)+card+h.slice(at);return h};
 })();
