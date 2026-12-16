@@ -1322,6 +1322,9 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-displ{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}.in-displ b{color:var(--ink);margin-right:4px}
 
 .in-bm{display:inline-flex;align-items:center;gap:3px;padding:5px 8px 5px 11px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:700;color:var(--ink)}.in-bm svg{transform:rotate(90deg);color:var(--muted)}
+
+.in-afind{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.in-scl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:6px 6px 2px}.in-scl b{color:var(--ink);font-weight:800}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -3531,16 +3534,16 @@ def('sg',{code:'NG22',name:'Strokes gained',note:'L1. One part of the game, roun
   const help=me?(S.golfer.joined&&stu('sk')?`<button class="btn w" style="margin-top:18px" data-act="sgAsk" data-arg="${k}">${ic('msg',18,2)}Ask ${esc(S.coach.first)} for a drill</button>`:''):`<button class="btn w" style="margin-top:18px" ${goA('c.videoLesson',{sid})}>${ic('video',18,2)}Send ${esc(nm)} a drill</button>`;
   return SB()+H1('Strokes gained')+SCROLL(`<div class="pad"><div class="pills nw" style="margin-bottom:12px">${CATS.map(([c,l])=>`<button class="pill sm ${k===c?'on':''}" data-set="k=${c}">${l}</button>`).join('')}</div>
   <div class="sghero"><span class="ey">${cat[1]} · ${rFilt(rds(sid)).length} rounds</span><span class="big">${sg1(g[k])}</span><span class="sub">${g[k]<0?'strokes lost':'strokes gained'} a round against a ${BASE[bk].n.toLowerCase()}</span></div>
-  <div class="card" style="padding:12px;margin-top:12px">${lineChart(vals,Ra.map(r=>r.d),sg1,cat[1]+' strokes gained by round')}</div>
+  ${R.length?areaFinding(inData(sid,bk),k):''}<div class="card" style="padding:12px;margin-top:12px">${lineChart(vals,Ra.map(r=>r.d),sg1,cat[1]+' strokes gained by round')}</div>
   ${deep}${help}</div>`,102,'pb-tab')}});
 ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`${c[1]} is ${g[k]<0?'costing me '+Math.abs(g[k]).toFixed(1):'only '+sg1(g[k])} a round. Got a drill for it?`;
  commit(()=>{chatPush('sk',{k:'g',t});S.unread.coach.sk=(S.unread.coach.sk||0)+1},{to:'coach',ic:'msg',t:S.golfer.name||'Savdeep',s:t,go:['game',{sid:'sk'}]});a.open('chat',{sid:'sk'})};
 
 /* ---------- ADD A ROUND ---------- */
 def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three levels of detail: Score only (an estimate, a minute), Shot by shot (exact strokes gained, 3 minutes) and Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
- render(a,p,f){const m=S.arMode||'sbs';rds('sk');return SHEET('Add a round',`<div class="seg">${[['card','Score only'],['sbs','Shot by shot'],['tour','Tour detail']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="arMode" data-arg="${k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 4px 14px">${m==='tour'?'About 5 minutes. Shot by shot plus the club for every full shot and how each putt missed. Unlocks strokes gained by club, proximity by club and miss patterns.':m==='sbs'?'About 3 minutes after you play. Where each shot was played from and how far. Exact strokes gained for every shot.':'About a minute. Score, putts and fairways for each hole. Strokes gained is estimated.'}</p>
+ render(a,p,f){if(S.arMode==='tour'){S.arMode='sbs';S.arClubs=true}const m=S.arMode||'sbs';rds('sk');return SHEET('Add a round',`<div class="seg">${[['card','Score only'],['sbs','Shot by shot']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="arMode" data-arg="${k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 4px 10px">${m==='sbs'?'About 3 minutes. Where each shot was played from and how far. Exact strokes gained for every shot.':'About a minute. Score, putts and fairways. Strokes gained is estimated.'}</p>${m==='sbs'?`<div class="card tight" style="margin-bottom:12px"><div class="row"><span class="grow"><span class="t1" style="display:block">Add clubs and putt misses</span><span class="t2" style="display:block">Optional, skip any. Unlocks Clubs.</span></span><button class="toggle ${S.arClubs?'on':''}" data-act="arClubs" aria-label="Add clubs and putt misses"></button></div></div>`:''}
  ${arCtxUI(f)}<div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
-ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};
+ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};ACT.arClubs=a=>{S.arClubs=!S.arClubs;a.refresh()};
 const RTYPE={tour:'Tournament',qual:'Qualifier',prac:'Practice',casual:'Casual'},WIND={calm:'Calm',breezy:'Breezy',windy:'Windy'};
 const isComp=r=>!!(r&&r.ctx&&(r.ctx.type==='tour'||r.ctx.type==='qual'));
 function arCtxUI(f){const c=S.arCtx||(S.arCtx={type:'prac',rd:1,of:1,wind:'calm'}),comp=c.type==='tour'||c.type==='qual';
@@ -3623,7 +3626,7 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   const on=st.querySelector('.sx-bl.on');if(on){const y=on.closest('p').offsetTop-st.offsetTop;if(y<st.scrollTop+8||y>st.scrollTop+st.clientHeight-60)st.scrollTop=L.sy=Math.max(0,y-90)}else if(S.se&&S.se.fi&&S.se.fi.k==='done')st.scrollTop=L.sy=st.scrollHeight}});
 function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
 function sxStart(c,edit){const holes=c.p.map(()=>({f:null}));if(edit){edit.holes.forEach((h,i)=>{const P=h.pos;holes[i].f={score:h.s,putts:P.filter(x=>x.lie==='G').length,pens:P.reduce((t,x)=>t+(x.pen||0),0),tee:P[0].d,teeClub:P[0].club||null,ok:true,penAt:P.map((x,j)=>x.pen?j:-1).filter(j=>j>=0),rows:P.slice(1).map(x=>({lie:x.lie,d:x.d,side:x.side||null,club:x.club||null,miss:x.miss||null}))}})}
- S.se={c,h:0,holes,fi:null,buf:'',more:false,skip:{},detail:edit?(edit.detail||'sbs'):(S.arMode==='tour'?'tour':'sbs'),edit:edit?edit.id:null,d:edit?edit.d:iso(NOW)}}
+ S.se={c,h:0,holes,fi:null,buf:'',more:false,skip:{},detail:edit?(edit.detail||'sbs'):(S.arMode!=='card'&&S.arClubs?'tour':'sbs'),edit:edit?edit.id:null,d:edit?edit.d:iso(NOW)}}
 function sxSetHole(a,i){const e=S.se;e.h=i;e.buf='';e.more=false;const f=e.holes[i].f;e.fi=sxNext(f);if(e.fi.k==='done'&&!sxHoled(f))e.fi={k:'putts'};const L=a.stack.find(l=>l.id==='g.se');if(L)L.sy=0;seRedraw(a)}
 function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>sxHoled(x.f)?sxHoleFromPos(sxPos(x.f),c.p[i]):null).filter(Boolean);if(!hs.length){a.toast('Fill in at least one hole');return}
  let r;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active';
@@ -3839,7 +3842,6 @@ function inBridge(res,s,bk,me,sid,FA){const exp=s.score+res.total;let run=exp;co
   if(dep==='ess')return shell(`${top}${worm}<div class="in-focus" style="margin-top:12px"><div class="eyebrow" style="color:inherit;opacity:.75">One thing from this round</div><div class="disp" style="font-size:28px;margin:4px 0">${wo[0][1]}</div><p style="margin:0;font-weight:600">${dr[0]}: ${dr[1]}</p></div><div style="margin-top:14px">${scorecard(r)}</div>${ask}`);
   if(dep==='tour')return shell(`${top}${worm}<div style="margin-top:12px">${inBridge(res,s,bk,me,sid,FA)}</div>${roundTour(r,res,sid)}<div style="margin-top:14px">${scorecard(r)}</div>${ask}${acts}`);
   return shell(`${top}${worm}<div style="margin-top:12px">${inBridge(res,s,bk,me,sid,FA)}</div>
-  <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Shots that decided it</h2></div><div class="card tight">${pick.map(x=>{const d=sxDesc(x,r);return rowS(`<i class="in-ld" style="background:${LIEC[x.lie]}"></i>`,d[0],d[1],`<b class="${sxCls(x.sg)}" style="font-size:15px">${sx2(x.sg)}</b>`)}).join('')}</div>
   <div style="margin-top:14px">${scorecard(r)}</div><div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Every shot',`${res.shots.length} shots${r.detail==='tour'?', with clubs':''}`,CHEV,goA('g.shots',{id:r.id,sid}))}</div>${ask}${acts}`)}})();
 def('g.shots',{code:'NG38',name:'Every shot',note:'L1. Every shot of one round: hole, club, from, result and strokes gained, with the round’s key numbers.',render(a,p){const {r}=findR(p.id);if(!r)return SB()+H1('Every shot');const res=sxRound(r,sxH(rbase(a,p.sid||'sk')));return SB()+H1('Every shot')+SCROLL(`<div class="pad"><div style="margin:0 4px 6px"><div class="eyebrow">${fdate(r.d)}</div><h1 class="disp" style="font-size:30px;margin:2px 0 0">${esc(r.course)}</h1></div>${roundTour(r,res,p.sid||'sk')}</div>`,102,'pb-tab')}});
 /* the reveal plays once, right after a round is saved */
@@ -3920,23 +3922,35 @@ function inGameCard(D,sid,me){const ov=sxEquiv(D.shots,null),rows=CATS.map(([k,l
 (function(){const G=SCREENS.game;G.note='L1. The hub: the biggest leak, your game (strokes a round and the handicap each part plays like), Leak map and Under pressure, what we found, the score trend. One View control sets rounds, benchmark and detail.';
  G.render=function(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',R=rds(sid),bk=rbase(a,sid),D=inData(sid,bk),nm=meName(sid),dep='full';let body='';
   if(f.seg==='over'){if(D.n){const cats=CATS.map(c=>[c,inMean(D.per.map(x=>x.res.cats[c[0]]))]).sort((x,y)=>x[1]-y[1]),[c,v]=cats[0],dr=DRILL[c[0]];
-   const lk=lmLeak(lmCells(D)),P=pressureData(sid,bk);
+   const P=pressureData(sid,bk);
    const tool=(go,icn,t,sub)=>`<button class="card in-tool" ${go}><span class="ico o sm">${ic(icn,17,2)}</span><span class="t1">${t}</span><span class="t2">${sub}</span></button>`;
    const hero=`<button class="sghero" ${goA('sg',{id:c[0],sid})}><span class="ey">Biggest leak</span><span class="big">${sg1(v)}</span><span class="sub">${v<0?'strokes a round on '+c[1].toLowerCase():'Ahead everywhere.'}</span></button>`;
-   const trend=`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Score trend</h2></div><div class="card" style="padding:12px">${lineChart(rFilt(R).slice(-6).map(r=>rstat(r).score),rFilt(R).slice(-6).map(r=>r.d),v=>String(v),'Score by round',{avg:inMean(rFilt(R).slice(-10).map(r=>rstat(r).score))})}</div>`;
-   const more=`<div class="card tight" style="margin-top:12px">${row(`<span class="ico o">${ic('star',18,2)}</span>`,'Player profile',`${R.filter(isComp).length} competitive rounds`,CHEV,goA('profile',{sid}))}${me?row(`<span class="ico g">${ic('cal',18,2)}</span>`,'Your week in golf','The Sunday digest',CHEV,goA('digest',{sid})):row(`<span class="ico k">${ic('note',18,2)}</span>`,'Monthly report','One page for '+esc(nm),CHEV,goA('c.report',{sid}))}${row(`<span class="ico">${ic('note',18,2)}</span>`,'The numbers','Scoring, GIR, scrambling and more, against tour',CHEV,goA('numbers',{sid}))}${row(`<span class="ico">${ic('flag',18,2)}</span>`,'Clubs','Every club: strokes gained, greens, dispersion',CHEV,goA('clubs',{sid}))}${me&&D.n>=8?row(`<span class="ico k">${ic('play',18,2)}</span>`,'Your 2026 in golf','The season in seven slides',CHEV,goA('wrapped',{sid})):''}</div>`;
+   const trend=`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Score trend</h2></div><div class="card" style="padding:12px">${lineChart(rFilt(R).slice(-6).map(r=>rstat(r).score),rFilt(R).slice(-6).map(r=>r.d),v=>String(v),'Score by round',{avg:inMean(rFilt(R).slice(-10).map(r=>rstat(r).score))})}${(()=>{const hs=R.flatMap(r=>r.holes),n=R.length,pr=f=>(hs.filter(f).length/n).toFixed(1);return `<div class="in-scl"><span><b>${pr(h=>h.s<h.p)}</b> birdies</span><span><b>${pr(h=>h.s===h.p)}</b> pars</span><span><b>${pr(h=>h.s===h.p+1)}</b> bogeys</span><span><b>${pr(h=>h.s>=h.p+2)}</b> doubles+</span><span class="t3">a round</span></div>`})()}</div>`;
+   const more=me?'':`<div class="card tight" style="margin-top:12px">${row(`<span class="ico k">${ic('note',18,2)}</span>`,'Monthly report','One page for '+esc(nm),CHEV,goA('c.report',{sid}))}${row(`<span class="ico o">${ic('star',18,2)}</span>`,'Player profile',`${R.filter(isComp).length} competitive rounds`,CHEV,goA('profile',{sid}))}</div>`;
    if(dep==='ess')body=`${hero}<div style="margin-top:12px">${inGameCard(D,sid,me)}</div><div class="in-focus"><div class="eyebrow" style="color:inherit;opacity:.75">One thing to practise</div><div class="disp" style="font-size:28px;margin:4px 0">${c[1]}</div><p style="margin:0;font-weight:600">${dr[0]}: ${dr[1]}</p></div>${trend}${more}`;
    else body=`${hero}<div style="margin-top:12px">${inGameCard(D,sid,me)}</div>
-   <div class="in-tools">${tool(goA('leakmap',{sid}),'target','Leak map',lk?`${lmName(lk[0])}, ${sg1(lk[1].v)}`:'Where the strokes go')}${tool(goA('pressure',{sid}),'clock','Under pressure',P&&P.close?`Closing holes ${sg1(P.close.c)} a hole`:'When it counts')}</div>
-   <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">What we found</h2></div><div class="card tight">${inFindings(D,bk).slice(0,3).map(([fv,t,sub,cf,go])=>`<${go?'button':'div'} class="row" ${go?goA(go,{sid}):''}><span class="grow"><span class="t1" style="display:block">${t}</span><span class="t2" style="display:block">${sub}</span></span>${confChip(cf)}</${go?'button':'div'}>`).join('')}</div>
+   <div class="in-tools">${tool(goA('pressure',{sid}),'clock','Under pressure',P&&P.close?`Closing holes ${sg1(P.close.c)} a hole`:'When it counts')}${tool(goA('clubs',{sid}),'flag','Clubs',D.per.some(x=>x.r.detail==='tour')?'Every club: SG and dispersion':'Add clubs when you log')}</div>
    ${trend}${more}`}
    else body=`<div class="card" style="text-align:center;padding:26px 20px"><span class="ico g" style="margin:0 auto 12px;width:56px;height:56px;border-radius:18px">${ic('flag',24,2)}</span><div class="disp" style="font-size:28px">${me?'Log a round to see where you lose shots':nm+' hasn’t logged a round yet'}</div>${me?`<button class="btn w" style="margin-top:16px" data-go="g.addRound">${ic('plus',18,2.2)}Add a round</button>`:''}</div>`}
-  if(f.seg==='rounds'){const resume=me&&S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:'',RF=rFilt(R);
-   body=resume+(RF.length?`<div class="card tight">${RF.slice().reverse().map(r=>inRoundRow(r,sid)).join('')}</div>`:`<div class="empty"><span class="ico g">${ic('flag',22,2)}</span>No rounds yet</div>`)}
+  if(f.seg==='courses')f.seg='rounds';
+  if(f.seg==='rounds'){const crs=[...new Set(R.map(r=>r.course))],cf=f.crs&&crs.includes(f.crs)?f.crs:'',resume=me&&S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:'',RF=R.filter(r=>!cf||r.course===cf);
+   body=resume+(crs.length>1?`<div class="pills nw" style="margin-bottom:12px"><button class="pill sm ${cf?'':'on'}" data-set="crs=">All courses</button>${crs.map(c=>`<button class="pill sm ${cf===c?'on':''}" data-set="crs=${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'')+(cf&&crsData(D,cf)?`<div class="card tight" style="margin-bottom:12px">${row(`<span class="ico g">${ic('pin',18,2)}</span>`,'Course DNA and game plan',`Your nemesis hole and a plan for ${esc(cf)}`,CHEV,goA('course',{sid,c:cf}))}</div>`:'')+(RF.length?`<div class="card tight">${RF.slice().reverse().map(r=>inRoundRow(r,sid)).join('')}</div>`:`<div class="empty"><span class="ico g">${ic('flag',22,2)}</span>No rounds yet</div>`)}
   if(f.seg==='courses'){const names=[...new Set(D.R.map(r=>r.course))];body=names.length?`<div class="card tight">${names.map(n=>{const cd=crsData(D,n);return row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(n),`${cd.per.length} round${cd.per.length>1?'s':''} · avg ${cd.avg.toFixed(1)} · best ${cd.best}`,CHEV,goA('course',{sid,c:n}))}).join('')}</div>`:`<div class="empty"><span class="ico g">${ic('flag',22,2)}</span>Courses appear after a shot-by-shot round</div>`}
-  return SB()+H1(me?'Your game':esc(nm)+'’s game')+SCROLL(`<div class="pad"><div class="seg" style="margin-bottom:12px">${[['over','Overview'],['rounds','Rounds'],['courses','Courses']].map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-set="seg=${k}">${l}</button>`).join('')}</div>${body}</div>`,102,me?'pb-bar':'pb-tab')+(me?ABAR('',`<button class="btn" data-go="${S.se?'g.se':'g.addRound'}">${ic(S.se?'flag':'plus',18,2.2)}${S.se?'Finish your round':'Add a round'}</button>`):'')}})();
+  return SB()+H1(me?'Your game':esc(nm)+'’s game')+SCROLL(`<div class="pad"><div class="seg" style="margin-bottom:12px">${[['over','Overview'],['rounds','Rounds']].map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-set="seg=${k}">${l}</button>`).join('')}</div>${body}</div>`,102,me?'pb-bar':'pb-tab')+(me?ABAR('',`<button class="btn" data-go="${S.se?'g.se':'g.addRound'}">${ic(S.se?'flag':'plus',18,2.2)}${S.se?'Finish your round':'Add a round'}</button>`):'')}})();
 
-/* ---------- THE NUMBERS and CLUBS: two plain pages ---------- */
+/* ---------- WHAT WE FOUND, on each area page: the one thing that costs most there, with confidence ---------- */
+function areaFinding(D,k){if(!D.n)return '';const perR=ss=>D.per.map((_,ri)=>ss.filter(s=>s.ri===ri).reduce((t,s)=>t+s.sg,0)),cand=[],tot=ss=>ss.reduce((t,s)=>t+s.sg,0)/D.n;
+ Object.entries(lmCells(D)).forEach(([key,c])=>{const ss=c.ss.filter(s=>s.cat===k);if(ss.length>=3){const v=tot(ss);cand.push([v,`${lmName(key)}: ${Math.abs(v).toFixed(1)} a round`,`${ss.length} shots. The biggest leak in ${AREA[k].toLowerCase()}.`,inConf(perR(ss))])}});
+ if(k==='ott'){const pen=D.shots.filter(s=>s.pen&&s.cat==='ott');if(pen.length)cand.push([tot(pen),`Penalties: ${Math.abs(tot(pen)).toFixed(1)} a round`,`${(pen.length/D.n).toFixed(1)} penalty drives a round.`,inConf(perR(pen))]);
+  const om=D.shots.filter(s=>s.cat==='ott'&&s.next&&(s.next.side==='L'||s.next.side==='R'));if(om.length>=6){const Rr=om.filter(s=>s.next.side==='R'),Ll=om.filter(s=>s.next.side==='L'),dom=Rr.length>=Ll.length?Rr:Ll;cand.push([tot(dom),`${Math.round(dom.length/om.length*100)}% of missed fairways go ${dom===Rr?'right':'left'}`,`They cost ${Math.abs(tot(dom)).toFixed(1)} a round. A one-sided miss is fixable.`,inConf(perR(dom))])}}
+ if(k==='putt'){const t3=D.per.map(p=>p.r.holes.filter(h=>h.pt>=3).length),av=inMean(t3);if(av>=.4)cand.push([-av*.8,`${av.toFixed(1)} three-putts a round`,'Most start from long range.',inConf(t3.map(x=>-x))])}
+ const f=cand.sort((x,y)=>x[0]-y[0])[0];if(!f||f[0]>-.1)return '';
+ return `<div class="card in-afind"><span class="grow"><span class="t3" style="display:block">What we found</span><span class="t1" style="display:block">${f[1]}</span><span class="t2" style="display:block">${f[2]}</span></span>${confChip(f[3])}</div>`}
+/* the season story shows as a banner around the end of the year only */
+const inSeason=()=>{const m=NOW.getMonth(),d=NOW.getDate();return (m===10&&d>=25)||m===11||(m===0&&d<=15)};
+const seasonBanner=sid=>`<button class="in-wrapb" ${goA('wrapped',{sid})}><span><span class="eyebrow" style="color:inherit;opacity:.7">Your season</span><b class="disp">Your 2026 in golf</b></span>${ic('play',22)}</button>`;
+
+/* ---------- CLUBS: a plain page ---------- */
 def('numbers',{code:'NG39',name:'The numbers',note:'L1. Scoring a round and the classic stats against approximate tour averages.',render(a,p){const sid=p.sid||'sk',D=inData(sid,rbase(a,sid));return SB()+H1('The numbers')+SCROLL(`<div class="pad">${D.n?tourBlock(a,sid,{},D,'score'):'<div class="empty">No rounds yet</div>'}</div>`,102,'pb-tab')}});
 def('clubs',{code:'NG40',name:'Clubs',note:'L1. Every club from Tour detail rounds: strokes gained a shot, greens hit, proximity and dispersion.',render(a,p){const sid=p.sid||'sk',D=inData(sid,rbase(a,sid));return SB()+H1('Clubs')+SCROLL(`<div class="pad">${D.n?tourBlock(a,sid,{},D,'club'):'<div class="empty">No rounds yet</div>'}</div>`,102,'pb-tab')}});
 
@@ -4065,12 +4079,12 @@ def('g.profShare',{lvl:'sheet',short:true,code:'NG36',name:'Share your profile',
 
 /* ---------- seed: the Sunday digest in Updates, the coach's note on a game plan; flows ---------- */
 function insightsSeed(){S.cplan=S.cplan||{};S.cplan['sk|Aravalli Links']='18: only go for it with a 4-iron or less in. Otherwise lay up to 95, your best wedge number.';
- if(!(S.updates.golfer||[]).some(u=>u.go&&u.go[0]==='digest'))S.updates.golfer.unshift({ic:'flag',t:'Your week in golf',s:'4 rounds · putting up since the lesson',go:['digest',{sid:'sk'}],at:'Today'})}
+ if(!(S.updates.golfer||[]).some(u=>u.go&&u.go[0]==='digest'))S.updates.golfer.unshift({ic:'flag',t:'Your week in golf',s:'4 rounds · putting up since the lesson',go:['g.perf',{seg:'over'}],at:'Today'})}
 insightsSeed();
 {const _seed=seed;seed=function(){_seed.apply(this,arguments);insightsSeed()}}
 (function(){const gi=FLOWS.findIndex(f=>f.t==='Book a range bay');
  FLOWS.splice(gi<0?FLOWS.length:gi,0,
-  {k:'g',t:'Strokes gained insights',d:'Round reveal → worm + bridge → your game → leak map → course plan → season story',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['round','Round report'],['game','Your game'],['leakmap','Leak map'],['course','Course DNA'],['digest','Your week'],['g.shareRound','Share a round'],['wrapped','Your 2026 in golf']]},
+  {k:'g',t:'Strokes gained insights',d:'Round reveal → worm + bridge → your game → leak map → course plan → season story',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['round','Round report'],['game','Your game'],['course','Course DNA'],['g.shareRound','Share a round'],['wrapped','Your 2026 in golf']]},
   {k:'g',t:'Tournament golf',d:'Add a round as a tournament → round details → under pressure → player profile',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['g.addRound','Round type'],['round','Round report'],['g.rctx','Round details'],['pressure','Under pressure'],['profile','Player profile'],['g.profShare','Share profile']]},
   {k:'c',t:'Coach: game plan and monthly report',d:'Student → their game → game plan note → monthly report',start:['coach','c.student'],sp:{id:'sk'},steps:[['c.student','Student page'],['game','Their game'],['course','Add to the game plan'],['c.report','Monthly report']]});})();
 
@@ -4426,16 +4440,10 @@ function pfPlanCard(a){const pl=pfPlan(a);
   ${steps.map((s,i)=>`<div class="pf-step ${s.done?'done':''}"><span class="pf-ck">${s.done?ic('check',14,3):i+1}</span><span class="grow"><span class="t1">${s.t}</span><span class="t2">${esc(s.s)}</span></span>${s.done?'':`<button class="pf-sb" ${s.go}>${s.btn}</button>`}</div>`).join('')}
   ${n===3?`<p class="pf-alldone">Plan done for this week.</p>`:''}</div></div>`}
 
-function pfOverview(a){const sid='sk',P=prS(sid),R=rds(sid);let h=pfPlanCard(a);
- const last=R[R.length-1],avg=R.length?inMean(R.slice(-10).map(r=>rstat(r).score)):null,wk=pfWeek(P),up=prUpNext(sid,a);
- const nv=S.reviews.filter(r=>r.sid==='sk'&&r.status==='replied'&&!r.watched).length+S.videos.filter(v=>v.to.includes('sk')&&v.fresh).length,inrev=S.reviews.filter(r=>r.sid==='sk'&&r.status!=='replied'&&r.status!=='declined').length;
- const mod=(seg,icn,cls,t,s1,s2,badge)=>`<button class="row pf-mod" data-act="perfSeg" data-arg="${seg}"><span class="ico ${cls}">${ic(icn,19,2)}</span><span class="grow"><span class="t1" style="display:block">${t}</span><span class="t2" style="display:block">${s1}</span>${s2?`<span class="t3" style="display:block">${s2}</span>`:''}</span>${badge||CHEV}</button>`;
- h+=`<div class="sec"><h2 class="disp">Your game</h2></div><div class="card tight">
-  ${mod('rounds','flag','g','Rounds',last?`Last: ${rstat(last).score} at ${esc(last.course)} · ${dShort(last.d)}`:'No rounds yet',avg?`Scoring average ${avg.toFixed(1)} · last ${Math.min(R.length,10)}`:'')}
-  ${mod('practice','target','o','Practice',`This week: ${wk} session${wk===1?'':'s'}`,up?`Up next: ${esc(up.t)}`:'')}
-  ${mod('swings','video','','Swings',nv?`${nv} new from ${esc(S.coach.first)}`:inrev?`${inrev} with ${esc(S.coach.first)} for review`:`${S.swings.length} swing${S.swings.length===1?'':'s'} saved`,'',nv?chip('New','solid'):'')}</div>`;
- const keys=Object.keys(LINK).filter(k=>P.sessions.some(s=>drill(s.d).link===k)),V=keys.map(k=>linkView(sid,k)).sort((x,y)=>y.gap-x.gap);
- if(V.length)h+=`<div class="sec"><h2 class="disp">Is practice working?</h2>${V.length>1?`<button class="in-link" ${goA('pr.hub',{sid,seg:'progress'})}>All ${V.length}</button>`:''}</div>${prProgressCard(V[0],sid)}`;
+function pfOverview(a){const sid='sk',P=prS(sid);let h=pfPlanCard(a);
+
+ const keys=Object.keys(LINK).filter(k=>P.sessions.some(s=>drill(s.d).link===k));
+ if(keys.length)h+=`<div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('line',18,2)}</span>`,'Is practice working?','Practice against the course, skill by skill',CHEV,goA('pr.hub',{sid,seg:'progress'}))}</div>`;
  return h}
 
 /* Rounds: what happened → where the shots go → what we found → more. The focus lives on Overview, so no second hero here. */
@@ -4443,15 +4451,14 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  const kids=[...el.children],find=fn=>kids.find(fn),txt=n=>n.textContent||'';
  const lens=find(n=>n.classList.contains('in-lens')),game=find(n=>/^Your game/.test(txt(n).trim())&&!n.classList.contains('sec')),pr=find(n=>n.querySelector&&n.querySelector('.pr-gc')),tools=find(n=>n.classList.contains('in-tools'));
  const after=t=>{const i=kids.findIndex(n=>n.classList.contains('sec')&&txt(n).trim().startsWith(t));return i>=0?kids[i+1]:null};
- const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));
+ const trend=after('Score trend');
  if(!game&&!R.length)return el.innerHTML;
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`,o=n=>n?n.outerHTML:'';
  const recent=R.length?`<div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>`:'';
- if(more)more.insertAdjacentHTML('beforeend',row(`<span class="ico">${ic('pin',18,2)}</span>`,'Courses','How you play each course, and a plan for it',CHEV,goA('game',{sid,seg:'courses'})));
  return `${o(lens)}${S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:''}
-  ${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
+  ${inSeason()&&R.filter(isSbs).length>=8?seasonBanner(sid):''}${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
   ${game?H('Where your shots go')+o(game.firstElementChild&&game.children.length===1?game.firstElementChild:game)+o(tools):''}
-  ${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
+`}
 
 /* Practice: up next, the three places to go, then the focus drills */
 function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'today',cat:'all',q:''},['.pr-tabs'],a);if(!el)return '';
@@ -4459,11 +4466,10 @@ function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'
  const upEl=el.querySelector('.pr-up');if(upEl)upEl.insertAdjacentHTML('afterend',nav);else el.insertAdjacentHTML('afterbegin',nav);
  const pl=pfPlan(a);el.querySelectorAll('.sec h2').forEach(h=>{if(h.textContent.trim()==='Recommended'){h.textContent='For your focus';if(pl)h.insertAdjacentHTML('afterend',`<span class="t3">${Math.min(pl.prac,3)} of 3 this week</span>`)}});
  return el.innerHTML}
-function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '';const pl=pfPlan(a);
- if(pl&&!pl.steps[1].done)el.insertAdjacentHTML('afterbegin',`<button class="pf-nudge" ${goA('g.capture',{mode:'review'})}><span class="ico o">${ic('target',18,2)}</span><span class="grow"><span class="t1">For your focus: ${esc(pl.F.area.toLowerCase())}</span><span class="t2">${esc(pl.steps[1].s)}. ${esc(S.coach.first)} replies with a voice-over.</span></span>${CHEV}</button>`);
+function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '';
  return el.innerHTML}
 
-def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (the focus from strokes gained with Practise · Film it · Ask the coach, one line per module, is practice showing up on the course?), Rounds (strokes gained), Practice (drills and routines), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
+def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (your focus and this week), Rounds (your rounds; your game with four area pages; Under pressure; Clubs), Practice (today, drills, routines, progress), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
  init:p=>({seg:p.seg||S.perfSeg||'over'}),
  render(a,p,f){S.perfSeg=f.seg;const body=f.seg==='rounds'?pfRounds(a):f.seg==='practice'?pfPractice(a):f.seg==='swings'?pfSwings(a):pfOverview(a);
   return SB()+SCROLL(H0('Performance','',`<button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button>`)+`<div class="pad"><div class="seg pf-seg">${PERF_SEGS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}">${l}</button>`).join('')}</div><div class="pf-body" style="margin-top:14px">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});

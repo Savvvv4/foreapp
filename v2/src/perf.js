@@ -39,16 +39,10 @@ function pfPlanCard(a){const pl=pfPlan(a);
   ${steps.map((s,i)=>`<div class="pf-step ${s.done?'done':''}"><span class="pf-ck">${s.done?ic('check',14,3):i+1}</span><span class="grow"><span class="t1">${s.t}</span><span class="t2">${esc(s.s)}</span></span>${s.done?'':`<button class="pf-sb" ${s.go}>${s.btn}</button>`}</div>`).join('')}
   ${n===3?`<p class="pf-alldone">Plan done for this week.</p>`:''}</div></div>`}
 
-function pfOverview(a){const sid='sk',P=prS(sid),R=rds(sid);let h=pfPlanCard(a);
- const last=R[R.length-1],avg=R.length?inMean(R.slice(-10).map(r=>rstat(r).score)):null,wk=pfWeek(P),up=prUpNext(sid,a);
- const nv=S.reviews.filter(r=>r.sid==='sk'&&r.status==='replied'&&!r.watched).length+S.videos.filter(v=>v.to.includes('sk')&&v.fresh).length,inrev=S.reviews.filter(r=>r.sid==='sk'&&r.status!=='replied'&&r.status!=='declined').length;
- const mod=(seg,icn,cls,t,s1,s2,badge)=>`<button class="row pf-mod" data-act="perfSeg" data-arg="${seg}"><span class="ico ${cls}">${ic(icn,19,2)}</span><span class="grow"><span class="t1" style="display:block">${t}</span><span class="t2" style="display:block">${s1}</span>${s2?`<span class="t3" style="display:block">${s2}</span>`:''}</span>${badge||CHEV}</button>`;
- h+=`<div class="sec"><h2 class="disp">Your game</h2></div><div class="card tight">
-  ${mod('rounds','flag','g','Rounds',last?`Last: ${rstat(last).score} at ${esc(last.course)} · ${dShort(last.d)}`:'No rounds yet',avg?`Scoring average ${avg.toFixed(1)} · last ${Math.min(R.length,10)}`:'')}
-  ${mod('practice','target','o','Practice',`This week: ${wk} session${wk===1?'':'s'}`,up?`Up next: ${esc(up.t)}`:'')}
-  ${mod('swings','video','','Swings',nv?`${nv} new from ${esc(S.coach.first)}`:inrev?`${inrev} with ${esc(S.coach.first)} for review`:`${S.swings.length} swing${S.swings.length===1?'':'s'} saved`,'',nv?chip('New','solid'):'')}</div>`;
- const keys=Object.keys(LINK).filter(k=>P.sessions.some(s=>drill(s.d).link===k)),V=keys.map(k=>linkView(sid,k)).sort((x,y)=>y.gap-x.gap);
- if(V.length)h+=`<div class="sec"><h2 class="disp">Is practice working?</h2>${V.length>1?`<button class="in-link" ${goA('pr.hub',{sid,seg:'progress'})}>All ${V.length}</button>`:''}</div>${prProgressCard(V[0],sid)}`;
+function pfOverview(a){const sid='sk',P=prS(sid);let h=pfPlanCard(a);
+
+ const keys=Object.keys(LINK).filter(k=>P.sessions.some(s=>drill(s.d).link===k));
+ if(keys.length)h+=`<div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('line',18,2)}</span>`,'Is practice working?','Practice against the course, skill by skill',CHEV,goA('pr.hub',{sid,seg:'progress'}))}</div>`;
  return h}
 
 /* Rounds: what happened → where the shots go → what we found → more. The focus lives on Overview, so no second hero here. */
@@ -56,15 +50,14 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  const kids=[...el.children],find=fn=>kids.find(fn),txt=n=>n.textContent||'';
  const lens=find(n=>n.classList.contains('in-lens')),game=find(n=>/^Your game/.test(txt(n).trim())&&!n.classList.contains('sec')),pr=find(n=>n.querySelector&&n.querySelector('.pr-gc')),tools=find(n=>n.classList.contains('in-tools'));
  const after=t=>{const i=kids.findIndex(n=>n.classList.contains('sec')&&txt(n).trim().startsWith(t));return i>=0?kids[i+1]:null};
- const found=after('What we found'),trend=after('Score trend'),more=find(n=>/Player profile/.test(txt(n)));
+ const trend=after('Score trend');
  if(!game&&!R.length)return el.innerHTML;
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`,o=n=>n?n.outerHTML:'';
  const recent=R.length?`<div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>`:'';
- if(more)more.insertAdjacentHTML('beforeend',row(`<span class="ico">${ic('pin',18,2)}</span>`,'Courses','How you play each course, and a plan for it',CHEV,goA('game',{sid,seg:'courses'})));
  return `${o(lens)}${S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:''}
-  ${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
+  ${inSeason()&&R.filter(isSbs).length>=8?seasonBanner(sid):''}${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
   ${game?H('Where your shots go')+o(game.firstElementChild&&game.children.length===1?game.firstElementChild:game)+o(tools):''}
-  ${found?H('What we found')+o(found):''}${more?H('More')+o(more):''}`}
+`}
 
 /* Practice: up next, the three places to go, then the focus drills */
 function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'today',cat:'all',q:''},['.pr-tabs'],a);if(!el)return '';
@@ -72,11 +65,10 @@ function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'
  const upEl=el.querySelector('.pr-up');if(upEl)upEl.insertAdjacentHTML('afterend',nav);else el.insertAdjacentHTML('afterbegin',nav);
  const pl=pfPlan(a);el.querySelectorAll('.sec h2').forEach(h=>{if(h.textContent.trim()==='Recommended'){h.textContent='For your focus';if(pl)h.insertAdjacentHTML('afterend',`<span class="t3">${Math.min(pl.prac,3)} of 3 this week</span>`)}});
  return el.innerHTML}
-function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '';const pl=pfPlan(a);
- if(pl&&!pl.steps[1].done)el.insertAdjacentHTML('afterbegin',`<button class="pf-nudge" ${goA('g.capture',{mode:'review'})}><span class="ico o">${ic('target',18,2)}</span><span class="grow"><span class="t1">For your focus: ${esc(pl.F.area.toLowerCase())}</span><span class="t2">${esc(pl.steps[1].s)}. ${esc(S.coach.first)} replies with a voice-over.</span></span>${CHEV}</button>`);
+function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '';
  return el.innerHTML}
 
-def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (the focus from strokes gained with Practise · Film it · Ask the coach, one line per module, is practice showing up on the course?), Rounds (strokes gained), Practice (drills and routines), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
+def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root, in place of Swings. Overview (your focus and this week), Rounds (your rounds; your game with four area pages; Under pressure; Clubs), Practice (today, drills, routines, progress), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
  init:p=>({seg:p.seg||S.perfSeg||'over'}),
  render(a,p,f){S.perfSeg=f.seg;const body=f.seg==='rounds'?pfRounds(a):f.seg==='practice'?pfPractice(a):f.seg==='swings'?pfSwings(a):pfOverview(a);
   return SB()+SCROLL(H0('Performance','',`<button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button>`)+`<div class="pad"><div class="seg pf-seg">${PERF_SEGS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}">${l}</button>`).join('')}</div><div class="pf-body" style="margin-top:14px">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});
