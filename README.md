@@ -28,13 +28,13 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
 - Performance tab (golfer; `v2/src/perf.js`), in place of Swings. Three sections: **Strokes gained · Practice · Swings** (Overview and Your focus removed 20 Dec 2026). Everything is at most two taps from the tab:
-  - **Strokes gained:**
-    - All rounds: every number across all rounds on the tab. Scoring (average, best, under par, birdies, bogeys, doubles+, par 3/4/5 averages), then each part of the game with its strokes gained bar and three numbers. Tap a part to open its full page (one tap).
-    - Your rounds: score trend and the last 3 rounds.
-    - Rows for Under pressure and Clubs.
-  - **Benchmark:** a setting, changed only in avatar › My golf › Strokes gained benchmark. The coach keeps the chip on a student's game.
-  - **Dispersion:** plain blocks (left, on target, right, short, long, penalty; on target in green, biggest miss in orange); for many rows (clubs, distance bands) one table with Left · On · Right · Short · Long. Entry records Short and Long as well as Left and Right from the second shot on. Under pressure shows a plain first hole / 2–15 / closing three table.
-  - **Course DNA:** opens from the course name on a round report.
+  - **Strokes gained (v5, 20 Dec 2026):**
+    - **Filters at the top:** round type, dates and benchmark, in one sheet. They apply to the tab and every page it opens.
+    - **Five cards:** Scoring, Off the tee, Approach, Greenside and Putting. Each shows strokes gained a round against the benchmark, the core numbers and a button into its stats.
+    - **Rounds:** scoring average, best round, last 5 against the 5 before, scoring average by month, and All rounds.
+    - **Under pressure:** built from the holes of every round, so it never waits on practice rounds. First hole, closing three holes, par or better after a bogey, bogey runs. Its page adds holes 1–3, the first tee shot, final rounds of events, bogey after a birdie, a good front nine, short putts on 16–18, and events against practice once there are 5 of each.
+    - **Clubs:** clubs logged, the best and the costliest club, and Club stats.
+    - **Scoring stats page:** par 3 / 4 / 5, how holes end, front and back nine, event rounds by round number, consistency.
   - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.
   - The + button adds a round, starts practice, or analyses or sends a swing.

@@ -1,3 +1,6 @@
+/* strokes gained filters apply only to the golfer's Strokes gained tab and the pages it opens */
+let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring']);
+const sgfOn=(a,L)=>a.role==='golfer'&&SGF_SCREENS.has(L.id)&&!(L.id==='g.perf'&&L.f&&L.f.seg&&L.f.seg!=='rounds');
 /* ================= CORE ================= */
 const IC = {
  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -177,7 +180,7 @@ class App{
   this.stack.push(L);this.el.querySelector('.screen').appendChild(el);this.paint(L);visit(this.role,id);return L;
  }
  paint(L){const sc=SCREENS[L.id];const sy=L.el.querySelector('.scroll-y,.sbody');const st=sy?sy.scrollTop:0;
-  let html=sc.render(this,L.p,L.f,L);
+  SGF_ON=sgfOn(this,L);let html=sc.render(this,L.p,L.f,L);SGF_ON=false;
   if(L.lvl==='sheet'){html=`<div class="scrim" data-close></div>${html}`;if(sc.short)L.el.classList.add('short')}
   L.el.innerHTML=html;L.el.querySelectorAll('.scroll-y[data-after]').forEach(s=>{const p=s.previousElementSibling;if(p)s.style.top=(p.offsetTop+p.offsetHeight+6)+'px'});const ny=L.el.querySelector('.scroll-y,.sbody');if(ny)ny.scrollTop=st;
   if(sc.mount)sc.mount(this,L);
@@ -196,7 +199,7 @@ class App{
  onInput(e){const t=e.target.closest('[data-f]');if(!t)return;const L=this.layerOf(t);if(!L)return;L.f[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
   if(t.dataset.live!==undefined)this.softPaint(L);}
  /* typing re-renders in place, so the focused field (and the phone keyboard) survive */
- softPaint(L){const sc=SCREENS[L.id];let html=sc.render(this,L.p,L.f,L);if(L.lvl==='sheet')html=`<div class="scrim" data-close></div>${html}`;const tmp=document.createElement('div');tmp.innerHTML=html;try{morphKids(L.el,tmp)}catch(e){this.paint(L)}}
+ softPaint(L){const sc=SCREENS[L.id];SGF_ON=sgfOn(this,L);let html=sc.render(this,L.p,L.f,L);SGF_ON=false;if(L.lvl==='sheet')html=`<div class="scrim" data-close></div>${html}`;const tmp=document.createElement('div');tmp.innerHTML=html;try{morphKids(L.el,tmp)}catch(e){this.paint(L)}}
  layerOf(node){const el=node.closest('.layer');return this.stack.find(l=>l.el===el)}
  onClick(e){
   const t=e.target.closest('[data-go],[data-act],[data-back],[data-close],[data-tab],[data-set]');
