@@ -1,7 +1,7 @@
 /* ================= INSIGHTS: the strokes gained analysis =================
    Round reveal, the Worm (strokes gained hole by hole), the Bridge (expected score → your score), Handicap DNA,
    Leak map, Under pressure, Course DNA + game plan, findings with honest confidence, a share card,
-   the weekly digest, the coach's monthly report and the season story ("Your 2026 in golf").
+   the weekly digest, the coach's monthly report.
    Everything is computed from logged shots (rounds.js); nothing here is a stored number. */
 
 IC.sliders='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
@@ -233,10 +233,6 @@ function areaFinding(D,k){if(!D.n)return '';const perR=ss=>D.per.map((_,ri)=>ss.
  if(k==='putt'){const t3=D.per.map(p=>p.r.holes.filter(h=>h.pt>=3).length),av=inMean(t3);if(av>=.4)cand.push([-av*.8,`${av.toFixed(1)} three-putts a round`,'Most start from long range.',inConf(t3.map(x=>-x))])}
  const f=cand.sort((x,y)=>x[0]-y[0])[0];if(!f||f[0]>-.1)return '';
  return `<div class="card in-afind"><span class="grow"><span class="t3" style="display:block">What we found</span><span class="t1" style="display:block">${f[1]}</span><span class="t2" style="display:block">${f[2]}</span></span>${confChip(f[3])}</div>`}
-/* the season story shows as a banner around the end of the year only */
-const inSeason=()=>{const m=NOW.getMonth(),d=NOW.getDate();return (m===10&&d>=25)||m===11||(m===0&&d<=15)};
-const seasonBanner=sid=>`<button class="in-wrapb" ${goA('wrapped',{sid})}><span><span class="eyebrow" style="color:inherit;opacity:.7">Your season</span><b class="disp">Your 2026 in golf</b></span>${ic('play',22)}</button>`;
-
 /* ---------- CLUBS: a plain page ---------- */
 def('numbers',{code:'NG39',name:'The numbers',note:'L1. Scoring a round and the classic stats against approximate tour averages.',render(a,p){const sid=p.sid||'sk',D=inData(sid,rbase(a,sid));return SB()+H1('The numbers')+SCROLL(`<div class="pad">${D.n?tourBlock(a,sid,{},D,'score'):'<div class="empty">No rounds yet</div>'}</div>`,102,'pb-tab')}});
 def('clubs',{code:'NG40',name:'Clubs',note:'L1. Every club from Tour detail rounds: strokes gained a shot, greens hit, proximity and dispersion.',render(a,p){const sid=p.sid||'sk',D=inData(sid,rbase(a,sid));return SB()+H1('Clubs')+SCROLL(`<div class="pad">${D.n?tourBlock(a,sid,{},D,'club'):'<div class="empty">No rounds yet</div>'}</div>`,102,'pb-tab')}});
@@ -248,26 +244,6 @@ def('g.shareRound',{lvl:'full',dark:true,code:'NG30',name:'Share a round',note:'
   <div class="in-cw">${inWorm(res,r.id+'sh',null)}</div><div class="in-cl"><span><small>Best</small><b>${C[0][0][1]}</b><em>like ${C[0][2]<=-5.5?'a tour pro':'a '+sxHc(C[0][2])}</em></span><span><small>Work on</small><b>${C[3][0][1]}</b><em>like a ${sxHc(C[3][2])}</em></span></div><div class="in-cf">${esc(S.golfer.first||'Savdeep')} · tracked shot by shot on Fore!</div></div>
   <div class="in-sbtn"><button data-act="shareTo" data-arg="WhatsApp">${ic('whats',22,1.8)}<span>WhatsApp</span></button><button data-act="shareTo" data-arg="Instagram">${ic('cam',22,1.8)}<span>Story</span></button><button data-act="shareTo" data-arg="Copy">${ic('copy',22,1.8)}<span>Copy</span></button><button data-act="shareTo" data-arg="Save">${ic('upload',22,1.8)}<span>Save</span></button></div></div>`}});
 ACT.shareTo=(a,t)=>a.toast(t==='Copy'?'Image copied':t==='Save'?'Saved to Photos':'Opening '+t+'…');
-
-/* ---------- YOUR 2026 IN GOLF: the season as a story ---------- */
-function seasonSlides(sid,bk){const D=inData(sid,bk),n=D.n;if(!n)return [];const half=Math.max(1,Math.floor(n/2)),early=D.per.slice(0,half),late=D.per.slice(-half);
- const imp=CATS.map(([k,l])=>[k,l,inMean(late.map(p=>p.res.cats[k]))-inMean(early.map(p=>p.res.cats[k]))]).sort((a,b)=>b[2]-a[2])[0],sh=x=>x.flatMap(p=>p.res.shots),h1=sxEquiv(sh(early.slice(0,Math.min(4,early.length))),null),h2=sxEquiv(sh(late.slice(-Math.min(4,late.length))),null);
- const best=D.per.slice().sort((a,b)=>a.s.score-b.s.score)[0],eq=CATS.map(c=>[c,sxEquiv(D.shots,c[0])]).sort((a,b)=>a[1]-b[1]),birdies=D.R.reduce((t,r)=>t+r.holes.filter(h=>h.s<h.p).length,0),longest=Math.max(0,...D.shots.filter(s=>s.lie==='G'&&!s.next).map(s=>s.d)),shots=D.shots.length,first=pdate(D.R[0].d);
- return [['k',`${MON[first.getMonth()]}–${MON[NOW.getMonth()]} 2026`,`Your 2026<br>in golf`,`${esc(meName(sid))}, here’s your season, shot by shot.`],
-  ['o',`You logged`,`${shots.toLocaleString('en-IN')} shots`,`${n} rounds · ${n*18} holes · ${new Set(D.R.map(r=>r.course)).size} courses`],
-  ['g',`Best round`,`${best.s.score}`,`${esc(best.r.course)} · ${fdate(best.r.d)}`],
-  ['k',`Most improved`,`${imp[1]}`,`${imp[2]>=0?'+':'−'}${Math.abs(imp[2]).toFixed(1)} a round, first half of the season to the second`],
-  ['o',`You went from`,`${hcL(h1)} → ${hcL(h2)}`,`The handicap your game played like, first four rounds to the last four`],
-  ['g',`Your signature`,`${eq[0][0][1]}`,`Plays like ${eq[0][1]<=-5.5?'a tour pro':'a '+sxHc(eq[0][1])}. ${birdies} birdies${longest?` and a ${longest}-footer holed`:''}.`],
-  ['k',`For 2027`,`${eq[3][0][1]}`,`Like a ${sxHc(eq[3][1])} today. Get it to a ${sxHc(Math.round(sxEquiv(D.shots,null)))} and you’re shooting ${(inMean(D.per.map(p=>p.s.score))-(-D.shots.filter(s=>s.cat===eq[3][0][0]).reduce((x,s)=>x+inSgS(s,Math.round(sxEquiv(D.shots,null))),0)/n)).toFixed(0)}.`]]}
-def('wrapped',{lvl:'full',dark:true,code:'NG31',name:'Your 2026 in golf',note:'L3. The season as seven story slides: shots logged, best round, most improved, the handicap journey, your signature and the one thing for next year. Tap to go on.',
- init:()=>({i:0}),
- leave(a,L){clearTimeout(L.wt)},
- mount(a,L){clearTimeout(L.wt);const n=seasonSlides(L.p.sid||'sk',rbase(a,L.p.sid||'sk')).length,i=L.f.i;if(i<n-1)L.wt=setTimeout(()=>{if(!L.el.isConnected||L.f.i!==i)return;L.f.i=i+1;a.paint(L)},5200)},
- render(a,p,f){const sl=seasonSlides(p.sid||'sk',rbase(a,p.sid||'sk')),i=Math.min(+f.i||0,sl.length-1),s=sl[i];if(!s)return H1('',``,{x:true});const last=i===sl.length-1;
-  return `<div class="in-wr ${s[0]}"><div class="in-wrp">${sl.map((_,j)=>`<i class="${j<i?'d':j===i?'on':''}"></i>`).join('')}</div>${SB(true)}${H1('',``,{x:true,glass:true})}
-  <div class="in-wrc" key="${i}"><div class="in-wre">${s[1]}</div><div class="disp in-wrb">${s[2]}</div><div class="in-wrs">${s[3]}</div></div>
-  ${i>0?`<button class="in-wrl" data-set="i=${i-1}" aria-label="Previous"></button>`:''}${!last?`<button class="in-wrr" data-set="i=${i+1}" aria-label="Next"></button>`:`<div class="in-wra"><button class="btn w" data-act="shareTo" data-arg="Instagram">${ic('share',18,2)}Share my season</button><button class="btn line w" style="margin-top:8px;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40" data-set="i=0">Watch again</button></div>`}</div>`}});
 
 /* ---------- YOUR WEEK IN GOLF: the Sunday digest ---------- */
 def('digest',{code:'NG32',name:'Your week in golf',note:'L1. Sent every Sunday: rounds this week against your usual, the best shot, and one thing to practise, with a drill.',
@@ -371,6 +347,6 @@ insightsSeed();
 {const _seed=seed;seed=function(){_seed.apply(this,arguments);insightsSeed()}}
 (function(){const gi=FLOWS.findIndex(f=>f.t==='Book a range bay');
  FLOWS.splice(gi<0?FLOWS.length:gi,0,
-  {k:'g',t:'Strokes gained insights',d:'Round reveal → worm + bridge → your game → leak map → course plan → season story',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['round','Round report'],['game','Your game'],['course','Course DNA'],['g.shareRound','Share a round'],['wrapped','Your 2026 in golf']]},
+  {k:'g',t:'Strokes gained insights',d:'Round reveal → worm + bridge → your game → leak map → course plan',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['round','Round report'],['game','Your game'],['course','Course DNA'],['g.shareRound','Share a round']]},
   {k:'g',t:'Tournament golf',d:'Add a round as a tournament → round details → under pressure → player profile',start:['golfer','game'],prep:()=>{rds('sk')},steps:[['g.addRound','Round type'],['round','Round report'],['g.rctx','Round details'],['pressure','Under pressure'],['profile','Player profile'],['g.profShare','Share profile']]},
   {k:'c',t:'Coach: game plan and monthly report',d:'Student → their game → game plan note → monthly report',start:['coach','c.student'],sp:{id:'sk'},steps:[['c.student','Student page'],['game','Their game'],['course','Add to the game plan'],['c.report','Monthly report']]});})();

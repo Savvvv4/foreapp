@@ -55,7 +55,7 @@ function pfRounds(a){const sid='sk',R=rds(sid),el=pfBody('game',{sid},{seg:'over
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`,o=n=>n?n.outerHTML:'';
  const recent=R.length?`<div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>`:'';
  return `${o(lens)}${S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:''}
-  ${inSeason()&&R.filter(isSbs).length>=8?seasonBanner(sid):''}${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
+  ${H('Your rounds',R.length?`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`:'')}${o(trend)}${recent}
   ${game?H('Where your shots go')+o(game.firstElementChild&&game.children.length===1?game.firstElementChild:game)+o(tools):''}
 `}
 
