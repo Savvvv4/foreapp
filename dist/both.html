@@ -1428,6 +1428,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-tbl small{font-weight:500}
 .in-tbl.c3.pf-wt{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,.9fr)}.in-tbl.pf-wt>*{white-space:normal}
 .pf-cells em{font-size:inherit;font-weight:inherit}.pf-cells b span{font-size:inherit;color:inherit}.pf-cells b .sgp{color:#0f6e56}.pf-cells b .sgn{color:var(--orange-deep,#c2410c)}
+.pf-acard.solo{padding-bottom:16px}.pf-ach .pf-sgv{align-self:center}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -4006,7 +4007,7 @@ def('pressure',{code:'NG38',name:'Under pressure',note:'L1. How your scoring hol
    vs=S2('Events against practice','Strokes gained a round. Shot-by-shot rounds only.')+T(['','Events','Practice'],[...CATS.map(([k,l])=>row2(l,cA(k),pA(k))),row2('<b>Total</b>',ps.gap.c,ps.gap.p)])}}
   else vs=`<div class="card" style="margin-top:18px"><div class="t1">Events against practice</div><p class="t2" style="margin:4px 0 10px">Opens after ${need} tournament or qualifier rounds and ${need} practice or casual rounds.</p><div class="pf-prog"><span>Competitive</span><i><u style="width:${Math.min(100,comp/need*100)}%"></u></i><b>${Math.min(comp,need)}/${need}</b></div><div class="pf-prog"><span>Practice</span><i><u style="width:${Math.min(100,prac/need*100)}%"></u></i><b>${Math.min(prac,need)}/${need}</b></div></div>`;
   return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}
-  <div class="card pf-acard" style="margin-top:0"><div class="pf-ach"><span class="t1">${P.n} round${P.n>1?'s':''}</span><span class="t3">your average hole ${pm2(av)} to par</span></div><div class="pf-cells c2"><div><b>${cmpC(P.first,av)}</b><span>first hole</span></div><div><b>${cmpC(P.close,av)}</b><span>closing three holes</span></div><div><b>${pct(P.bb)}</b><span>par or better after a bogey</span></div><div><b>${P.runs.toFixed(1)}</b><span>bogey runs a round</span></div></div></div>
+  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-ach"><span class="t1">${P.n} round${P.n>1?'s':''}</span><span class="t3">your average hole ${pm2(av)} to par</span></div><div class="pf-cells c2"><div><b>${cmpC(P.first,av)}</b><span>first hole</span></div><div><b>${cmpC(P.close,av)}</b><span>closing three holes</span></div><div><b>${pct(P.bb)}</b><span>par or better after a bogey</span></div><div><b>${P.runs.toFixed(1)}</b><span>bogey runs a round</span></div></div></div>
   ${S2('Starting','Score to par a hole. Green or orange against your average hole.')}${T(['','To par','Holes'],[['First hole',cmpC(P.first,av),P.n],['Holes 1–3',cmpC(P.open,av),P.n*3],['Holes 4–15',cmpC(P.mid,av),P.n*12]])}
   ${P.ftN?T(['First tee shot','Fairways','Drives'],[['Hole 1',pct(P.ft),P.ftN],['Every hole',pct(P.fwAll),'all']]):''}
   ${S2('Finishing')}${T(['','To par','Rounds'],[['Holes 16–18',cmpC(P.close,av),P.n],...(P.finN?[['Final rounds of events',P.fin.toFixed(1),P.finN],['Earlier rounds of events',P.early!=null?P.early.toFixed(1):'–',R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.rd<r.ctx.of).length]]:[])])}
@@ -4403,7 +4404,7 @@ ACT.sgF=(a,arg)=>{if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.
 const toPar=hs=>hs.length?hs.reduce((t,h)=>t+h.s-h.p,0)/hs.length:0;
 const pm2=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
 function pfCard(title,sg,bk,cells,more,go,extra=''){
- return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="${sg>=.05?'sgp':sg<=-.05?'sgn':''}">${sg1(sg)}</b><small>strokes a round vs ${BASE[bk].n.toLowerCase().replace(' handicap','')}</small></span>`}</div>
+ return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="${sg>=.05?'sgp':sg<=-.05?'sgn':''}">${sg1(sg)}</b></span>`}</div>
  <div class="pf-cells">${cells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${extra}<button class="pf-more" ${go}>${more}${CHEV}</button></div>`}
 
 function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),D=inData(sid,bk),n=R.length;
@@ -4423,14 +4424,10 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
   pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'putts a round'],[pr(h=>h.pt>=3),'three-putts a round'],[pc(p36.filter(s=>!s.next).length,p36.length),'holed 4–6 ft']],'Putting stats',goA('sg',{id:'putt',sid}))];
  return `${resume}${sgfBar(a)}${cards.join('')}${pfRoundsCard(a,R,sid)}${pfPressCard(a,R,D,sid)}${pfClubsCard(a,D,bk,sid)}`}
 
-/* Rounds: scoring average by month (scales to years of golf), best, and the trend. No recent-rounds list: one button to all of them. */
-function pfRoundsCard(a,R,sid){const st=R.map(rstat),avg=inMean(st.map(x=>x.score)),M={};R.forEach(r=>{const k=r.d.slice(0,7);(M[k]=M[k]||[]).push(rstat(r).score)});
- const ms=Object.keys(M).sort().slice(-12),vals=ms.map(k=>inMean(M[k])),lo=Math.min(...vals)-1.5,hi=Math.max(...vals)+.5,W=300,Hh=128,bw=Math.min(34,(W-20)/ms.length-8),x=i=>10+(i+.5)*(W-20)/ms.length,y=v=>16+(1-(v-lo)/(hi-lo))*(Hh-52);
- const half=Math.floor(R.length/2),last5=R.slice(-5),prev5=R.slice(-10,-5),d5=prev5.length?inMean(last5.map(r=>rstat(r).score))-inMean(prev5.map(r=>rstat(r).score)):null;
- const chart=`<svg class="pf-mbars" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Scoring average by month">${ms.map((k,i)=>`<rect x="${x(i)-bw/2}" y="${y(vals[i])}" width="${bw}" height="${Hh-36-y(vals[i])}" rx="6" class="${i===ms.length-1?'cur':''}"/><text class="v" x="${x(i)}" y="${y(vals[i])-5}">${vals[i].toFixed(1)}</text><text class="m" x="${x(i)}" y="${Hh-20}">${MON[+k.slice(5)-1]}</text><text class="c" x="${x(i)}" y="${Hh-6}">${M[k].length} rd${M[k].length>1?'s':''}</text>`).join('')}</svg>`;
+/* Rounds: scoring average, best and worst round. No recent-rounds list: one button to all of them. */
+function pfRoundsCard(a,R,sid){const st=R.map(rstat),avg=inMean(st.map(x=>x.score));
  return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">Rounds</span><span class="t3">${R.length} round${R.length>1?'s':''}</span></div>
- <div class="pf-cells"><div><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...st.map(x=>x.score))}</b><span>best round</span></div><div><b class="${d5==null?'':d5<=-.05?'sgp':d5>=.05?'sgn':''}">${d5==null?'–':(d5>0?'+':d5<0?'−':'')+Math.abs(d5).toFixed(1)}</b><span>last 5 vs the 5 before</span></div></div>
- <div class="pf-sub">Scoring average by month</div>${chart}
+ <div class="pf-cells"><div><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...st.map(x=>x.score))}</b><span>best round</span></div><div><b>${Math.max(...st.map(x=>x.score))}</b><span>worst round</span></div></div>
  <button class="pf-more" ${goA('game',{sid,seg:'rounds'})}>All ${R.length} rounds${CHEV}</button></div>`}
 
 /* Under pressure: from the holes of every round, so it never waits on practice rounds to fill up */
@@ -4463,7 +4460,7 @@ def('g.scoring',{code:'NG50s',name:'Scoring',note:'L1. Scoring in depth across t
   const T=(head,rows,cls='c3')=>`<div class="card" style="padding:4px 16px"><div class="in-tbl ${cls} pf-wt">${head.map(h=>`<b>${h}</b>`).join('')}${rows.map(r=>r.map(c=>`<span>${c}</span>`).join('')).join('')}</div></div>`;
   const S2=(t)=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2></div>`;
   return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}
-  <div class="card pf-acard" style="margin-top:0"><div class="pf-cells"><div><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...sc)}</b><span>best · worst ${Math.max(...sc)}</span></div><div><b>±${sd.toFixed(1)}</b><span>round to round</span></div><div><b>${Math.round(H.filter(h=>h.s<=h.p).length/H.length*100)}%</b><span>holes at par or better</span></div><div><b>${Math.round(H.filter(h=>h.s>h.p).length/H.length*100)}%</b><span>bogey or worse</span></div><div><b>${st.filter(x=>x.score<x.par).length} of ${n}</b><span>rounds under par</span></div></div></div>
+  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-cells"><div><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...sc)}</b><span>best · worst ${Math.max(...sc)}</span></div><div><b>±${sd.toFixed(1)}</b><span>round to round</span></div><div><b>${Math.round(H.filter(h=>h.s<=h.p).length/H.length*100)}%</b><span>holes at par or better</span></div><div><b>${Math.round(H.filter(h=>h.s>h.p).length/H.length*100)}%</b><span>bogey or worse</span></div><div><b>${st.filter(x=>x.score<x.par).length} of ${n}</b><span>rounds under par</span></div></div></div>
   ${S2('By par')}${T(['Par','Average','To par'],[3,4,5].map(q=>{const v=par(q);return v?[`Par ${q}s <small class="t3">${v[2]}</small>`,v[0],v[1]]:null}).filter(Boolean))}
   ${S2('How holes end')}${T(['Score','A round','Of holes'],dist.map(([l,a2,p2])=>[l,a2,p2+'%']))}
   ${S2('Front and back')}${T(['Nine','Average'],[['Front nine',nine(0)],['Back nine',nine(1)]],'c2')}
