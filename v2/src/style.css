@@ -1381,3 +1381,8 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-pc .tbd{stroke:#8f877d}.in-pcl i.tbd{border-top-color:#8f877d}
 .pf-at b.disp{font-size:22px;white-space:nowrap}
 .in-pc .tbd{stroke:#8f877d;stroke-opacity:.35;stroke-width:7;stroke-dasharray:none;stroke-linecap:round;stroke-linejoin:round}.in-pcl i.tbd{border-top:6px solid #8f877d59;border-radius:3px}
+.in-tbl.dsp{grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1fr 1.3fr}.in-tbl.dsp>*:nth-child(5n+1){text-align:left}.in-tbl.dsp small{color:var(--muted);font-weight:500;font-size:11px}.in-tbl.dsp .mx{color:var(--orange-deep);font-weight:800}
+.in-tbl.c2{grid-template-columns:minmax(0,1.8fr) 1fr}
+.in-crs{display:flex;align-items:center;gap:6px;text-align:left}.in-crs svg{flex:none;margin-top:6px}
+.pf-seg button{white-space:nowrap}
+.pf-hf b small{font-size:.7em}

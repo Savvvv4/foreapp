@@ -27,13 +27,14 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Tournament golf: every round has a type (practice, casual, qualifier, tournament) with event, round number and wind, set when adding the round or later in Round details. (Field-adjusted strokes gained is switched off for now.) An All / Competitive / Practice filter applies to all the analysis. Under pressure compares competitive and practice rounds, the first tee, the closing three holes, final rounds, bouncing back, protecting a good round and short putts. The player profile is a shareable page of verified competitive results (the playing marker confirms the scorecard from a WhatsApp link), strokes gained against tour, the numbers and form, with privacy toggles.
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
-- Performance tab (golfer; `v2/src/perf.js`), in place of Swings. One tab for getting better, with three sections (Overview removed 20 Dec 2026). Everything is at most two taps from the tab:
-  - **Rounds:**
-    - **Your focus as a goal:** one skill at its own scale (e.g. "Approach from 100–150 yd · loses 1.3 a round · greens hit 52%, tour 76%"). It shows that number's trend over the last 6 rounds (3-round average), a target halfway to tour with a date (4 weeks per focus), and a status chip (Improving / Flat / Slipping / Target reached). Below that: one Practise button for the right drill, this week's steps as chips, and "Why this" with the costliest shots.
-    - **Your game:** a 1-tap benchmark switch and four areas that open in place. Each shows what we found, a picture (top-down dispersion, greens hit by distance against tour, up and down by lie, holed-by-length curve against tour) and three numbers, with a link to the full area page.
-    - **Your rounds:** score trend and the last 3 rounds, plus course chips that open Course DNA.
-    - **Under pressure:** an 18-hole strip for events.
-    - **Clubs.**
+- Performance tab (golfer; `v2/src/perf.js`), in place of Swings. Three sections: **Strokes gained · Practice · Swings** (Overview and Your focus removed 20 Dec 2026). Everything is at most two taps from the tab:
+  - **Strokes gained:**
+    - Your game: four areas that open in place, each with what we found, a picture (top-down tee shots; greens hit by distance against tour; up and down by lie; holed-by-length curve against tour) and three numbers.
+    - Your rounds: score trend and the last 3 rounds.
+    - Rows for Under pressure and Clubs.
+  - **Benchmark:** a setting, changed only in avatar › My golf › Strokes gained benchmark. The coach keeps the chip on a student's game.
+  - **Dispersion for many rows** (clubs, distance bands): one table with the bigger miss in orange. Under pressure shows a plain first hole / 2–15 / closing three table.
+  - **Course DNA:** opens from the course name on a round report.
   - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.
   - The + button adds a round, starts practice, or analyses or sends a swing.

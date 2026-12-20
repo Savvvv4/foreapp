@@ -123,7 +123,7 @@ const prScoreTxt=(d,s)=>`${s}<small>/${prMax(d)}</small>`;
 function prUpNext(sid,a){const P=prS(sid),dow=NOW.getDay(),asg=P.assigned.filter(x=>!P.sessions.some(s=>s.d===x.d&&s.date>=x.date)).pop(),rt=P.routines.find(r=>r.days.includes(dow)),rx=prRx(sid,a);
  if(asg){const d=drill(asg.d);return {ey:`From ${S.coach.first}`,t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:`“${asg.note}”`,go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
  if(rt)return {ey:`Your ${DAYN[dow]} routine`,t:rt.name,m:`${rt.items.length} drills · ${rtMin(rt)} min`,why:rt.items.map(i=>drill(i).n).join(' · '),go:`data-act="prStartRt2" data-arg="${rt.id}"`,open:goA('pr.rt',{id:rt.id,sid})};
- if(rx){const d=rx.list[0];return {ey:'For your focus',t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:prFocusLine(rx,true),go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
+ if(rx){const d=rx.list[0];return {ey:'From your rounds',t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:prFocusLine(rx,true),go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
  return null}
 function prProgressCard(v,sid){const bar=(l,x,c)=>`<div class="pr-pb2"><span>${l}</span><div><i class="${c}" style="width:${x!=null?Math.round(x*100):0}%"></i></div><b>${x!=null?pct(x):'–'}</b></div>`;
  return `<button class="card pr-pc" ${goA('pr.link',{k:v.k,sid})}><span class="pr-pch"><span><b>${v.L.t}</b><span class="t2">${prPlain(v)}</span></span>${CHEV}</span>${bar('Practice',v.P.rate,'p')}${bar('Rounds',v.C.all,'r')}${bar('Tournaments',v.C.comp,'t')}</button>`}
