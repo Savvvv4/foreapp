@@ -33,7 +33,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - Your rounds: score trend and the last 3 rounds.
     - Rows for Under pressure and Clubs.
   - **Benchmark:** a setting, changed only in avatar › My golf › Strokes gained benchmark. The coach keeps the chip on a student's game.
-  - **Dispersion for many rows** (clubs, distance bands): one table with the bigger miss in orange. Under pressure shows a plain first hole / 2–15 / closing three table.
+  - **Dispersion:** plain blocks (left, on target, right, short, long, penalty; on target in green, biggest miss in orange); for many rows (clubs, distance bands) one table with Left · On · Right · Short · Long. Entry records Short and Long as well as Left and Right from the second shot on. Under pressure shows a plain first hole / 2–15 / closing three table.
   - **Course DNA:** opens from the course name on a round report.
   - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.

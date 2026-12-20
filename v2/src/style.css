@@ -1401,3 +1401,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pills.nw.pf-areas{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}.pills.nw.pf-areas::-webkit-scrollbar{display:none}.pf-areas .pill{flex:none}
 .sghero+.card,.sghero+.in-afind{margin-top:12px}
 .pf-blk:first-of-type{border-top:1px solid var(--sep);padding-top:12px}.pf-stats .rcardh+.pf-blk{border-top:0;padding-top:8px}
+.pf-cells.dsp div.on{background:rgba(29,158,117,.16)}.pf-cells.dsp div.on b{color:#0f6e56}.pf-cells.dsp div.mx{background:rgba(216,90,48,.16)}.pf-cells.dsp div.mx b{color:var(--orange-deep,#c2410c)}
+.in-tbl.dsp6{grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr))}.in-tbl.dsp6>*{font-size:13px}.in-tbl.dsp6>*:nth-child(6n+1){text-align:left}.in-tbl.dsp6 small{color:var(--muted);font-weight:500;font-size:11px}.in-tbl.dsp6 .mx{color:var(--orange-deep);font-weight:800}
+.sx-seg.s4 button{padding:0 8px}
+.in-tbl.dsp6{grid-template-columns:minmax(0,1.9fr) repeat(5,minmax(0,1fr))}.in-tbl.dsp6>*:nth-child(6n+1){white-space:nowrap;overflow:visible}

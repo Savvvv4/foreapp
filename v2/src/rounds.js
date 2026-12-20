@@ -35,7 +35,8 @@ const sxWord=n=>['no','one','two','three','four','five'][n]||String(n);
 const SCN=d=>({'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double','3':'Triple'})[d]||(d>3?'+'+d:'Ace');
 const LIEC={T:'#8D949E',F:'#52C98E',R:'#2F8F5E',S:'#D9C49A',X:'#9A6A48',G:'#8FE0B0'};
 const LIEN={T:'Tee',F:'Fairway',R:'Rough',S:'Sand',X:'Trees',G:'Green'};
-const lieWord=r=>r.lie==='F'?'fairway':r.lie==='R'?(r.side==='L'?'left rough':r.side==='R'?'right rough':'rough'):r.lie==='S'?(r.side==='L'?'left bunker':r.side==='R'?'right bunker':'bunker'):r.lie==='X'?(r.side==='L'?'trees, left':r.side==='R'?'trees, right':'trees'):r.lie==='T'?'tee':'green';
+const sideW=s=>s==='L'?'left':s==='R'?'right':s==='SH'?'short':s==='LG'?'long':'';
+const lieWord=r=>r.lie==='F'?'fairway':r.lie==='R'?(r.side==='L'||r.side==='R'?sideW(r.side)+' rough':r.side?'rough, '+sideW(r.side):'rough'):r.lie==='S'?(r.side==='L'||r.side==='R'?sideW(r.side)+' bunker':r.side?'bunker, '+sideW(r.side):'bunker'):r.lie==='X'?(r.side?'trees, '+sideW(r.side):'trees'):r.lie==='T'?'tee':'green';
 const isSbs=r=>!!(r&&r.sbs);
 const BAND={app:[[30,100,'30–100 yd'],[100,150,'100–150 yd'],[150,200,'150–200 yd'],[200,999,'200 yd +']],putt:[[0,5,'Up to 5 ft'],[5,15,'6–15 ft'],[15,30,'16–30 ft'],[30,999,'Over 30 ft']]};
 
@@ -51,7 +52,7 @@ function sxSimHole(r,lenY,par,P){const nrm=()=>{let u=0,v=0;while(!u)u=r();while
    if(r()<pg){nl='G';nd=Math.max(3,Math.round(Math.exp(Math.log(d*.2+4)+nrm()*.45)))}else if(r()<.045){pen=1;nl='R';nd=Math.max(15,Math.round(d*.2+10))}else{nl=pick([['R',.55],['S',.28],['F',.17]]);nd=Math.max(4,Math.round(6+Math.abs(nrm())*10+d*.04))}
    if(lie==='X'&&r()<.5){nl=pick([['F',.5],['R',.5]]);nd=Math.max(30,Math.round(d*.45))}}
   else{if(r()<.03)break;if(r()<(lie==='S'?.62*(P.sd||1):lie==='R'?.84:.93)){nl='G';nd=Math.max(2,Math.round((P.cl?1:3)+d*(P.cl||.35)+Math.abs(nrm())*(P.cl?2.5:5)))}else{nl=lie==='S'?pick([['S',.5],['R',.5]]):'R';nd=Math.max(3,Math.round(d*.5+2))}}
-  cur.pen=pen;cur={lie:nl,d:nd,pen:0};if(nl!=='F'&&nl!=='G'){const hh=Math.round(nd*7+d*13+g*31)%100;cur.side=(lie==='T'&&par>3)?(hh<66?'R':'L'):(hh<54?'L':'R')}if(pen&&!cur.side)cur.side='R';pos.push(cur)}
+  cur.pen=pen;cur={lie:nl,d:nd,pen:0};if(nl!=='F'&&nl!=='G'){const hh=Math.round(nd*7+d*13+g*31)%100;cur.side=(lie==='T'&&par>3)?(hh<66?'R':'L'):lie==='T'?(hh<54?'L':'R'):(hh<30?'L':hh<58?'R':hh<84?'SH':'LG')}if(pen&&!cur.side)cur.side='R';pos.push(cur)}
  pos.forEach((p,i)=>{if(p.lie!=='G')p.d=i===0?lenY:Math.max(1,Math.round(p.d/.9144))});return pos}
 function sxHoleFromPos(pos,p){const s=pos.length+pos.reduce((a,x)=>a+(x.pen||0),0),pt=pos.filter(x=>x.lie==='G').length;return {p,s,pt,fw:p>3?(pos[0].pen?'r':pos[1]&&pos[1].lie==='F'?'hit':(pos[1]&&pos[1].side==='L'?'l':'r')):null,pos}}
 function sxSimRound(seed,c,P,d){const r=sxRng(seed);return {id:nid('rd'),course:c.n,d,sbs:true,holes:c.p.map((p,i)=>sxHoleFromPos(sxSimHole(r,c.y[i],p,P),p))}}
@@ -261,7 +262,7 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
  if(fi.k==='lie'){const pv=P[i-1],same=f.penAt.includes(i-1)&&pv&&sxDone(pv);
   return `<div class="sx-q">${sxOrd(i+1)} shot, played from</div>${same?`<button class="sx-wide" data-act="sxSame">↺ Same spot · ${pv.lie==='T'?'tee':lieWord(pv)}, ${pv.d} yd</button>`:''}<div class="sx-g g2 lies">${['F','R','S','X'].map(l=>`<button data-act="sxLie" data-n="${l}" class="${r.lie===l?'on':''}"><i style="background:${LIEC[l]}"></i><b>${LIEN[l]}</b></button>`).join('')}</div>`}
  const u=t==='putt'?'ft':'yd',pr=sxPredict(f,i,c,k),side=t==='swing'&&'RSX'.includes(r.lie||'-');
- return `<div class="sx-q">${t==='tee'?'Hole length':t==='swing'?`${sxOrd(i+1)} shot, yards to the hole`:'Putt length'}${side?`<span class="sx-seg"><button data-act="sxSide" data-n="L" class="${r.side==='L'?'on':''}">Left</button><button data-act="sxSide" data-n="R" class="${r.side==='R'?'on':''}">Right</button></span>`:''}</div>
+ return `<div class="sx-q">${t==='tee'?'Hole length':t==='swing'?`${sxOrd(i+1)} shot, yards to the hole`:'Putt length'}${side?`<span class="sx-seg${i>1?' s4':''}">${(i>1?[['L','Left'],['R','Right'],['SH','Short'],['LG','Long']]:[['L','Left'],['R','Right']]).map(([v,l])=>`<button data-act="sxSide" data-n="${v}" class="${r.side===v?'on':''}">${l}</button>`).join('')}</span>`:''}</div>
   <div class="sx-picks">${e.buf?`<div class="sx-typed"><b>${e.buf}</b> ${u}</div>`:pr.map(v=>`<button data-act="sxPick" data-n="${v}" class="${r.d===v?'on':''}">${v}</button>`).join('')}</div>
   <div class="sx-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="sxKey" data-n="${n}">${n}</button>`).join('')}<button data-act="sxKey" data-n="del" aria-label="Delete">⌫</button><button data-act="sxKey" data-n="0">0</button><button data-act="sxKey" data-n="ok" class="go">${e.buf?'OK':'Next'}</button></div>`}
 def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole reads as a sentence and fills in one blank at a time: score and putts first, then where each shot was played from and how far, then putt lengths. Tap any blank or dot to change it. "Say it" fills a hole by voice (simulated).',
