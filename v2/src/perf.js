@@ -1,6 +1,6 @@
 /* ================= PERFORMANCE TAB (golfer) =================
    One tab for everything about getting better: Strokes gained · Practice · Swings (Overview and Your focus removed 20 Dec 2026).
-   Strokes gained opens on your game, each area opening in place, then your rounds, under pressure and clubs.
+   Strokes gained opens on every number across all rounds, grouped by part of the game (tap one for its page), then your rounds, under pressure and clubs.
    The benchmark is a setting (avatar › My golf), not a control on every page. Everything is at most two taps from the tab.
    Rounds, Practice and Swings reuse the module pages, so a change there shows here too. Anything that used to open
    Your game, Practice or Swings for the golfer now lands on the matching section of this tab; their sub-pages
@@ -11,33 +11,34 @@ const pfTpl=document.createElement('div');
 /* take the body of a module page: everything inside its scrolling .pad, minus the parts the tab already provides */
 function pfBody(id,p,f,strip,a){pfTpl.innerHTML=SCREENS[id].render(a,p,f);const el=pfTpl.querySelector('.scroll-y .pad')||pfTpl.querySelector('.scroll-y');if(!el)return '';
  (strip||[]).forEach(sel=>el.querySelectorAll(sel).forEach(x=>x.remove()));return el}
-/* each area, opened in place: what we found, a picture and three numbers */
-const pfHcW=h=>{const l=hcL(h);return l==='Tour'?'a tour pro':/^\+/.test(l)?'a '+l:'a '+l+' handicap'};
-function pfArea(D,k){const n=D.n,sh=D.shots,tot=ss=>ss.reduce((t,s)=>t+s.sg,0),pc=(a,b)=>b?Math.round(a/b*100):0;let tiles=[],vis='';
- if(k==='ott'){const dr=sh.filter(s=>s.cat==='ott'),dd=dr.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d);vis=inTarget(tSide(dr,s=>s.next&&s.next.lie==='F','Fairway'));tiles=[[dd.length?Math.round(inMean(dd))+' yd':'–','average drive'],[pc(dr.filter(s=>s.next&&s.next.lie==='F'&&!s.pen).length,dr.length)+'%','fairways'],[(dr.filter(s=>s.pen).length/n).toFixed(1),'penalties a round']]}
- if(k==='app'){const sw=sh.filter(s=>s.cat==='app'),g=sw.filter(s=>s.next&&s.next.lie==='G');vis=`<div class="in-ladder sm">${BAND.app.map(([lo,hi,l])=>{const ss=sw.filter(s=>s.d>lo&&s.d<=hi);return ss.length?inMeter(l,ss.filter(s=>s.next&&s.next.lie==='G').length/ss.length*100,APP_TOUR[l]):''}).join('')}<p class="t3" style="margin:4px 0 0">Greens hit by distance. The line is tour.</p></div>`;tiles=[[pc(g.length,sw.length)+'%','greens hit'],[g.length?Math.round(inMean(g.map(s=>s.next.d)))+' ft':'–','proximity'],[sg1(tot(sw)/n),'a round']]}
- if(k==='arg'){const grp={};sh.forEach(s=>{const q=s.ri+'-'+s.hole;(grp[q]=grp[q]||[]).push(s)});const ud=[];Object.values(grp).forEach(ss=>{const j=ss.findIndex(s=>s.cat==='arg');if(j>=0)ud.push({lie:ss[j].lie,left:ss.length-j,leave:ss[j].next&&ss[j].next.lie==='G'?ss[j].next.d:null})});
-  const by=L=>{const u=ud.filter(x=>x.lie===L);return u.length?pc(u.filter(x=>x.left<=2).length,u.length):null},lv=ud.filter(x=>x.leave!=null);
-  vis=`<div class="in-ladder sm">${[['F','From the fairway',65],['R','From the rough',50],['S','From sand',50]].map(([L,l,t])=>by(L)==null?'':inMeter(l,by(L),t)).join('')}<p class="t3" style="margin:4px 0 0">Up and down. The line is tour.</p></div>`;tiles=[[pc(ud.filter(u=>u.left<=2).length,ud.length)+'%','up and down'],[lv.length?Math.round(inMean(lv.map(x=>x.leave)))+' ft':'–','left to putt'],[sg1(tot(sh.filter(s=>s.cat==='arg'))/n),'a round']]}
- if(k==='putt'){const pt=sh.filter(s=>s.lie==='G'),holes=D.R.flatMap(r=>r.holes).filter(h=>h.pt>0);vis=inPuttCurve(pt,true);tiles=[[(holes.reduce((t,h)=>t+h.pt,0)/n).toFixed(1),'putts a round'],[pc(holes.filter(h=>h.pt>=3).length,holes.length)+'%','three-putts'],[pc(pt.filter(s=>s.d>3&&s.d<=6&&!s.next).length,pt.filter(s=>s.d>3&&s.d<=6).length)+'%','holed 4–6 ft']]}
- return {tiles,vis}}
-function pfGame(a,f,D){const sid='sk',bk=rbase(a,sid),ov=sxEquiv(D.shots,null),rows=CATS.map(([k,l])=>[k,l,inMean(D.per.map(p=>p.res.cats[k])),sxEquiv(D.shots,k)]),M=Math.max(.8,...rows.map(r=>Math.abs(r[2])));
- return `<div class="card pf-game"><div class="rcardh"><span class="t1">Strokes a round</span><span class="t3">vs ${BASE[bk].n.toLowerCase()}</span></div>
- ${rows.map(([k,l,v,h])=>{const op=f.open===k;let body='';if(op){const fd=areaFindData(D,k),A=pfArea(D,k);
-   body=`<div class="pf-ao"><p class="pf-al">Plays like ${pfHcW(h)}${fd?`. <b>${fd[1]}</b>`:''}</p>${A.vis}<div class="in-rstats pf-at">${A.tiles.map(([v2,l2])=>`<div><b class="disp">${v2}</b><span>${l2}</span></div>`).join('')}</div><button class="pf-all" ${goA('sg',{id:k,sid})}>Everything on ${l.toLowerCase()}${CHEV}</button></div>`}
-  return `<button class="in-gr pf-gr ${op?'op':''}" data-set="open=${op?'':k}" aria-expanded="${op}"><span class="t2">${l}</span><span class="tr"><i class="${v>=0?'p':'n'}" style="width:${(Math.abs(v)/M*50).toFixed(1)}%;${v>=0?'left:50%':'right:50%'}"></i><u></u></span><b class="${v>=0?'sgp':'sgn'}">${sg1(v)}</b><span class="pf-cv ${op?'up':''}">${ic('chev',14,2.4)}</span></button>${body}`}).join('')}
- <p class="t3" style="margin:10px 0 0">Overall you play like <b style="color:var(--ink)">${pfHcW(ov)}</b>. ${D.n} shot-by-shot rounds. Tap a part of the game to open it.</p></div>`}
+/* every number across all your rounds, on the tab, grouped by part of the game. Tap a part for its full page. */
+function pfStats(a,D){const sid='sk',R=rds(sid),bk=rbase(a,sid),n=R.length,H=R.flatMap(r=>r.holes),st=R.map(rstat),sum=k=>st.reduce((t,x)=>t+x[k],0),pc=(x,y)=>y?Math.round(x/y*100)+'%':'–',pr=fn=>(H.filter(fn).length/n).toFixed(1);
+ const g=sgAvg(sid,bk,n),sh=D.n?D.shots:[],sc=st.map(x=>x.score),par=q=>{const h=H.filter(x=>x.p===q);return h.length?(h.reduce((t,x)=>t+x.s,0)/h.length).toFixed(2):'–'};
+ const tee=sh.filter(s=>s.cat==='ott'),dd=tee.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),app=sh.filter(s=>s.cat==='app'),on=app.filter(s=>s.next&&s.next.lie==='G');
+ const grp={};sh.forEach(s=>{const q=s.ri+'-'+s.hole;(grp[q]=grp[q]||[]).push(s)});const ud=[];Object.values(grp).forEach(ss=>{const j=ss.findIndex(s=>s.cat==='arg');if(j>=0)ud.push({lie:ss[j].lie,ok:ss.length-j<=2})});const sand=ud.filter(u=>u.lie==='S');
+ const pt=sh.filter(s=>s.lie==='G'),p36=pt.filter(s=>s.d>3&&s.d<=6);
+ const cells=xs=>`<div class="pf-cells">${xs.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+ const M=Math.max(.8,...CATS.map(([k])=>Math.abs(g[k])));
+ const head=(k,l)=>{const v=g[k];return `<button class="pf-ah" ${goA('sg',{id:k,sid})}><span class="t1">${l}</span><span class="tr"><i class="${v>=0?'p':'n'}" style="width:${(Math.abs(v)/M*50).toFixed(1)}%;${v>=0?'left:50%':'right:50%'}"></i><u></u></span><b class="${v>=.05?'sgp':v<=-.05?'sgn':''}">${sg1(v)}</b>${CHEV}</button>`};
+ const blocks=[
+  ['ott','Off the tee',[[dd.length?Math.round(inMean(dd))+' yd':'–','average drive'],[pc(sum('fwH'),sum('fwN')),'fairways'],[D.n?(tee.filter(s=>s.pen).length/D.n).toFixed(1):'–','penalties a round']]],
+  ['app','Approach',[[pc(sum('gir'),H.length),'greens hit'],[(sum('gir')/n).toFixed(1),'greens a round'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','proximity']]],
+  ['arg','Short game',[[pc(sum('saved'),sum('miss')),'scrambling'],[pc(ud.filter(u=>u.ok).length,ud.length),'up and down'],[pc(sand.filter(u=>u.ok).length,sand.length),'sand saves']]],
+  ['putt','Putting',[[(sum('putts')/n).toFixed(1),'putts a round'],[pr(h=>h.pt>=3),'three-putts a round'],[pc(p36.filter(s=>!s.next).length,p36.length),'holed 4–6 ft']]]];
+ return `<div class="card pf-stats"><div class="rcardh"><span class="t1">All ${n} rounds</span><span class="t3">strokes gained vs ${BASE[bk].n.toLowerCase()}</span></div>
+  <div class="pf-blk"><div class="pf-ah st"><span class="t1">Scoring</span></div>${cells([[inMean(sc).toFixed(1),'scoring average'],[Math.min(...sc),'best round'],[st.filter(x=>x.score<x.par).length+' of '+n,'under par'],[pr(h=>h.s<h.p),'birdies a round'],[pr(h=>h.s===h.p+1),'bogeys a round'],[pr(h=>h.s>=h.p+2),'doubles+ a round'],[par(3),'par 3s'],[par(4),'par 4s'],[par(5),'par 5s']])}</div>
+  ${blocks.map(([k,l,xs])=>`<div class="pf-blk">${head(k,l)}${cells(xs)}</div>`).join('')}</div>`}
 
 /* Strokes gained: your game → your rounds → under pressure → clubs. Two taps to anything. */
 function pfRounds(a,f){const sid='sk',R=rds(sid),bk=rbase(a,sid),D=inData(sid,bk);
  const H=(t,right='')=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2>${right}</div>`;
  const resume=S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:'';
  if(!R.length)return resume+`<div class="card" style="text-align:center;padding:26px 20px"><span class="ico g" style="margin:0 auto 12px;width:56px;height:56px;border-radius:18px">${ic('flag',24,2)}</span><div class="disp" style="font-size:28px">Log a round to see where you gain and lose shots</div><button class="btn w" style="margin-top:16px" data-go="g.addRound">${ic('plus',18,2.2)}Add a round</button></div>`;
- const L6=R.slice(-6),hs=R.flatMap(r=>r.holes),pr=fn=>(hs.filter(fn).length/R.length).toFixed(1);
- const trend=`<div class="card" style="padding:12px">${lineChart(L6.map(r=>rstat(r).score),L6.map(r=>r.d),v=>String(v),'Score by round',{avg:inMean(R.slice(-10).map(r=>rstat(r).score))})}<div class="in-scl"><span><b>${pr(h=>h.s<h.p)}</b> birdies</span><span><b>${pr(h=>h.s===h.p)}</b> pars</span><span><b>${pr(h=>h.s===h.p+1)}</b> bogeys</span><span><b>${pr(h=>h.s>=h.p+2)}</b> doubles+</span><span class="t3">a round</span></div></div>`;
+ const L6=R.slice(-6);
+ const trend=`<div class="card" style="padding:12px">${lineChart(L6.map(r=>rstat(r).score),L6.map(r=>r.d),v=>String(v),'Score by round',{avg:inMean(R.map(r=>rstat(r).score))})}</div>`;
  const P=pressureData(sid,bk),cl=P&&P.close,gap=P&&P.gap;
  const tools=`<div class="card tight" style="margin-top:12px">${row(`<span class="ico o">${ic('clock',18,2)}</span>`,'Under pressure',gap?`${gap.c-gap.p>=0?'+':'−'}${Math.abs(gap.c-gap.p).toFixed(1)} a round in events against practice`:cl?`Closing holes ${sg1(cl.c)} a hole`:'Mark a round as a tournament to start',CHEV,goA('pressure',{sid}))}${D.per.some(x=>x.r.detail==='tour')?row(`<span class="ico">${ic('flag',18,2)}</span>`,'Clubs','Every club: strokes gained and dispersion',CHEV,goA('clubs',{sid})):''}</div>`;
- return `${resume}${D.n?pfGame(a,f,D).replace('class="card pf-game"','class="card pf-game" style="margin-top:0"'):''}
+ return `${resume}${pfStats(a,D)}
   ${H('Your rounds',`<button class="in-link" ${goA('game',{sid,seg:'rounds'})}>All ${R.length}</button>`)}${trend}
   <div class="card tight" style="margin-top:10px">${R.slice(-3).reverse().map(r=>roundRow(r,sid)).join('')}</div>
   ${tools}`}
@@ -50,7 +51,7 @@ function pfPractice(a){const sid='sk',P=prS(sid),el=pfBody('pr.hub',{sid},{seg:'
 function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '';
  return el.innerHTML}
 
-def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root. Strokes gained (your game, each area opening in place; your rounds; under pressure; clubs), Practice (today, drills, routines, progress), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
+def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root. Strokes gained (all-round stats by part of the game, each opening its page; your rounds; under pressure; clubs), Practice (today, drills, routines, progress), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
  init:p=>({seg:[p.seg,S.perfSeg].find(x=>x&&x!=='over')||'rounds'}),
  render(a,p,f){S.perfSeg=f.seg;if(f.seg==='over')f.seg='rounds';const body=f.seg==='practice'?pfPractice(a):f.seg==='swings'?pfSwings(a):pfRounds(a,f);
   return SB()+SCROLL(H0('Performance','',`<button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button>`)+`<div class="pad"><div class="seg pf-seg">${PERF_SEGS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}">${l}</button>`).join('')}</div><div class="pf-body" style="margin-top:14px">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});

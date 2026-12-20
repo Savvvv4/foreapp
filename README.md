@@ -29,7 +29,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
 - Performance tab (golfer; `v2/src/perf.js`), in place of Swings. Three sections: **Strokes gained · Practice · Swings** (Overview and Your focus removed 20 Dec 2026). Everything is at most two taps from the tab:
   - **Strokes gained:**
-    - Your game: four areas that open in place, each with what we found, a picture (top-down tee shots; greens hit by distance against tour; up and down by lie; holed-by-length curve against tour) and three numbers.
+    - All rounds: every number across all rounds on the tab. Scoring (average, best, under par, birdies, bogeys, doubles+, par 3/4/5 averages), then each part of the game with its strokes gained bar and three numbers. Tap a part to open its full page (one tap).
     - Your rounds: score trend and the last 3 rounds.
     - Rows for Under pressure and Clubs.
   - **Benchmark:** a setting, changed only in avatar › My golf › Strokes gained benchmark. The coach keeps the chip on a student's game.
