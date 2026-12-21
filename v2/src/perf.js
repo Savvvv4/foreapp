@@ -58,7 +58,7 @@ function statCells(cells,bk){const odd=cells.length%2===1;
    if(!meta&&x!=null){const gap=x-ref;m=`${BSHORT[bk]} ${refFmt(id,ref)}<em class="t-${tn}">${Math.abs(gap)<(REFU[id]?.5:.05)?'level':refFmt(id,gap,true)+(REFU[id]==='%'?(Math.round(Math.abs(gap))===1?' pt':' pts'):'')}</em>`}}
   return `<div class="pf-st ${odd&&i===0?'wide':''} ${tn?'t-'+tn:''}"><span class="l">${l}</span><b>${v}</b>${m?`<span class="m">${m}</span>`:''}<i></i></div>`}).join('')}</div>`}
 function pfCard(title,sg,bk,cells,more,go,extra=''){
- return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="t-${T3(sgTone(sg))}">${sg1(sg)}</b><small>strokes gained</small></span>`}</div>
+ return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="t-${T3(sgTone(sg))}">${sg1(sg)}</b></span>`}</div>
  ${statCells(cells,bk)}${extra}<button class="pf-more" ${go}>${more}${CHEV}</button></div>`}
 
 function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),D=inData(sid,bk),n=R.length;
