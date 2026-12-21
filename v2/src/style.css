@@ -1439,3 +1439,11 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pf-fline{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:0 10px;margin:0 0 10px -2px;border-radius:999px;background:var(--fill2,#efece7);font-size:13px;font-weight:700;color:var(--muted)}
 .pf-fline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-fline.on{background:var(--ink);color:#fff}
 .pf-h0{gap:12px}.pf-tsw .t{font-size:30px}.pf-tchev{transform:rotate(90deg)}.pf-tchev.up{transform:rotate(-90deg)}
+/* ---- tones (21 Dec 2026): better / level / a little worse / worse than the benchmark ---- */
+.pf-cells div.tn.g2{background:rgba(29,158,117,.17)}.pf-cells div.tn.g2 b{color:#0b6a50}
+.pf-cells div.tn.g1{background:rgba(120,176,60,.16)}.pf-cells div.tn.g1 b{color:#3d6e12}
+.pf-cells div.tn.y{background:rgba(239,169,39,.2)}.pf-cells div.tn.y b{color:#8a5600}
+.pf-cells div.tn.r{background:rgba(226,75,74,.15)}.pf-cells div.tn.r b{color:#a32d2d}
+.pf-sgv b.tn.g2{color:#0b6a50}.pf-sgv b.tn.g1{color:#3d6e12}.pf-sgv b.tn.y{color:#b07000}.pf-sgv b.tn.r{color:#c0392b}
+.pf-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-2px 2px 4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.pf-key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}.pf-key i.g2{background:#1d9e75}.pf-key i.g1{background:#8cc152}.pf-key i.y{background:#efa927}.pf-key i.r{background:#e24b4a}.pf-key em{font-style:normal}

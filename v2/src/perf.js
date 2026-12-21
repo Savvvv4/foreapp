@@ -25,7 +25,7 @@ function sgfApply(R){const F=sgF();let X=R;
  return X}
 const sgfLabel=(L,v)=>L.find(x=>x[0]===v)[1];
 function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),on=F.t!=='all'||F.d!=='all';
- return `<button class="pf-fline ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${ic('sliders',14,2.4)}<span>${F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive')} · ${sgfLabel(SGF_D,F.d)} · vs ${BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro')}</span>${ic('chev',12,2.8)}</button>`}
+ return `<button class="pf-fline ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${ic('sliders',14,2.4)}<span>${F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive')} · ${sgfLabel(SGF_D,F.d)} · vs ${BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro')}</span>${ic('chev',12,2.8)}</button>`+`<div class="pf-key"><span><i class="g2"></i>better</span><span><i class="g1"></i>level</span><span><i class="y"></i>a little worse</span><span><i class="r"></i>worse</span><em>than ${BASE[bk].n.toLowerCase()}</em></div>`}
 def('sgf',{lvl:'sheet',short:true,code:'NG50f',name:'Filters',note:'L2. Strokes gained filters: round type, dates and who you are compared with. Everything on the Strokes gained tab and the pages it opens follows them.',
  render(a,p){const F=sgF(),sid=p.sid||'sk',pills=(k,L)=>`<div class="pills pf-fp">${L.map(([v,l])=>`<button class="pill sm ${F[k]===v?'on':''}" data-act="sgF" data-arg="${k}:${v}">${l}</button>`).join('')}</div>`;
   return SHEET('Filters',`<div class="lbl" style="margin-top:0">Round type</div>${pills('t',SGF_T)}<div class="lbl">Dates</div>${pills('d',SGF_D)}<div class="lbl">Compare with</div>${baseSeg(a,sid)}<p class="t3" style="margin:10px 4px 0">${sgfApply(rds(sid)).length} of ${rds(sid).length} rounds match.</p>`,`<div style="display:flex;gap:10px"><button class="btn w ghost" data-act="sgF" data-arg="reset">Reset</button><button class="btn w" data-back>Done</button></div>`)}});
@@ -34,9 +34,21 @@ ACT.sgF=(a,arg)=>{if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.
 /* hole-level helpers: every round has scores, so these work for score-only rounds too */
 const toPar=hs=>hs.length?hs.reduce((t,h)=>t+h.s-h.p,0)/hs.length:0;
 const pm2=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+/* colour every number against the benchmark. Reference values by level (tour, +4, scratch, 5, 10): fairways, greens, scrambling
+   and putts come from BASE; the rest are approximate averages from tour and amateur shot data. dir 1 = higher is better. */
+const REF={toPar:[[-1.5,0,1.5,6,11],-1],birdies:[[3.8,3.2,2.3,1.3,0.8],1],bogeys:[[2.7,3.1,4,6,7.5],-1],doubles:[[.3,.4,.7,1.6,2.6],-1],
+ drive:[[295,285,265,250,235],1],fw:[BK_ORDER.map(b=>BASE[b].fw*100),1],pen:[[.2,.3,.5,.8,1.1],-1],gir:[BK_ORDER.map(b=>BASE[b].gir*100),1],girN:[BK_ORDER.map(b=>BASE[b].gir*18),1],prox:[[27,28,30,33,36],-1],
+ scr:[BK_ORDER.map(b=>BASE[b].scr*100),1],ud:[[60,56,50,42,33],1],sand:[[50,45,40,30,20],1],putts:[BK_ORDER.map(b=>BASE[b].putts),-1],three:[[.5,.6,.9,1.4,1.9],-1],p46:[[78,75,70,62,56],1],
+ parOrBetter:[[85,82,75,63,52],1],bogeyPlus:[[15,18,25,37,48],-1]};
+const numOf=v=>{const x=parseFloat(String(v).replace('−','-').replace(/[^0-9.\-]/g,''));return isNaN(x)?null:x};
+/* g2 clearly better than the benchmark, g1 about level, y worse but better than two levels below, r worse than two levels below */
+function tone(id,v,bk){const R=REF[id];if(!R||v==null)return '';const [L,dir]=R,i=Math.max(0,BK_ORDER.indexOf(bk)),ref=L[i],ext=k=>k<=4?L[k]:L[4]+(L[4]-L[3])*(k-4),step=Math.abs(ext(i+2)-ref)||1,d=(v-ref)*dir;
+ return d>=.25*step?'g2':d>=-.15*step?'g1':d>-step?'y':'r'}
+const sgTone=v=>v==null?'':v>=.3?'g2':v>=-.2?'g1':v>-1?'y':'r';
+const relTone=(v,base)=>{const d=v-base;return d<=-.05?'g2':d<.05?'g1':d<.15?'y':'r'};
 function pfCard(title,sg,bk,cells,more,go,extra=''){
- return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="${sg>=.05?'sgp':sg<=-.05?'sgn':''}">${sg1(sg)}</b></span>`}</div>
- <div class="pf-cells">${cells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${extra}<button class="pf-more" ${go}>${more}${CHEV}</button></div>`}
+ return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">${title}</span>${sg==null?'':`<span class="pf-sgv"><b class="tn ${sgTone(sg)}">${sg1(sg)}</b></span>`}</div>
+ <div class="pf-cells">${cells.map(([v,l,id,raw])=>`<div class="${id?'tn '+tone(id,raw!=null?raw:numOf(v),bk):''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>${extra}<button class="pf-more" ${go}>${more}${CHEV}</button></div>`}
 
 function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),D=inData(sid,bk),n=R.length;
  const resume=S.se?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;box-shadow:inset 0 0 0 2px var(--orange)" data-go="g.se"><span class="ico o">${ic('flag',20,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Finish your round</span><span class="t2" style="display:block">${esc(S.se.c.n)}, hole ${S.se.h+1}</span></span>${CHEV}</button>`:'';
@@ -48,11 +60,11 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
  const grp={};sh.forEach(s=>{const q=s.ri+'-'+s.hole;(grp[q]=grp[q]||[]).push(s)});const ud=[];Object.values(grp).forEach(ss=>{const j=ss.findIndex(s=>s.cat==='arg');if(j>=0)ud.push({lie:ss[j].lie,ok:ss.length-j<=2})});const sand=ud.filter(u=>u.lie==='S');
  const p36=sh.filter(s=>s.lie==='G'&&s.d>3&&s.d<=6),tot=g?g.ott+g.app+g.arg+g.putt:null;
  const cards=[
-  pfCard('Scoring',tot,bk,[[avg.toFixed(1),'scoring average'],[(ap>=0?'+':'−')+Math.abs(ap).toFixed(1),'to par a round'],[Math.min(...sc),'best round'],[pr(h=>h.s<h.p),'birdies a round'],[pr(h=>h.s===h.p+1),'bogeys a round'],[pr(h=>h.s>=h.p+2),'doubles+ a round']],'Scoring stats',goA('g.scoring',{sid})),
-  pfCard('Off the tee',g&&g.ott,bk,[[dd.length?Math.round(inMean(dd))+' yd':'–','average drive'],[pc(sum('fwH'),sum('fwN')),'fairways'],[D.n?(tee.filter(s=>s.pen).length/D.n).toFixed(1):'–','penalties a round']],'Tee shot stats',goA('sg',{id:'ott',sid})),
-  pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'greens hit'],[(sum('gir')/n).toFixed(1),'greens a round'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','proximity']],'Approach stats',goA('sg',{id:'app',sid})),
-  pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'scrambling'],[pc(ud.filter(u=>u.ok).length,ud.length),'up and down'],[pc(sand.filter(u=>u.ok).length,sand.length),'sand saves']],'Greenside stats',goA('sg',{id:'arg',sid})),
-  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'putts a round'],[pr(h=>h.pt>=3),'three-putts a round'],[pc(p36.filter(s=>!s.next).length,p36.length),'holed 4–6 ft']],'Putting stats',goA('sg',{id:'putt',sid}))];
+  pfCard('Scoring',tot,bk,[[avg.toFixed(1),'scoring average','toPar',ap],[(ap>=0?'+':'−')+Math.abs(ap).toFixed(1),'to par a round','toPar',ap],[Math.min(...sc),'best round'],[pr(h=>h.s<h.p),'birdies a round','birdies'],[pr(h=>h.s===h.p+1),'bogeys a round','bogeys'],[pr(h=>h.s>=h.p+2),'doubles+ a round','doubles']],'Scoring stats',goA('g.scoring',{sid})),
+  pfCard('Off the tee',g&&g.ott,bk,[[dd.length?Math.round(inMean(dd))+' yd':'–','average drive','drive'],[pc(sum('fwH'),sum('fwN')),'fairways','fw'],[D.n?(tee.filter(s=>s.pen).length/D.n).toFixed(1):'–','penalties a round','pen']],'Tee shot stats',goA('sg',{id:'ott',sid})),
+  pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'greens hit','gir'],[(sum('gir')/n).toFixed(1),'greens a round','girN'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','proximity','prox']],'Approach stats',goA('sg',{id:'app',sid})),
+  pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'scrambling','scr'],[pc(ud.filter(u=>u.ok).length,ud.length),'up and down','ud'],[pc(sand.filter(u=>u.ok).length,sand.length),'sand saves','sand']],'Greenside stats',goA('sg',{id:'arg',sid})),
+  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'putts a round','putts'],[pr(h=>h.pt>=3),'three-putts a round','three'],[pc(p36.filter(s=>!s.next).length,p36.length),'holed 4–6 ft','p46']],'Putting stats',goA('sg',{id:'putt',sid}))];
  return `${resume}${sgfBar(a)}${cards.join('')}${pfRoundsCard(a,R,sid)}${pfPressCard(a,R,D,sid)}${pfClubsCard(a,D,bk,sid)}`}
 
 /* Rounds: scoring average, best and worst round. No recent-rounds list: one button to all of them. */
@@ -71,9 +83,9 @@ function pressStats(R,D){const RH=R.map(r=>r.holes),H=RH.flat(),av=toPar(H),hs=i
   good:good.length,goodBack:good.length?back(good):null,allBack:back(RH.filter(h=>h.length===18)),
   fin:fin.length?inMean(fin.map(r=>rstat(r).score)):null,finN:fin.length,early:early.length?inMean(early.map(r=>rstat(r).score)):null,
   sp:pc(pt),spN:pt.length,spClose:pc(pt.filter(s=>s.hole>=15)),spCloseN:pt.filter(s=>s.hole>=15).length,ft:fw(firstT),ftN:firstT.length,fwAll:fw(allT)}}
-function pfPressCard(a,R,D,sid){const P=pressStats(R,D),cmp=(v,base)=>`<em class="${v-base<=-.03?'sgp':v-base>=.03?'sgn':''}">${pm2(v)}</em>`;
+function pfPressCard(a,R,D,sid){const P=pressStats(R,D),cmp=(v,base)=>pm2(v);
  return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">Under pressure</span><span class="t3">to par a hole</span></div>
- <div class="pf-cells c2"><div><b>${cmp(P.first,P.av)}</b><span>first hole</span></div><div><b>${cmp(P.close,P.av)}</b><span>closing three holes</span></div><div><b>${P.bb==null?'–':Math.round(P.bb*100)+'%'}</b><span>par or better after a bogey</span></div><div><b>${P.runs.toFixed(1)}</b><span>bogey runs a round (2+ in a row)</span></div></div>
+ <div class="pf-cells c2"><div class="tn ${relTone(P.first,P.av)}"><b>${cmp(P.first,P.av)}</b><span>first hole</span></div><div class="tn ${relTone(P.close,P.av)}"><b>${cmp(P.close,P.av)}</b><span>closing three holes</span></div><div><b>${P.bb==null?'–':Math.round(P.bb*100)+'%'}</b><span>par or better after a bogey</span></div><div><b>${P.runs.toFixed(1)}</b><span>bogey runs a round (2+ in a row)</span></div></div>
  <button class="pf-more" ${goA('pressure',{sid})}>Pressure stats${CHEV}</button></div>`}
 
 /* Clubs: the best and costliest club, from rounds logged with clubs */
@@ -91,7 +103,7 @@ def('g.scoring',{code:'NG50s',name:'Scoring',note:'L1. Scoring in depth across t
   const T=(head,rows,cls='c3')=>`<div class="card" style="padding:4px 16px"><div class="in-tbl ${cls} pf-wt">${head.map(h=>`<b>${h}</b>`).join('')}${rows.map(r=>r.map(c=>`<span>${c}</span>`).join('')).join('')}</div></div>`;
   const S2=(t)=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2></div>`;
   return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}
-  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-cells"><div><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...sc)}</b><span>best · worst ${Math.max(...sc)}</span></div><div><b>±${sd.toFixed(1)}</b><span>round to round</span></div><div><b>${Math.round(H.filter(h=>h.s<=h.p).length/H.length*100)}%</b><span>holes at par or better</span></div><div><b>${Math.round(H.filter(h=>h.s>h.p).length/H.length*100)}%</b><span>bogey or worse</span></div><div><b>${st.filter(x=>x.score<x.par).length} of ${n}</b><span>rounds under par</span></div></div></div>
+  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-cells"><div class="tn ${tone('toPar',inMean(st.map(x=>x.score-x.par)),rbase(a,sid))}"><b>${avg.toFixed(1)}</b><span>scoring average</span></div><div><b>${Math.min(...sc)}</b><span>best · worst ${Math.max(...sc)}</span></div><div><b>±${sd.toFixed(1)}</b><span>round to round</span></div><div class="tn ${tone('parOrBetter',H.filter(h=>h.s<=h.p).length/H.length*100,rbase(a,sid))}"><b>${Math.round(H.filter(h=>h.s<=h.p).length/H.length*100)}%</b><span>holes at par or better</span></div><div class="tn ${tone('bogeyPlus',H.filter(h=>h.s>h.p).length/H.length*100,rbase(a,sid))}"><b>${Math.round(H.filter(h=>h.s>h.p).length/H.length*100)}%</b><span>bogey or worse</span></div><div><b>${st.filter(x=>x.score<x.par).length} of ${n}</b><span>rounds under par</span></div></div></div>
   ${S2('By par')}${T(['Par','Average','To par'],[3,4,5].map(q=>{const v=par(q);return v?[`Par ${q}s <small class="t3">${v[2]}</small>`,v[0],v[1]]:null}).filter(Boolean))}
   ${S2('How holes end')}${T(['Score','A round','Of holes'],dist.map(([l,a2,p2])=>[l,a2,p2+'%']))}
   ${S2('Front and back')}${T(['Nine','Average'],[['Front nine',nine(0)],['Back nine',nine(1)]],'c2')}
