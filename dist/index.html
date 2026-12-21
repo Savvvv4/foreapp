@@ -1440,6 +1440,21 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-tbl.c3.pf-wt{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,.9fr)}.in-tbl.pf-wt>*{white-space:normal}
 .pf-cells em{font-size:inherit;font-weight:inherit}.pf-cells b span{font-size:inherit;color:inherit}.pf-cells b .sgp{color:#0f6e56}.pf-cells b .sgn{color:var(--orange-deep,#c2410c)}
 .pf-acard.solo{padding-bottom:16px}.pf-ach .pf-sgv{align-self:center}
+/* ---- Performance header v6 (21 Dec 2026): the title is the section switcher; slim filter line ---- */
+.pf-h0{position:relative;z-index:6;align-items:flex-end}
+.pf-tw{position:relative;min-width:0}
+.pf-tsw{display:flex;align-items:center;gap:6px;text-align:left;padding:0;margin-top:3px}
+.pf-tsw .t{font-size:32px;white-space:nowrap}
+.pf-tchev{display:inline-flex;transition:transform .2s;margin-top:4px}.pf-tchev.up{transform:rotate(180deg)}
+.pf-menu{position:absolute;top:calc(100% + 8px);left:-6px;min-width:220px;background:var(--paper);border-radius:18px;box-shadow:0 12px 32px #0003,0 0 0 1px #0000000d;padding:6px;animation:pfMenu .18s ease-out;z-index:8}
+@keyframes pfMenu{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.pf-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 12px;border-radius:12px;font-size:16px;font-weight:700;text-align:left}
+.pf-menu button.on{background:var(--fill2,#f2efea)}
+.pf-scrim{position:absolute;inset:0;z-index:5}
+.pf-body{margin-top:2px}
+.pf-fline{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:0 10px;margin:0 0 10px -2px;border-radius:999px;background:var(--fill2,#efece7);font-size:13px;font-weight:700;color:var(--muted)}
+.pf-fline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-fline.on{background:var(--ink);color:#fff}
+.pf-h0{gap:12px}.pf-tsw .t{font-size:30px}.pf-tchev{transform:rotate(90deg)}.pf-tchev.up{transform:rotate(-90deg)}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -4543,8 +4558,8 @@ function sgfApply(R){const F=sgF();let X=R;
  else if(F.d!=='all'){const from=F.d==='yr'?new Date(NOW.getFullYear(),0,1):new Date(NOW.getTime()-(F.d==='3m'?91:365)*864e5);X=X.filter(r=>pdate(r.d)>=from)}
  return X}
 const sgfLabel=(L,v)=>L.find(x=>x[0]===v)[1];
-function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),chip=(t,on)=>`<button class="pf-fchip ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${t}${ic('chev',12,2.6)}</button>`;
- return `<div class="pf-fbar">${chip(F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive'),F.t!=='all')}${chip(sgfLabel(SGF_D,F.d),F.d!=='all')}${chip('vs '+BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro'),false)}</div>`}
+function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),on=F.t!=='all'||F.d!=='all';
+ return `<button class="pf-fline ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${ic('sliders',14,2.4)}<span>${F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive')} · ${sgfLabel(SGF_D,F.d)} · vs ${BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro')}</span>${ic('chev',12,2.8)}</button>`}
 def('sgf',{lvl:'sheet',short:true,code:'NG50f',name:'Filters',note:'L2. Strokes gained filters: round type, dates and who you are compared with. Everything on the Strokes gained tab and the pages it opens follows them.',
  render(a,p){const F=sgF(),sid=p.sid||'sk',pills=(k,L)=>`<div class="pills pf-fp">${L.map(([v,l])=>`<button class="pill sm ${F[k]===v?'on':''}" data-act="sgF" data-arg="${k}:${v}">${l}</button>`).join('')}</div>`;
   return SHEET('Filters',`<div class="lbl" style="margin-top:0">Round type</div>${pills('t',SGF_T)}<div class="lbl">Dates</div>${pills('d',SGF_D)}<div class="lbl">Compare with</div>${baseSeg(a,sid)}<p class="t3" style="margin:10px 4px 0">${sgfApply(rds(sid)).length} of ${rds(sid).length} rounds match.</p>`,`<div style="display:flex;gap:10px"><button class="btn w ghost" data-act="sgF" data-arg="reset">Reset</button><button class="btn w" data-back>Done</button></div>`)}});
@@ -4628,8 +4643,13 @@ function pfSwings(a){const el=pfBody('g.swings',{},{},['.h0'],a);if(!el)return '
 def('g.perf',{lvl:'tab',code:'NG50',name:'Performance',note:'L0 tab root. Strokes gained (filters; Scoring, Off the tee, Approach, Greenside and Putting cards; Rounds; Under pressure; Clubs), Practice (today, drills, routines, progress), Swings (video). + adds a round, a practice session or a swing from anywhere in the tab.',
  init:p=>({seg:[p.seg,S.perfSeg].find(x=>x&&x!=='over')||'rounds'}),
  render(a,p,f){S.perfSeg=f.seg;if(f.seg==='over')f.seg='rounds';const body=f.seg==='practice'?pfPractice(a):f.seg==='swings'?pfSwings(a):pfRounds(a,f);
-  return SB()+SCROLL(H0('Performance','',`<button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button>`)+`<div class="pad"><div class="seg pf-seg">${PERF_SEGS.map(([k,l])=>`<button class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}">${l}</button>`).join('')}</div><div class="pf-body" style="margin-top:14px">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});
-ACT.perfSeg=(a,k)=>{if(k==='over')k='rounds';const L=a.stack[0];if(L&&L.id==='g.perf'&&a.stack.length===1){L.f.seg=k;S.perfSeg=k;a.paint(L);const sc=L.el.querySelector('.scroll-y');if(sc)sc.scrollTop=0}else a.open('g.perf',{seg:k})};
+  /* the page title is the switcher: "Strokes gained ⌄" opens a small menu of the three sections, so no row is spent on it */
+  const cur=PERF_SEGS.find(x=>x[0]===f.seg)[1];
+  const head=`<div class="h0 pf-h0"><div class="pf-tw"><div class="eyebrow">Performance</div><button class="pf-tsw" data-set="menu=${f.menu?'false':'true'}" aria-haspopup="menu" aria-expanded="${!!f.menu}"><h1 class="t disp" style="margin:0">${cur}</h1><span class="pf-tchev ${f.menu?'up':''}">${ic('chev',20,2.8)}</span></button>
+   ${f.menu?`<div class="pf-menu" role="menu">${PERF_SEGS.map(([k,l])=>`<button role="menuitemradio" aria-checked="${f.seg===k}" class="${f.seg===k?'on':''}" data-act="perfSeg" data-arg="${k}"><span>${l}</span>${f.seg===k?ic('check',18,2.6):''}</button>`).join('')}</div>`:''}</div>
+   <button class="cbtn pf-add" data-go="g.perfAdd" aria-label="Add">${ic('plus',20,2.4)}</button></div>`;
+  return SB()+SCROLL(head+(f.menu?`<div class="pf-scrim" data-set="menu=false"></div>`:'')+`<div class="pad"><div class="pf-body">${body}</div></div>`)+tabbar('golfer','Performance',gBadges())}});
+ACT.perfSeg=(a,k)=>{if(k==='over')k='rounds';const L=a.stack[0];if(L&&L.id==='g.perf'&&a.stack.length===1){L.f.seg=k;L.f.menu=false;S.perfSeg=k;a.paint(L);const sc=L.el.querySelector('.scroll-y');if(sc)sc.scrollTop=0}else a.open('g.perf',{seg:k})};
 def('g.perfAdd',{lvl:'sheet',short:true,code:'NG50a',name:'Add',note:'L2. One place to start anything: a round, practice, a swing to analyse or a swing for review.',
  render(a){const P=prS('sk'),dow=NOW.getDay(),rt=P.routines.find(r=>r.days.includes(dow));
   return SHEET('Add',`<div class="card tight">${row(`<span class="ico g">${ic('flag',18,2)}</span>`,S.se?'Finish your round':'Add a round',S.se?`${esc(S.se.c.n)}, hole ${S.se.h+1}`:'Score or shot by shot',CHEV,`data-act="perfAddGo" data-arg="${S.se?'g.se':'g.addRound'}"`)}

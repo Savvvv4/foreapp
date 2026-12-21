@@ -1424,3 +1424,18 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-tbl.c3.pf-wt{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,.9fr)}.in-tbl.pf-wt>*{white-space:normal}
 .pf-cells em{font-size:inherit;font-weight:inherit}.pf-cells b span{font-size:inherit;color:inherit}.pf-cells b .sgp{color:#0f6e56}.pf-cells b .sgn{color:var(--orange-deep,#c2410c)}
 .pf-acard.solo{padding-bottom:16px}.pf-ach .pf-sgv{align-self:center}
+/* ---- Performance header v6 (21 Dec 2026): the title is the section switcher; slim filter line ---- */
+.pf-h0{position:relative;z-index:6;align-items:flex-end}
+.pf-tw{position:relative;min-width:0}
+.pf-tsw{display:flex;align-items:center;gap:6px;text-align:left;padding:0;margin-top:3px}
+.pf-tsw .t{font-size:32px;white-space:nowrap}
+.pf-tchev{display:inline-flex;transition:transform .2s;margin-top:4px}.pf-tchev.up{transform:rotate(180deg)}
+.pf-menu{position:absolute;top:calc(100% + 8px);left:-6px;min-width:220px;background:var(--paper);border-radius:18px;box-shadow:0 12px 32px #0003,0 0 0 1px #0000000d;padding:6px;animation:pfMenu .18s ease-out;z-index:8}
+@keyframes pfMenu{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.pf-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 12px;border-radius:12px;font-size:16px;font-weight:700;text-align:left}
+.pf-menu button.on{background:var(--fill2,#f2efea)}
+.pf-scrim{position:absolute;inset:0;z-index:5}
+.pf-body{margin-top:2px}
+.pf-fline{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:0 10px;margin:0 0 10px -2px;border-radius:999px;background:var(--fill2,#efece7);font-size:13px;font-weight:700;color:var(--muted)}
+.pf-fline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-fline.on{background:var(--ink);color:#fff}
+.pf-h0{gap:12px}.pf-tsw .t{font-size:30px}.pf-tchev{transform:rotate(90deg)}.pf-tchev.up{transform:rotate(-90deg)}
