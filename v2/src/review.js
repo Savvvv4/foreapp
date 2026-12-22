@@ -43,11 +43,11 @@ function clubMatch(s,h,r){if(!s.club||s.lie==='G'||s.lie==='T'&&h.p>3||s.d<=45)r
 const shortSided=(s,h)=>{const n=s.next;if(!n||n.lie==='G'||!h.pin||!n.side)return false;const P=h.pin;return (P.s==='L'&&n.side==='L')||(P.s==='R'&&n.side==='R')||(P.d==='F'&&n.side==='SH')||(P.d==='B'&&n.side==='LG')};
 
 /* ---------- the four causes ---------- */
-const CAUSE={plan:['As planned',''],decision:['Decision',['Club','Target','Wind read','Shot choice']],swing:['Swing',['Strike','Start line','Curve','Distance','Speed']],luck:['Luck',['Bad lie','Bad bounce','Gust','Mud ball']],mental:['Mental',['Rushed','Doubted it','Distracted','Nerves']]};
+const CAUSE={plan:['As planned',''],decision:['Decision',['Club','Target','Wind read','Shot choice','Read']],swing:['Swing',['Strike','Start line','Curve','Distance','Speed','Stroke']],luck:['Luck',['Bad lie','Bad bounce','Gust','Mud ball']],mental:['Mental',['Rushed','Doubted it','Distracted','Nerves']]};
 const CAUSE_K=['decision','swing','luck','mental'];
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
 function sugCause(s,h,r){const n=s.next;
- if(s.lie==='G'){if(!n||!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
+ if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Stroke'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
  if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
  if(m){if((m.cls==='under'&&side==='SH')||(m.cls==='over'&&side==='LG'))return ['decision','Club'];

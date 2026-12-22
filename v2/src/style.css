@@ -1593,3 +1593,59 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sv-pick{position:relative;overflow:hidden}.sv-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .sx-seg.w5{display:grid;grid-template-columns:repeat(5,1fr)}.sx-seg.w5 button{display:flex;align-items:center;justify-content:center;padding:0 2px;min-height:36px;font-size:13px}
 .sv-type button{font-size:13.5px;padding:0 4px;white-space:nowrap}.sv-d{flex-wrap:nowrap}
+/* ==== round entry v3 (22 Dec 2026): one panel layout, wheels, cube, quiet selection ==== */
+.sxl .sx-tray{gap:12px;padding:18px 16px 30px;background:var(--paper);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #1b191712,0 -1px 0 #1b19170d}
+.sxl .sx-tray.enter>*{animation:sxIn .26s var(--ios) both}.sxl .sx-tray.enter>*:nth-child(2){animation-delay:.03s}.sxl .sx-tray.enter>*:nth-child(3){animation-delay:.06s}.sxl .sx-tray.enter>*:nth-child(4){animation-delay:.09s}
+@keyframes sxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sx-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 2px}
+.sx-ht{display:flex;flex-direction:column;gap:2px;min-width:0}.sx-ht b{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}.sx-ht span{font-size:13px;font-weight:500;color:var(--muted)}
+.sx-ha{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--fill);font-size:13.5px;font-weight:700;color:var(--ink);transition:transform .12s var(--ios),background .15s}.sx-ha:active{transform:scale(.95)}
+/* tiles */
+.sxl .sx-g{gap:8px}
+.sxl .sx-g button{min-height:64px;border-radius:18px;background:var(--fill);box-shadow:none;transition:transform .12s var(--ios),background .18s,color .18s}
+.sxl .sx-g button:active{transform:scale(.95)}
+.sxl .sx-g button b{font-size:30px}.sxl .sx-g button small{font-size:12px;font-weight:600;color:var(--muted)}
+.sxl .sx-g button.on{background:var(--orange);animation:sxSel .22s var(--ios)}.sxl .sx-g button.on small{color:#3a2a1f}
+@keyframes sxSel{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.sxl .sx-g.putts button{min-height:72px}.sxl .sx-g.putts button b{font-size:34px}
+.sxl .sx-g.putts button.sug{box-shadow:none}
+.sxl .sx-g.lies button{min-height:76px;gap:8px}.sxl .sx-g.lies b{font-size:17px}
+.sx-q2{align-self:flex-start;min-height:34px;padding:0 4px;font-size:14px;font-weight:700;color:var(--muted)}
+/* chips rows */
+.sx-row{display:flex;flex-direction:column;gap:6px}
+.sx-rl{font-size:12px;font-weight:700;color:var(--muted);padding:0 2px}
+.sx-chips{display:flex;gap:6px}
+.sx-chips button{flex:1;min-height:40px;padding:0 6px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:700;color:var(--ink);transition:transform .12s var(--ios),background .18s}
+.sx-chips button:active{transform:scale(.95)}.sx-chips button.on{background:var(--ink);color:#fff}
+/* the wheel */
+.sx-wh{position:relative;margin:0 -16px}
+.sx-whc{position:absolute;left:50%;top:0;bottom:0;width:76px;margin-left:-38px;border-radius:18px;background:var(--orange);pointer-events:none;transition:opacity .2s}
+.sx-whs{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - 38px);-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.sx-whs::-webkit-scrollbar{display:none}
+.sx-wi{flex:0 0 76px;height:72px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--muted2);transition:color .15s,transform .15s}
+.sx-wi b{font-family:var(--disp);font-stretch:72%;font-weight:800;font-size:28px;line-height:1}
+.sx-wi small{font-size:11px;font-weight:600}
+.sx-wi.mid{color:var(--ink);transform:scale(1.08)}.sx-wi.mid small{color:#3a2a1f}
+.sx-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border-radius:16px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;transition:transform .12s var(--ios),opacity .2s}
+.sx-go:active{transform:scale(.97)}.sx-go span{font-weight:800}.sx-go.off{background:var(--fill);color:var(--muted)}
+.sx-go.solid{background:var(--orange);color:var(--ink)}
+/* the pin cube */
+.sx-cube{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sx-cube>span{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.sx-cg{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px);gap:4px;padding:6px;border-radius:20px;background:color-mix(in srgb,var(--green) 26%,var(--paper))}
+.sx-cg button{border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--paper));display:flex;align-items:center;justify-content:center;color:var(--ink);transition:transform .12s var(--ios),background .18s}
+.sx-cg button:active{transform:scale(.93)}
+.sx-cg button i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--green) 55%,var(--paper))}
+.sx-cg button.on{background:var(--orange);animation:sxSel .22s var(--ios)}
+/* typing */
+.sxl .sx-typed{display:flex;align-items:baseline;justify-content:center;gap:6px;min-height:52px}.sxl .sx-typed b{font-size:44px}
+.sxl .sx-pad button{height:50px;border-radius:14px;background:var(--fill)}
+/* hole summary */
+.sxl .sx-sum{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0 4px}.sxl .sx-sum .disp{font-size:52px;line-height:1}.sxl .sx-sum>span:last-child{font-size:13.5px;color:var(--muted)}
+/* the sentence */
+.sxl .sx-story{padding:8px 22px 18px}
+.sxl .sx-st{font-size:18px;padding:7px 0}
+.sxl .sx-st.lead{font-size:26px;padding:2px 0 12px}
+.sxl .sx-bl{border-bottom-width:2px}.sxl .sx-bl.on{border-radius:8px}
+.sx-chips button{display:flex;align-items:center;justify-content:center;text-align:center}
+.sx-nw,.sx-bl{white-space:nowrap}
