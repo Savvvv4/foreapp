@@ -1588,3 +1588,8 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ar-mode.on .ar-mr{box-shadow:inset 0 0 0 2px var(--ink)}.ar-mode.on .ar-mr i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
 .ar-mt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ar-mt b{font-size:16px;font-weight:800}.ar-mt em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
 .ar-md{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+/* ---- save sheet (22 Dec 2026) ---- */
+.sv-d{flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.sv-pick{position:relative;overflow:hidden}.sv-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.sx-seg.w5{display:grid;grid-template-columns:repeat(5,1fr)}.sx-seg.w5 button{display:flex;align-items:center;justify-content:center;padding:0 2px;min-height:36px;font-size:13px}
+.sv-type button{font-size:13.5px;padding:0 4px;white-space:nowrap}.sv-d{flex-wrap:nowrap}

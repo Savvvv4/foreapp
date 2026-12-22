@@ -37,7 +37,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Scoring stats page:** par 3 / 4 / 5, how holes end, front and back nine, event rounds by round number, consistency.
   - **Shot review system (22 Dec 2026, spec: claude/fore-shot-review-system.md):**
     - **Yardages:** My golf › Yardages.
-    - **Add a round has three modes:** Scorecard (score, putts, fairways, greens), Strokes gained (every shot), Advanced (adds clubs, putt misses, pin, wind and intent). They replace the separate switches.
+    - **Add a round has three modes:** Scorecard (score, putts, fairways, greens), Strokes gained (every shot), Advanced (adds clubs, putt misses, pin, wind and intent). They replace the separate switches. The date, round type and event are asked when the round is saved. Wind is per hole only (Advanced): direction or Calm, then Light or Strong, carried over.
     - **Entry:** club wheel predicted from yardages and wind; distance chips plus a fine wheel; pin and wind once a hole; Green / Layup / Recovery; flag any shot.
     - **After saving:** What happened? review of up to 5 shots by Decision, Swing, Luck or Mental.
     - **Analysis:** round debrief; Why shots were lost on the tab; Clubs against your yardages.

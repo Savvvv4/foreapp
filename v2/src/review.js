@@ -15,9 +15,10 @@ const yardSet=()=>!!(S.yard&&Object.keys(S.yard).length);
 /* ---------- wind and plays-like distance ---------- */
 const WSTR={calm:0,breezy:2,windy:3};
 const WTAB={into:[0,.05,.10,.15],down:[0,-.03,-.05,-.08]};
-const WLAB={into:'Into',down:'Down',lr:'Left to right',rl:'Right to left'};
+const WLAB={calm:'Calm',into:'Into',down:'Down',lr:'Left to right',rl:'Right to left'};
 function playsLike(d,wind,str){if(!wind||!str||!WTAB[wind])return d;return Math.round(d*(1+WTAB[wind][str]))}
 const roundWind=r=>WSTR[(r&&r.ctx&&r.ctx.wind)||'calm']||0;
+const holeWs=(h,r)=>!h||!h.wind?0:(h.ws||roundWind(r)||1);
 
 /* ---------- club prediction: the club whose carry is nearest the plays-like number ---------- */
 function clubPredict(d,lie,i,par,wind,str,date){if(i===0&&par>3)return 'Driver';if(lie==='S'&&d<=40)return '58°';if(d<=45)return d<=25?'58°':'54°';
@@ -38,7 +39,7 @@ function girReason(h){const P=h.pos,reg=h.p-2;if(h.s-h.pt<=reg)return null;const
 
 /* ---------- club match ---------- */
 function clubMatch(s,h,r){if(!s.club||s.lie==='G'||s.lie==='T'&&h.p>3||s.d<=45)return null;const carry=yardOf(s.club,r.d);if(!carry)return null;
- const need=playsLike(s.d,h.wind,roundWind(r))+(s.lie==='R'?5:s.lie==='S'?8:0),tol=Math.max(4,carry*.04);return {need,carry,cls:carry<need-tol?'under':carry>need+tol?'over':'match'}}
+ const need=playsLike(s.d,h.wind,holeWs(h,r))+(s.lie==='R'?5:s.lie==='S'?8:0),tol=Math.max(4,carry*.04);return {need,carry,cls:carry<need-tol?'under':carry>need+tol?'over':'match'}}
 const shortSided=(s,h)=>{const n=s.next;if(!n||n.lie==='G'||!h.pin||!n.side)return false;const P=h.pin;return (P.s==='L'&&n.side==='L')||(P.s==='R'&&n.side==='R')||(P.d==='F'&&n.side==='SH')||(P.d==='B'&&n.side==='LG')};
 
 /* ---------- the four causes ---------- */
@@ -47,7 +48,7 @@ const CAUSE_K=['decision','swing','luck','mental'];
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
 function sugCause(s,h,r){const n=s.next;
  if(s.lie==='G'){if(!n||!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
- if(!n)return null;const m=clubMatch(s,h,r),ws=roundWind(r),side=n.side;
+ if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
  if(m){if((m.cls==='under'&&side==='SH')||(m.cls==='over'&&side==='LG'))return ['decision','Club'];
   if(m.cls==='match'&&ws&&((h.wind==='into'&&side==='SH')||(h.wind==='down'&&side==='LG')))return ['decision','Wind read'];
@@ -72,7 +73,7 @@ const causeOf=(r,s)=>{const v=((r.rev||{}).s||{})[shotKey(s)];if(v)return {...v,
 const SIDE_W={L:'left',R:'right',SH:'short',LG:'long'};
 function shotWords(s,r){const h=r.holes[s.hole],n=s.next,w=[];
  const from=s.lie==='T'?(h.p===3?`Tee shot, ${s.d} yd`:`Tee shot, par ${h.p}`):s.lie==='G'?`Putt from ${s.d} ft`:`${LIEN[s.lie]}, ${s.d} yd`;
- if(s.club)w.push(s.club);if(h.wind&&roundWind(r)&&s.lie!=='G')w.push(WLAB[h.wind].toLowerCase()+' wind');if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
+ if(s.club)w.push(s.club);if(h.wind&&s.lie!=='G')w.push((holeWs(h,r)>=3?'strong ':'')+WLAB[h.wind].toLowerCase()+' wind');if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
  let res='';if(s.lie==='G')res=n?(s.miss?`missed ${s.miss}`:'missed'):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
  return {from,ctx:w.join(' · '),res}}
 
@@ -153,7 +154,7 @@ function clubYardBlock(D,R){const rows={};let tot={match:0,under:0,over:0};
 
 /* ---------- sample data: pins, wind, intents, flags and reviews for Savdeep ---------- */
 function enrichSample(R){const H0=ownH(R);R.forEach((r,ri)=>{if(!isSbs(r))return;const rnd=sxRng(7000+ri*13),ws=roundWind(r);r.cond=true;
- r.holes.forEach((h,k)=>{h.pin={d:['F','M','B'][Math.floor(rnd()*3)],s:['L','C','R'][Math.floor(rnd()*3)]};if(ws)h.wind=['into','down','lr','rl'][Math.floor(rnd()*4)];
+ r.holes.forEach((h,k)=>{h.pin={d:['F','M','B'][Math.floor(rnd()*3)],s:['L','C','R'][Math.floor(rnd()*3)]};if(ws){h.wind=['into','down','lr','rl'][Math.floor(rnd()*4)];h.ws=ws>=3?3:1}
   h.pos.forEach((x,i)=>{if(x.lie!=='G'&&x.lie!=='T'&&intentAsk(x.lie,i,h.p)&&x.d>30)x.intent=intentGuess(x.lie,x.d,i,h.p);
    if(x.club&&x.lie!=='G'&&!(i===0&&h.p>3)&&x.d>45){let c=clubPredict(x.d,x.lie,i,h.p,h.wind,ws,r.d);const q=rnd(),j=CLUBS.indexOf(c);if(q<.14&&j<CLUBS.length-1)c=CLUBS[j+1];else if(q<.22&&j>1)c=CLUBS[j-1];x.club=c}})});
  const picks=reviewPicks(r,H0);if(picks[0]&&rnd()<.6){const p0=picks[0];r.holes[p0.hole].pos[p0.i].flag=true}
