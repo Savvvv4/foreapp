@@ -1649,3 +1649,12 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sxl .sx-bl{border-bottom-width:2px}.sxl .sx-bl.on{border-radius:8px}
 .sx-chips button{display:flex;align-items:center;justify-content:center;text-align:center}
 .sx-nw,.sx-bl{white-space:nowrap}
+
+/* entry audit 2 */
+.sx-st>.sx-ld{grid-column:1;grid-row:1}.sx-st>span{grid-column:2;grid-row:1}.sx-st>b{grid-column:3;grid-row:1;align-self:baseline;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}.sx-st>.sx-fl{grid-column:4;grid-row:1}
+.sx-dn{display:flex;align-items:stretch;gap:14px;padding:0 2px}
+.sx-dn-l{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.sx-dn-l span{font-size:13px;font-weight:700;color:var(--muted)}.sx-dn-l b{font-size:46px;line-height:1;margin-top:4px}.sx-dn-l small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.sx-dn-a{flex:none;width:150px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-left:14px;border-left:1px solid var(--sep)}
+.sx-dn-a div{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px}.sx-dn-a span{color:var(--muted);font-weight:600}.sx-dn-a b{font-weight:800;font-variant-numeric:tabular-nums}
+.sx-dn-n{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:13px;line-height:1.4;color:var(--muted);display:block}.sx-dn-n svg{vertical-align:-1px}
+.sx-wrap:has(.sx-tray.done) .sx-st:not(.lead){font-size:16px;padding:5px 0}.sx-wrap:has(.sx-tray.done) .sx-st.lead{font-size:22px}
