@@ -169,7 +169,8 @@ ACT.rAsk=(a,id)=>{const {r}=findR(id),s=rstat(r),bk=rbase(a,'sk'),g=sgOf(r,bk),[
 /* ---------- STROKES GAINED, one part of the game (shared) ---------- */
 def('sg',{code:'NG22',name:'Strokes gained',note:'L1. One part of the game, round by round. For shot-by-shot rounds it goes a level deeper: where it comes from, distance bands and the costliest shots.',
  init:p=>({k:p.id}),
- render(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,sid),g=sgAvg(sid,bk);if(!g)return SB()+H1('Strokes gained')+`<div class="empty" style="margin-top:120px">No rounds yet</div>`;
+ render(a,p,f){return areaPage(a,p,f)},
+ render0(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,sid),g=sgAvg(sid,bk);if(!g)return SB()+H1('Strokes gained')+`<div class="empty" style="margin-top:120px">No rounds yet</div>`;
   const k=f.k||leak(g)[0][0],cat=CATS.find(c=>c[0]===k),Ra=rds(sid).slice(-6),vals=Ra.map(r=>sgOf(r,bk)[k]),R=rds(sid).filter(isSbs).slice(-6),nm=meName(sid);
   let deep='';if(R.length){const an=sxAll(R,bk),list=an.shots.filter(s=>s.cat===k),n=an.n;
    let rows;if(BAND[k])rows=BAND[k].map(([lo,hi,l])=>[l,list.filter(s=>s.d>lo&&s.d<=hi)]);else if(k==='arg')rows=[['F','From fairway'],['R','From rough'],['S','From sand']].map(([L,l])=>[l,list.filter(s=>s.lie===L)]);else rows=[['F','Found fairway'],['R','Rough'],['S','Fairway bunker'],['X','Trees'],['P','Penalty']].map(([L,l])=>[l,list.filter(s=>L==='P'?s.pen:!s.pen&&s.next&&s.next.lie===L)]);
