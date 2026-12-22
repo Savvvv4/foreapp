@@ -1740,6 +1740,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sc-ha2{display:flex;gap:6px}
 .rv2-c button{text-align:center;line-height:1.1}
 .sc-pg{position:relative;display:inline-block;width:18px;height:18px;border-radius:5px;background:color-mix(in srgb,var(--green) 30%,var(--paper));vertical-align:middle}.sc-pg b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--orange-deep)}
+.yd-shape{padding:14px 14px 12px;margin-bottom:12px}.yd-shape .sx-chips{margin-top:10px}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -4656,27 +4657,31 @@ function shotKind(s,h){if(s.lie==='G')return 'putt';if(s.lie==='X'||s.intent==='
 const KIND_L={tee:'tee shot',full:'approach',wedge:'wedge',lay:'layup',chip:'chip',bunker:'bunker shot',rec:'recovery',putt:'putt'};
 const MENTAL_D=['Rushed','Doubted it','Distracted','Nerves'];
 const DET={
- tee:{decision:['Club','Target','Shot shape'],swing:['Contact','Start line','Curve'],luck:['Bad bounce','Bad break'],mental:MENTAL_D},
- full:{decision:['Club','Target','Shot choice'],swing:['Contact','Start line','Curve','Distance'],luck:['Bad lie','Bad bounce','Mud ball'],mental:MENTAL_D},
- wedge:{decision:['Club','Target','Shot choice'],swing:['Contact','Distance','Trajectory'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
- lay:{decision:['Club','Target','Layup distance'],swing:['Contact','Start line','Curve'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
- chip:{decision:['Shot choice','Landing spot','Club'],swing:['Contact','Distance'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
- bunker:{decision:['Shot choice','Landing spot'],swing:['Contact','Distance'],luck:['Plugged','Bad lie','Bad bounce'],mental:MENTAL_D},
- rec:{decision:['Too ambitious','Target'],swing:['Contact','Start line'],luck:['Hit a branch','Bad lie'],mental:MENTAL_D},
+ tee:{decision:['Club','Target','Shot shape'],swing:['Contact','Double cross','Overcurve'],luck:['Bad bounce','Bad lie'],mental:MENTAL_D},
+ full:{decision:['Club','Target','Shot choice'],swing:['Contact','Double cross','Overcurve'],luck:['Bad lie','Bad bounce','Mud ball'],mental:MENTAL_D},
+ wedge:{decision:['Club','Target','Shot choice'],swing:['Contact','Distance control','Trajectory'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ lay:{decision:['Club','Target','Layup distance'],swing:['Contact','Double cross','Overcurve'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ chip:{decision:['Shot choice','Landing spot','Club'],swing:['Contact','Distance control'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ bunker:{decision:['Shot choice','Landing spot'],swing:['Contact','Distance control'],luck:['Plugged','Bad lie','Bad bounce'],mental:MENTAL_D},
+ rec:{decision:['Too ambitious','Target'],swing:['Contact','Shape'],luck:['Hit a branch','Bad lie'],mental:MENTAL_D},
  putt:{decision:['Read'],swing:['Speed','Start line'],luck:['Bumpy green','Lip-out'],mental:MENTAL_D}};
-const DET_ALIAS={Strike:'Contact',Stroke:'Start line',Gust:'Bad break'};
+const DET_ALIAS={Strike:'Contact',Stroke:'Start line',Gust:'Bad lie','Bad break':'Bad lie',Curve:'Overcurve',Distance:'Distance control'};
+/* the golfer's stock shape (right-handed): which side is an overcurve and which a double cross */
+const stockShape=()=>S.shape||'draw';
+const curveOf=side=>{const sh=stockShape();if(sh==='straight'||(side!=='L'&&side!=='R'))return '';return (sh==='draw')===(side==='L')?'Overcurve':'Double cross'};
 const causeName=(c,kind)=>c==='swing'&&kind==='putt'?'Stroke':c==='plan'?'As planned':CAUSE[c][0];
-const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];return L.includes(d)?d:L.includes(DET_ALIAS[d])?DET_ALIAS[d]:''};
+const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];return L.includes(d)?d:L.includes(DET_ALIAS[d])?DET_ALIAS[d]:(d==='Distance'||d==='Distance control')&&L.includes('Contact')?'Contact':''};
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
 function sugCause(s,h,r){const g=sugCause0(s,h,r);if(!g||g[0]==='plan')return g;return [g[0],detFit(g[1],shotKind(s,h),g[0])]}
 function sugCause0(s,h,r){const n=s.next;
  if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Start line'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
  if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
+ if(s.lie==='T'&&h.p>3&&(n.lie==='X'||s.pen)&&(side==='L'||side==='R'))return ['swing',curveOf(side)];
  if(m){if((m.cls==='under'&&side==='SH')||(m.cls==='over'&&side==='LG'))return ['decision','Club'];
   if(shortSided(s,h)&&h.pin&&h.pin.s!=='C')return ['decision','Target'];
-  if(m.cls==='match'&&(side==='SH'||side==='LG'))return ['swing','Distance'];
-  if(m.cls==='match'&&(side==='L'||side==='R'))return ['swing','Start line']}
+  if(m.cls==='match'&&(side==='SH'||side==='LG'))return ['swing',s.d<=110?'Distance control':'Contact'];
+  if(m.cls==='match'&&(side==='L'||side==='R')&&s.d>110)return ['swing',curveOf(side)]}
  else if(shortSided(s,h)&&h.pin&&h.pin.s!=='C')return ['decision','Target'];
  return null}
 
@@ -4760,9 +4765,11 @@ function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';cons
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',
  render(a){const set=yardSet();return SB()+H1('Yardages')+SCROLL(`<div class="pad"><p class="t2" style="margin:0 4px 14px">Your carry with each club. Round entry predicts the club from these, and every approach is checked against them.${set?'':' These are typical numbers for your level until you change them.'}</p>
+  <div class="card yd-shape"><div class="t1">Your stock shape</div><div class="sx-chips">${[['draw','Draw'],['straight','Straight'],['fade','Fade']].map(([k,l])=>`<button class="${stockShape()===k?'on':''}" data-act="ydShape" data-arg="${k}" aria-pressed="${stockShape()===k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 2px 0">Tells an overcurve from a double cross when a shot misses left or right.</p></div>
   <div class="card yd-list">${CLUBS.map(c=>{const v=yardOf(c),H=yardHist(c);return `<div class="yd-row"><span class="t1">${c}</span><span class="yd-ctl"><button data-act="ydAdj" data-arg="${c}|-1" aria-label="${c} carry down">−</button><b>${v}<small> yd</small></b><button data-act="ydAdj" data-arg="${c}|1" aria-label="${c} carry up">+</button></span>${H?`<span class="yd-d">since ${dShort(H[H.length-1].from)}</span>`:'<span class="yd-d">typical</span>'}</div>`}).join('')}</div>
   <p class="t3" style="margin:10px 4px 0">Hold + or − to move faster. Changes save as you go.</p></div>`,102,'pb-tab')},
  mount(a,L){L.el.querySelectorAll('.yd-ctl button').forEach(b=>{let t;const go=()=>{b.click();t=setTimeout(go,90)};b.onpointerdown=()=>{t=setTimeout(go,420)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t)})}});
+ACT.ydShape=(a,k)=>{commit(()=>{S.shape=k});a.refresh()};
 ACT.ydAdj=(a,arg)=>{const [c,dv]=arg.split('|');S.yard=S.yard||{};const H=S.yard[c]||(S.yard[c]=[]),today=iso(NOW),v=yardOf(c)+(+dv);const last=H[H.length-1];if(last&&last.from===today)last.carry=v;else H.push({carry:v,from:today});a.refresh()};
 
 /* ---------- Clubs page: against your yardages ---------- */

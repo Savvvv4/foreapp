@@ -1724,3 +1724,4 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sc-ha2{display:flex;gap:6px}
 .rv2-c button{text-align:center;line-height:1.1}
 .sc-pg{position:relative;display:inline-block;width:18px;height:18px;border-radius:5px;background:color-mix(in srgb,var(--green) 30%,var(--paper));vertical-align:middle}.sc-pg b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--orange-deep)}
+.yd-shape{padding:14px 14px 12px;margin-bottom:12px}.yd-shape .sx-chips{margin-top:10px}
