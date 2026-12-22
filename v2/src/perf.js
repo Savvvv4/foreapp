@@ -76,7 +76,7 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
   pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity','prox']],'Approach stats',goA('sg',{id:'app',sid})),
   pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand']],'Greenside stats',goA('sg',{id:'arg',sid})),
   pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts'],[pr(h=>h.pt>=3),'Three-putts a round','three']],'Putting stats',goA('sg',{id:'putt',sid}))];
- return `${resume}${sgfBar(a)}${cards.join('')}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfMoreList(a,R,D,sid)}`}
+ return `${resume}${sgfBar(a)}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfMoreList(a,R,D,sid)}`}
 /* rounds and clubs as two plain rows */
 function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),sh=D.n?D.shots.filter(s=>s.club&&s.lie!=='G'):[];
  return `<div class="card tight pf-rows">${row(`<span class="ico g">${ic('flag',18,2)}</span>`,`All ${R.length} rounds`,`Best ${Math.min(...sc)} · worst ${Math.max(...sc)}`,CHEV,goA('game',{sid,seg:'rounds'}))}${sh.length?row(`<span class="ico">${ic('sliders',18,2)}</span>`,'Clubs',`Every club against your yardages`,CHEV,goA('clubs',{sid})):''}</div>`}

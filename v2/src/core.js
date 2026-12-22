@@ -1,5 +1,5 @@
 /* strokes gained filters apply only to the golfer's Strokes gained tab and the pages it opens */
-let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring']);
+let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring','g.tiger5']);
 const sgfOn=(a,L)=>a.role==='golfer'&&SGF_SCREENS.has(L.id)&&!(L.id==='g.perf'&&L.f&&L.f.seg&&L.f.seg!=='rounds');
 /* ================= CORE ================= */
 const IC = {
