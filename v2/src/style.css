@@ -1548,3 +1548,35 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-dispc .pf-cells.dsp div span{font-size:12px}
 .sec+.card,.sec+.pf-cells{margin-top:0}
 .pills.nw.pf-areas{margin-bottom:12px}
+/* ---- entry tray v2 (22 Dec 2026): sized to its content, question on top, nothing floating over it ---- */
+:root:has(.sx-wrap) .sw{opacity:0;pointer-events:none}
+.sx-tray{height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:16px 16px 30px;border-radius:26px 26px 0 0;box-shadow:0 -1px 0 var(--line),0 -8px 24px #1b19170a}
+.sx-tray>.sx-q:first-child{min-height:28px;padding:0 2px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.sx-q{gap:10px}
+.sx-kb{min-height:30px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:700;color:var(--ink)}.sx-kb.on{background:var(--ink);color:#fff}
+.sx-seg.sx-side{display:grid}.sx-seg.w2{grid-template-columns:repeat(2,1fr)}.sx-seg.w2 button{display:flex;align-items:center;justify-content:center;min-height:36px}
+.sx-seg{padding:3px;background:var(--fill)}.sx-seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0002}
+.sx-it button.on{background:var(--orange);box-shadow:none}
+.sx-picks{height:48px}.sx-picks button{font-size:17px}
+.sx-fw{margin:0 -16px;padding:0 calc(50% - 23px)}.sx-fw button{height:40px;font-size:15px}
+.sx-cw{margin:0 -16px}.sx-cw button{min-height:68px}
+.sx-hint{margin:0;min-height:0}
+.sx-pg{grid-template-columns:repeat(3,58px);gap:5px;padding:8px 10px}.sx-pg button{height:34px;border-radius:10px}
+.sx-pin{gap:3px}.sx-pb{font-size:11px}
+.sx-g.lies button{min-height:60px}
+.sx-links{margin-top:2px}
+/* ---- declutter (22 Dec 2026): header is the button, fewer numbers, calmer spacing ---- */
+.pf-acard{padding:14px 14px 14px;margin-top:10px}
+.pf-acard>.pf-ach{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 12px;padding:2px 2px 0}
+.pf-acard>.pf-ach>.t1{flex:1}
+.pf-acard>.pf-ach .pf-sgv{font-family:var(--disp);font-weight:800;font-stretch:72%;font-size:28px;line-height:1}
+.pf-sgv.t-g{color:#0f6e56}.pf-sgv.t-y{color:#b07000}.pf-sgv.t-r{color:#c0392b}
+.pf-chv{display:inline-flex;color:var(--muted2);margin-left:-2px}
+.pf-cells.v2 .pf-st{padding:11px 12px 14px}
+.pf-cells.v2 .pf-st b{font-size:30px;margin-top:4px}
+.pf-cells.v2 .pf-st .m{margin-top:6px}
+.pf-why .db-leg{margin-top:12px}
+.pf-pat{margin:12px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.4}.pf-pat b{color:var(--ink);margin-right:4px}
+.pf-rows{margin-top:10px}
+.pf-fline{margin-bottom:4px}
+.pf-pat{margin-top:14px;padding-top:10px;border-top:1px solid var(--sep)}

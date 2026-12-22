@@ -124,14 +124,11 @@ function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);
  return Object.values(M).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).map(x=>{const [c,d,ar]=x.key.split('|');return {label:`${CAUSE[c][0]}${d?', '+d.toLowerCase():''} on ${ar}`,rounds:x.n,of:R.length,c}})}
 
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(r=>isSbs(r)&&(r.rev||true));if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0},miss={tee:0,app:0,lay:0};let rv=0;
- RR.forEach(r=>{const D=debriefData(r,bk);CAUSE_K.forEach(k=>{by[k]+=D.by[k];cnt[k]+=D.cnt[k]});['tee','app','lay'].forEach(k=>miss[k]+=D.miss[k]);if(D.reviewed)rv++});
- const n=RR.length,per={};CAUSE_K.forEach(k=>per[k]=by[k]/n);const pat=patternsFor(null,RR.filter(r=>r.rev).slice(-10));const gm=miss.tee+miss.app+miss.lay;
- return `<div class="card pf-acard"><div class="pf-ach"><span class="t1">Why shots were lost</span><span class="t3">${rv} of ${n} rounds reviewed</span></div>
-  ${statCells(CAUSE_K.map(k=>[per[k]>.01?'−'+per[k].toFixed(1):'0',CAUSE[k][0]+' a round',null,null,`${cnt[k]} shot${cnt[k]===1?'':'s'}`,'']),bk)}
-  ${gm?`<div class="pf-sub">Missed greens in regulation</div>${statCells([[(miss.app/n).toFixed(1),'Approach missed',null,null,'a round'],[(miss.tee/n).toFixed(1),'Tee shot forced it',null,null,'recovery or layup'],[(miss.lay/n).toFixed(1),'Planned layup',null,null,'a round']],bk)}`:''}
-  ${pat.length?`<div class="pf-sub">Recurring</div><ul class="db-obs">${pat.slice(0,3).map(p=>`<li>${p.label}: ${p.rounds} of the last ${p.of} reviewed rounds</li>`).join('')}</ul>`:''}
-  <button class="pf-more" ${goA('g.yard',{})}>Your yardages${CHEV}</button></div>`}
+function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0};let rv=0;
+ RR.forEach(r=>{const D=debriefData(r,bk);CAUSE_K.forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});if(D.reviewed)rv++});
+ const pat=patternsFor(null,RR.filter(r=>r.rev).slice(-10));
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}
+  ${pat[0]?`<p class="pf-pat"><b>Recurring</b> ${pat[0].label.charAt(0).toLowerCase()+pat[0].label.slice(1)} · ${pat[0].rounds} of ${pat[0].of} rounds</p>`:''}</div>`}
 
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',

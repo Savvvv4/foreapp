@@ -39,7 +39,7 @@ function tStats(per){const H=[];per.forEach(p=>p.r.holes.forEach((h,k)=>H.push({
 /* ---------- TOUR VIEW: the numbers a tour analyst reads, one area at a time ---------- */
 const APP_TOUR={'30–100 yd':88,'100–150 yd':76,'150–200 yd':63,'200 yd +':45};
 const pctS=(a,b)=>b?Math.round(a/b*100)+'%':'–';
-const tTiles=xs=>statCells(xs.map(([v,l])=>[v,l.charAt(0).toUpperCase()+l.slice(1)]),null);
+const tTiles=xs=>statCells(xs.filter(([v,l])=>!/^SG a /i.test(l)).map(([v,l])=>[v,l.charAt(0).toUpperCase()+l.slice(1)]),null);
 const tTbl=(cols,rows)=>`<div class="card" style="padding:4px 16px"><div class="in-tbl c${cols.length}">${cols.map(c=>`<b>${c}</b>`).join('')}${rows.join('')}</div></div>`;
 /* ---------- pictures you read at a glance ---------- */
 /* dispersion as plain blocks, like every other number: the target in green, the biggest miss in orange */
@@ -142,8 +142,7 @@ function inBridge(res,s,bk,me,sid,FA){const exp=s.score+res.total;let run=exp;co
   const shell=inner=>SB()+H1('Round',me?`<button class="cbtn" ${goA('g.shareRound',{id:r.id})} aria-label="Share this round">${ic('share',18,2)}</button>`:'')+SCROLL(`<div class="pad">${inner}</div>`,102,'pb-tab')+reveal;
   if(dep==='ess')return shell(`${top}${worm}<div class="in-focus" style="margin-top:12px"><div class="eyebrow" style="color:inherit;opacity:.75">One thing from this round</div><div class="disp" style="font-size:28px;margin:4px 0">${wo[0][1]}</div><p style="margin:0;font-weight:600">${dr[0]}: ${dr[1]}</p></div><div style="margin-top:14px">${scorecard(r)}</div>${ask}`);
   if(dep==='tour')return shell(`${top}${worm}<div style="margin-top:12px">${inBridge(res,s,bk,me,sid,FA)}</div>${roundTour(r,res,sid)}<div style="margin-top:14px">${scorecard(r)}</div>${ask}${acts}`);
-  return shell(`${top}${worm}<div style="margin-top:12px">${inBridge(res,s,bk,me,sid,FA)}</div>
-  <div style="margin-top:14px">${scorecard(r)}</div><div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Every shot',`${res.shots.length} shots${r.detail==='tour'?', with clubs':''}`,`<span class="in-chv ${f.shots?'up':''}">${CHEV}</span>`,`data-set="shots=${f.shots?'false':'true'}"`)}</div>${f.shots?roundTour(r,res,sid):''}${ask}${acts}`)}})();
+  return shell(`${top}${worm}<div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Every shot',`${res.shots.length} shots${r.detail==='tour'?', with clubs':''}`,`<span class="in-chv ${f.shots?'up':''}">${CHEV}</span>`,`data-set="shots=${f.shots?'false':'true'}"`)}</div>${f.shots?roundTour(r,res,sid):''}${ask}${acts}`)}})();
 def('g.shots',{code:'NG38',name:'Every shot',note:'L1. Every shot of one round: hole, club, from, result and strokes gained, with the round’s key numbers.',render(a,p){const {r}=findR(p.id);if(!r)return SB()+H1('Every shot');const res=sxRound(r,sxH(rbase(a,p.sid||'sk')));return SB()+H1('Every shot')+SCROLL(`<div class="pad"><div style="margin:0 4px 6px"><div class="eyebrow">${fdate(r.d)}</div><h1 class="disp" style="font-size:30px;margin:2px 0 0">${esc(r.course)}</h1></div>${roundTour(r,res,p.sid||'sk')}</div>`,102,'pb-tab')}});
 /* the reveal plays once, right after a round is saved */
 {const _save=sxSave;sxSave=function(a){S.inRevealNext=true;try{_save(a)}finally{S.inRevealNext=false}}}
@@ -325,7 +324,7 @@ def('pressure',{code:'NG38',name:'Under pressure',note:'L1. How your scoring hol
    vs=S2('Events against practice','Strokes gained a round. Shot-by-shot rounds only.')+T(['','Events','Practice'],[...CATS.map(([k,l])=>row2(l,cA(k),pA(k))),row2('<b>Total</b>',ps.gap.c,ps.gap.p)])}}
   else vs=`<div class="card" style="margin-top:18px"><div class="t1">Events against practice</div><p class="t2" style="margin:4px 0 10px">Opens after ${need} tournament or qualifier rounds and ${need} practice or casual rounds.</p><div class="pf-prog"><span>Competitive</span><i><u style="width:${Math.min(100,comp/need*100)}%"></u></i><b>${Math.min(comp,need)}/${need}</b></div><div class="pf-prog"><span>Practice</span><i><u style="width:${Math.min(100,prac/need*100)}%"></u></i><b>${Math.min(prac,need)}/${need}</b></div></div>`;
   return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}
-  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-ach"><span class="t1">${P.n} round${P.n>1?'s':''}</span></div>${pressCells(P)}</div>
+  <div class="card pf-acard solo" style="margin-top:0"><div class="pf-ach"><span class="t1">${P.n} round${P.n>1?'s':''}</span></div>${pressCells({...P,__full:true})}</div>
   ${S2('Starting','Score to par a hole. Green or orange against your average hole.')}${T(['','To par','Holes'],[['First hole',cmpC(P.first,av),P.n],['Holes 1–3',cmpC(P.open,av),P.n*3],['Holes 4–15',cmpC(P.mid,av),P.n*12]])}
   ${P.ftN?T(['First tee shot','Fairways','Drives'],[['Hole 1',pct(P.ft),P.ftN],['Every hole',pct(P.fwAll),'all']]):''}
   ${S2('Finishing')}${T(['','To par','Rounds'],[['Holes 16–18',cmpC(P.close,av),P.n],...(P.finN?[['Final rounds of events',P.fin.toFixed(1),P.finN],['Earlier rounds of events',P.early!=null?P.early.toFixed(1):'–',R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.rd<r.ctx.of).length]]:[])])}
