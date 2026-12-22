@@ -73,9 +73,18 @@ function mountSwitcher(){const sw=$('#sw');let st=null;
 
 /* two ways to explore: an empty world from the very first screen, or a lived-in one */
 function clearSeen(){VISITED.coach.clear();VISITED.golfer.clear();UNSEEN={coach:0,golfer:0};progress()}
-function startFresh(){blankWorld();clearSeen();document.body.classList.add('fresh');APPS.coach.reset('c.welcome');APPS.golfer.reset('g.start');store.set('mode','fresh');switchTo('coach',true);paintSwitcher();paintCC()}
-function loadSample(quiet){FRESH=false;seed();clearSeen();document.body.classList.remove('fresh');APPS.coach.reset('c.today');APPS.golfer.reset('g.home');store.set('mode','sample');paintSwitcher();paintCC()}
+function startFresh(){clearState();blankWorld();clearSeen();document.body.classList.add('fresh');APPS.coach.reset('c.welcome');APPS.golfer.reset('g.start');store.set('mode','fresh');switchTo('coach',true);paintSwitcher();paintCC()}
+function loadSample(quiet){clearState();FRESH=false;seed();clearSeen();document.body.classList.remove('fresh');APPS.coach.reset('c.today');APPS.golfer.reset('g.home');store.set('mode','sample');paintSwitcher();paintCC()}
+/* ---------- saved on this device ----------
+   Everything in S (rounds, reviews, yardages, settings, a round in progress) plus courses added from a scorecard is kept in
+   localStorage, so new data feeds every analysis after a reload. Bump DATA_V when the shape of S changes. */
+const DATA_V='1',SKEY='forev2.state';let lastSaved='';
+function saveState(){try{const base=COURSES.length,extra=COURSES.filter(c=>c._user);const j=JSON.stringify({v:DATA_V,S,courses:extra});if(j===lastSaved)return;localStorage.setItem(SKEY,j);lastSaved=j}catch(e){}}
+function loadState(){try{const raw=localStorage.getItem(SKEY);if(!raw)return false;const o=JSON.parse(raw);if(!o||o.v!==DATA_V||!o.S)return false;
+ const fresh=S;S=Object.assign({},fresh,o.S);(o.courses||[]).forEach(c=>{if(!COURSES.find(x=>x.n===c.n))COURSES.push(c)});lastSaved=raw;return true}catch(e){return false}}
+function clearState(){try{localStorage.removeItem(SKEY)}catch(e){}lastSaved=''}
 function boot(){
+ const restored=store.get('mode')!=='fresh'&&loadState();
  APPS.coach=new App('coach',$('#app-coach'));APPS.golfer=new App('golfer',$('#app-golfer'));
  APPS.coach.reset('c.today');APPS.golfer.reset('g.home');buildGuide();
  $('.swap').innerHTML=ic('flip',12,2.4);$('#swMenu').innerHTML=ic('more',20,2.2);$('#dmx').innerHTML=ic('x',18,2.2);
@@ -89,7 +98,7 @@ function boot(){
  $('#roles').onclick=e=>{const b=e.target.closest('[data-role]');if(!b)return;closeMenu();setTimeout(()=>switchTo(b.dataset.role),220)};
  $('#dm').addEventListener('click',e=>{if(e.target.closest('[data-dmclose]'))closeMenu()});
  $('#rev').onclick=()=>{REVEAL=!REVEAL;$('#rev').classList.toggle('on',REVEAL);$$('.phone').forEach(p=>p.classList.toggle('reveal',REVEAL))};
- const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{o();paintCC();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
+ const rs=$('#resetall');if(rs){const o=rs.onclick;rs.onclick=()=>{clearState();o();paintCC();UNSEEN={coach:0,golfer:0};paintSwitcher();closeMenu();APPS[ACTIVE].toast('Demo data reset')}}
  mountSwitcher();
  // on full-screen tools (analyser, compare, studio, camera) tuck the switcher up over the video so it never covers the controls
  setInterval(()=>{const ls=$('#app-'+ACTIVE).querySelectorAll('.layer');const t=ls[ls.length-1];$('#sw').classList.toggle('tuck',!!t&&t.classList.contains('lv-full'))},250);
@@ -98,6 +107,7 @@ function boot(){
  if(q.get('fresh')!==null||(!q.get('as')&&store.get('mode')==='fresh')){startFresh();if(q.get('as')==='golfer')switchTo('golfer',true)}
  if(store.get('seen2')||q.get('as')||q.get('fresh')!==null)$('#intro').classList.add('hide');
  addEventListener('resize',fit);fit();
+ setInterval(saveState,2000);addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});if(restored)setTimeout(()=>{APPS.coach.refresh();APPS.golfer.refresh()},0);
  addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
   if(e.key==='Escape'){if($('#dm').classList.contains('open')){closeMenu();return}const a=APPS[ACTIVE];if(a.stack.length>1)a.back()}
   if(e.key==='s'||e.key==='S')switchTo(other(ACTIVE));if(e.key==='m'||e.key==='M')openMenu();});
