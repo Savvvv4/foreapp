@@ -92,7 +92,7 @@ function roundTour(r,res,sid){const st=tStats([{r,res}]).filter(x=>['fw','gir','
 function inFA(res,r){const sc=r.holes.reduce((t,h)=>t+h.s,0),exp=sc+res.total,adj=r.ctx.field-exp,n=res.shots.length,cats={};CATS.forEach(([k])=>{cats[k]=res.cats[k]+adj*res.shots.filter(x=>x.cat===k).length/n});return {...res,cats,total:r.ctx.field-sc}}
 const ctxLabel=r=>{const c=r.ctx||{};return isComp(r)?`${esc(c.event||RTYPE[c.type])}${c.rd?` · R${c.rd}${c.of>1?' of '+c.of:''}`:''}`:RTYPE[c.type||'prac']};
 function ctxRow(r,f,me){const c=r.ctx||{type:'prac'},comp=isComp(r);
- return `<div class="in-ctx"><span class="chip ${comp?'dark':'mute'}">${comp?(c.type==='qual'?'Qualifier':'Tournament'):RTYPE[c.type]}</span>${comp?`<span class="t2" style="margin:0">${ctxLabel(r)}</span>`:''}${c.wind&&c.wind!=='calm'?`<span class="chip mute">${WIND[c.wind]}</span>`:''}</div>
+ return `<div class="in-ctx"><span class="chip ${comp?'dark':'mute'}">${comp?(c.type==='qual'?'Qualifier':'Tournament'):RTYPE[c.type]}</span>${comp?`<span class="t2" style="margin:0">${ctxLabel(r)}</span>`:''}${false?`<span class="chip mute">${WIND[c.wind]}</span>`:''}</div>
  
  ${me?`<div class="in-ctxa"><button class="in-link" ${goA('g.rctx',{id:r.id})}>Round details</button></div>`:''}`}
 const inRoundRow=(r,sid)=>{const s=rstat(r),d=s.score-s.par,comp=isComp(r);return row(`<span class="ico ${isSbs(r)?'g':''} rscore">${s.score}</span>`,esc(r.course),`${fdate(r.d)} · ${comp?ctxLabel(r):RTYPE[(r.ctx||{}).type||'prac']}${isSbs(r)?'':' · score only'}`,`<span class="t1" style="margin-right:2px">${d===0?'E':(d>0?'+':'−')+Math.abs(d)}</span>${CHEV}`,goA('round',{id:r.id,sid}))};
@@ -292,7 +292,7 @@ def('g.rctx',{lvl:'sheet',code:'NG33',name:'Round details',note:'L2. What kind o
   return SHEET('Round details',`<div class="lbl" style="margin-top:0">Round type</div><div class="seg">${['prac','casual','qual','tour'].map(k=>`<button class="${f.type===k?'on':''}" data-set="type=${k}">${RTYPE[k]}</button>`).join('')}</div>
   ${comp?`<div class="lbl">Event</div><input class="input" data-f="ev" value="${esc(f.ev)}" placeholder="Event name" aria-label="Event name"><div class="row" style="padding:10px 2px 0"><span class="t2 grow" style="margin:0">Round</span><div class="pills">${[1,2,3,4].map(n=>`<button class="pill sm ${+f.rd===n?'on':''}" data-set="rd=${n}">${n}</button>`).join('')}</div></div><div class="row" style="padding:6px 2px 0"><span class="t2 grow" style="margin:0">Rounds in the event</span><div class="pills">${[1,2,3,4].map(n=>`<button class="pill sm ${+f.of===n?'on':''}" data-set="of=${n}">${n}</button>`).join('')}</div></div>
 `:''}
-  <div class="row" style="padding:12px 2px 0"><span class="t2 grow" style="margin:0">Wind</span><div class="pills">${Object.entries(WIND).map(([k,l])=>`<button class="pill sm ${f.wind===k?'on':''}" data-set="wind=${k}">${l}</button>`).join('')}</div></div>`,
+  `,
   `<button class="btn w" data-act="rctxSave" data-arg="${p.id}">Save</button>`)}});
 ACT.rctxSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const f=L.f,comp=f.type==='tour'||f.type==='qual';
  commit(()=>{r.ctx={type:f.type,wind:f.wind};if(comp)Object.assign(r.ctx,{event:(f.ev||'').trim()||RTYPE[f.type],rd:+f.rd,of:Math.max(+f.of,+f.rd)})});a.back();a.toast('Round details saved')};

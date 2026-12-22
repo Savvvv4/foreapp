@@ -45,13 +45,29 @@ const shortSided=(s,h)=>{const n=s.next;if(!n||n.lie==='G'||!h.pin||!n.side)retu
 /* ---------- the four causes ---------- */
 const CAUSE={plan:['As planned',''],decision:['Decision',['Club','Target','Wind read','Shot choice','Read']],swing:['Swing',['Strike','Start line','Curve','Distance','Speed','Stroke']],luck:['Luck',['Bad lie','Bad bounce','Gust','Mud ball']],mental:['Mental',['Rushed','Doubted it','Distracted','Nerves']]};
 const CAUSE_K=['decision','swing','luck','mental'];
+/* what can go wrong depends on the shot: a wedge has no start line, a putt has no gust */
+function shotKind(s,h){if(s.lie==='G')return 'putt';if(s.lie==='X'||s.intent==='rec')return 'rec';if(s.lie==='T'&&h.p>3)return 'tee';if(s.d<=30)return s.lie==='S'?'bunker':'chip';if(s.intent==='lay')return 'lay';return s.d<=110?'wedge':'full'}
+const KIND_L={tee:'tee shot',full:'approach',wedge:'wedge',lay:'layup',chip:'chip',bunker:'bunker shot',rec:'recovery',putt:'putt'};
+const MENTAL_D=['Rushed','Doubted it','Distracted','Nerves'];
+const DET={
+ tee:{decision:['Club','Target','Shot shape'],swing:['Contact','Start line','Curve'],luck:['Bad bounce','Bad break'],mental:MENTAL_D},
+ full:{decision:['Club','Target','Shot choice'],swing:['Contact','Start line','Curve','Distance'],luck:['Bad lie','Bad bounce','Mud ball'],mental:MENTAL_D},
+ wedge:{decision:['Club','Target','Shot choice'],swing:['Contact','Distance','Trajectory'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ lay:{decision:['Club','Target','Layup distance'],swing:['Contact','Start line','Curve'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ chip:{decision:['Shot choice','Landing spot','Club'],swing:['Contact','Distance'],luck:['Bad lie','Bad bounce'],mental:MENTAL_D},
+ bunker:{decision:['Shot choice','Landing spot'],swing:['Contact','Distance'],luck:['Plugged','Bad lie','Bad bounce'],mental:MENTAL_D},
+ rec:{decision:['Too ambitious','Target'],swing:['Contact','Start line'],luck:['Hit a branch','Bad lie'],mental:MENTAL_D},
+ putt:{decision:['Read'],swing:['Speed','Start line'],luck:['Bumpy green','Lip-out'],mental:MENTAL_D}};
+const DET_ALIAS={Strike:'Contact',Stroke:'Start line',Gust:'Bad break'};
+const causeName=(c,kind)=>c==='swing'&&kind==='putt'?'Stroke':c==='plan'?'As planned':CAUSE[c][0];
+const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];return L.includes(d)?d:L.includes(DET_ALIAS[d])?DET_ALIAS[d]:''};
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
-function sugCause(s,h,r){const n=s.next;
- if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Stroke'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
+function sugCause(s,h,r){const g=sugCause0(s,h,r);if(!g||g[0]==='plan')return g;return [g[0],detFit(g[1],shotKind(s,h),g[0])]}
+function sugCause0(s,h,r){const n=s.next;
+ if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Start line'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
  if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
  if(m){if((m.cls==='under'&&side==='SH')||(m.cls==='over'&&side==='LG'))return ['decision','Club'];
-  if(m.cls==='match'&&ws&&((h.wind==='into'&&side==='SH')||(h.wind==='down'&&side==='LG')))return ['decision','Wind read'];
   if(shortSided(s,h)&&h.pin&&h.pin.s!=='C')return ['decision','Target'];
   if(m.cls==='match'&&(side==='SH'||side==='LG'))return ['swing','Distance'];
   if(m.cls==='match'&&(side==='L'||side==='R'))return ['swing','Start line']}
@@ -67,31 +83,35 @@ function reviewPicks(r,h){const own=sxRound(r,h!=null?h:ownH()),out=[];
   if(s.flag||s.pen||sg<=-.4)out.push({...s,sgOwn:sg,rec:nx&&nx.cat==='app'&&intentOf(nx,h.p)==='rec'?nx:null})});
  return out.sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||a.sgOwn-b.sgOwn).slice(0,5).sort((a,b)=>a.hole-b.hole||a.i-b.i)}
 /* cause for a picked shot: what the golfer said, else the suggestion */
-const causeOf=(r,s)=>{const v=((r.rev||{}).s||{})[shotKey(s)];if(v)return {...v,src:v.src||'player'};const g=sugCause(s,r.holes[s.hole],r);return g?{c:g[0],d:g[1],src:'suggested'}:null};
+const causeOf=(r,s)=>{const v=((r.rev||{}).s||{})[shotKey(s)];if(v)return {...v,d:v.c==='plan'?'':detFit(v.d,shotKind(s,r.holes[s.hole]),v.c)||'',src:v.src||'player'};const g=sugCause(s,r.holes[s.hole],r);return g?{c:g[0],d:g[1],src:'suggested'}:null};
 
 /* ---------- describing a shot in words ---------- */
 const SIDE_W={L:'left',R:'right',SH:'short',LG:'long'};
 function shotWords(s,r){const h=r.holes[s.hole],n=s.next,w=[];
  const from=s.lie==='T'?(h.p===3?`Tee shot, ${s.d} yd`:`Tee shot, par ${h.p}`):s.lie==='G'?`Putt from ${s.d} ft`:`${LIEN[s.lie]}, ${s.d} yd`;
- if(s.club)w.push(s.club);if(h.wind&&s.lie!=='G')w.push((holeWs(h,r)>=3?'strong ':'')+WLAB[h.wind].toLowerCase()+' wind');if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
+ if(s.club)w.push(s.club);if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
  let res='';if(s.lie==='G')res=n?(s.miss?`missed ${s.miss}`:'missed'):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
- return {from,ctx:w.join(' · '),res}}
+ const kind=shotKind(s,h),title=s.lie==='G'?`${s.d} ft putt`:s.lie==='T'&&h.p>3?(s.club?`${s.club} off the tee`:`Tee shot on a par ${h.p}`):`${s.d} yd from the ${{T:'tee',F:'fairway',R:'rough',S:'bunker',X:'trees'}[s.lie]||LIEN[s.lie].toLowerCase()}`,
+  ctx2=s.lie==='T'&&h.p>3?'':w.join(' · '),
+  res2=s.lie==='G'?(n?`${s.miss?`Missed ${s.miss}`:'Missed'}, leaving ${n.d} ft`:'Holed'):!n?'Holed':n.lie==='G'?`On the green, ${n.d} ft`:`${{F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'}[n.lie]||LIEN[n.lie]}${n.side?', '+SIDE_W[n.side]:''}${n.lie==='G'?'':`, ${n.d} yd`}${s.pen?' · penalty':''}`;
+ return {from,ctx:w.join(' · '),res,kind,title,ctx2,res2}}
 
 /* ---------- POST-ROUND REVIEW ---------- */
 def('g.review',{code:'NG24r',name:'What happened?',note:'L1, straight after saving a round. Up to 5 shots that cost the most (and any you flagged). One tap each: As planned, Decision, Swing, Luck or Mental, with an optional detail. Suggestions are pre-filled; Looks right confirms them all.',
  init:p=>({sel:{},det:{}}),
  render(a,p,f){const {r}=findR(p.id);if(!r)return SB()+H1('What happened?');const picks=reviewPicks(r),bk=rbase(a,'sk');
-  const cards=picks.map((s,n)=>{const k=shotKey(s),g=sugCause(s,r.holes[s.hole],r),cur=f.sel[k]!==undefined?f.sel[k]:((r.rev||{}).s||{})[k]?r.rev.s[k].c:g?g[0]:null,det=f.det[k]!==undefined?f.det[k]:((r.rev||{}).s||{})[k]?r.rev.s[k].d:g?g[1]:'',W=shotWords(s,r),sug=g&&f.sel[k]===undefined&&!((r.rev||{}).s||{})[k];
-   return `<div class="card rv-card"><div class="rv-h"><span><b>Hole ${s.hole+1}</b> · ${s.i===0?'tee shot':s.lie==='G'?'putt':sxOrd(s.i+1)+' shot'}${s.flag?` <span class="rv-flag">${ic('flag',12,2.6)}flagged</span>`:''}</span><em class="sgn">${sx2(s.sgOwn)}</em></div>
-    <p class="rv-w"><b>${W.from}</b>${W.ctx?` · ${W.ctx}`:''}<br>Finished: ${W.res}${s.rec?`. Then a recovery shot (${sx2(s.rec.sg)})`:''}</p>
-    <div class="rv-c">${['plan',...CAUSE_K].map(c=>`<button class="${cur===c?'on':''} ${c}" data-act="rvC" data-arg="${k}|${c}">${CAUSE[c][0]}</button>`).join('')}</div>
-    ${cur&&cur!=='plan'?`<div class="rv-d">${CAUSE[cur][1].map(d=>`<button class="${det===d?'on':''}" data-act="rvD" data-arg="${k}|${d}">${d}</button>`).join('')}</div>`:''}
-    ${sug?`<p class="rv-s">${ic('star',12,2.4)}Suggested from your ${g[1]==='Club'?'yardage':g[1]==='Wind read'?'wind and yardage':g[0]==='plan'?'result':'numbers'}. Tap to change.</p>`:''}</div>`}).join('');
-  return SB()+H1('What happened?',`<button class="cbtn" data-act="rvLater" data-arg="${r.id}" aria-label="Later">${ic('x',18,2.4)}</button>`)+SCROLL(`<div class="pad"><p class="rv-intro">${picks.length?`The ${picks.length===1?'shot':picks.length+' shots'} that cost you most, against your own level. One tap each, or confirm the suggestions.`:'Nothing cost you much today. No review needed.'}</p>${cards}
+  const cards=picks.map((s,n)=>{const k=shotKey(s),h=r.holes[s.hole],g=sugCause(s,h,r),saved=((r.rev||{}).s||{})[k],W=shotWords(s,r),kind=W.kind,cur=f.sel[k]!==undefined?f.sel[k]:saved?saved.c:g?g[0]:null,det0=f.det[k]!==undefined?f.det[k]:saved?saved.d:g?g[1]:'',det=cur&&cur!=='plan'?detFit(det0,kind,cur):'',sug=g&&f.sel[k]===undefined&&!saved,nx=s.next;
+   return `<div class="card rv2"><div class="rv2-top"><span class="rv2-e">Hole ${s.hole+1} · ${KIND_L[kind]}</span>${s.flag?`<span class="rv-flag">${ic('flag',11,2.6)}You flagged it</span>`:''}<b class="sgn">${sx2(s.sgOwn)}</b></div>
+    <div class="rv2-shot"><div class="rv2-row"><i style="background:${LIEC[s.lie]||'var(--muted2)'}"></i><div><b>${W.title}</b>${W.ctx2?`<span>${W.ctx2}</span>`:''}</div></div>
+     <div class="rv2-row res"><i style="background:${nx?LIEC[nx.lie]||'var(--muted2)':'var(--ink)'}"></i><div><b>${W.res2}</b>${s.rec?`<span>Then a recovery, ${sx2(s.rec.sg)}</span>`:''}</div></div></div>
+    <p class="rv2-q">What happened?</p>
+    <div class="rv2-c">${['plan',...CAUSE_K].map(c=>`<button class="${cur===c?'on':''} ${c}" data-act="rvC" data-arg="${k}|${c}" aria-pressed="${cur===c}"><i></i>${causeName(c,kind)}${sug&&cur===c?'<small>Suggested</small>':''}</button>`).join('')}</div>
+    ${cur&&cur!=='plan'?`<div class="rv2-d"><span>What exactly? <em>Optional</em></span><div>${DET[kind][cur].map(d=>`<button class="${det===d?'on':''}" data-act="rvD" data-arg="${k}|${d}" aria-pressed="${det===d}">${d}</button>`).join('')}</div></div>`:''}</div>`}).join('');
+  return SB()+H1('What happened?',`<button class="cbtn" data-act="rvLater" data-arg="${r.id}" aria-label="Later">${ic('x',18,2.4)}</button>`)+SCROLL(`<div class="pad"><p class="rv-intro">${picks.length?`The ${picks.length===1?'shot':picks.length+' shots'} that cost you most against your own level. Suggestions come from your numbers; change any that are wrong.`:'Nothing cost you much today. No review needed.'}</p>${cards}
    <div class="rv-acts"><button class="btn w" data-act="rvSave" data-arg="${r.id}">${picks.length?'Looks right':'See your round'}</button>${picks.length?`<button class="btn w ghost" data-act="rvLater" data-arg="${r.id}">Later</button>`:''}</div></div>`,102,'pb-tab')}});
 ACT.rvC=(a,arg,L)=>{const [k,c]=arg.split('|');L.f.sel[k]=c;L.f.det[k]='';a.paint(L)};
 ACT.rvD=(a,arg,L)=>{const [k,d]=arg.split('|');L.f.det[k]=L.f.det[k]===d?'':d;a.paint(L)};
-ACT.rvSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const picks=reviewPicks(r);commit(()=>{r.rev=r.rev||{s:{}};picks.forEach(s=>{const k=shotKey(s),g=sugCause(s,r.holes[s.hole],r),c=L.f.sel[k]!==undefined?L.f.sel[k]:(r.rev.s[k]||{}).c||(g&&g[0]),d=L.f.det[k]!==undefined?L.f.det[k]:(r.rev.s[k]||{}).d||(g&&g[1])||'';if(c)r.rev.s[k]={c,d,src:L.f.sel[k]!==undefined?'player':(r.rev.s[k]||{}).src||'suggested'}});r.rev.done=true});S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRevealNext=false};
+ACT.rvSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const picks=reviewPicks(r);commit(()=>{r.rev=r.rev||{s:{}};picks.forEach(s=>{const k=shotKey(s),g=sugCause(s,r.holes[s.hole],r),c=L.f.sel[k]!==undefined?L.f.sel[k]:(r.rev.s[k]||{}).c||(g&&g[0]),d=L.f.det[k]!==undefined?L.f.det[k]:(r.rev.s[k]||{}).d||(g&&g[1])||'';if(c)r.rev.s[k]={c,d:c==='plan'?'':detFit(d,shotKind(s,r.holes[s.hole]),c),src:L.f.sel[k]!==undefined?'player':(r.rev.s[k]||{}).src||'suggested'}});r.rev.done=true});S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRevealNext=false};
 ACT.rvLater=(a,id)=>{S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRevealNext=false;a.toast('We’ll remind you this evening')};
 /* after saving a shot-by-shot round, the review comes first */
 {const _save2=sxSave;sxSave=function(a){const before=(S.rds&&S.rds.sk||[]).length;_save2(a);const R=rds('sk'),r=R[R.length-1];if(R.length>before&&r&&isSbs(r)&&reviewPicks(r).length){setTimeout(()=>a.replace('g.review',{id:r.id}),60)}}}
@@ -154,10 +174,10 @@ function clubYardBlock(D,R){const rows={};let tot={match:0,under:0,over:0};
 
 /* ---------- sample data: pins, wind, intents, flags and reviews for Savdeep ---------- */
 function enrichSample(R){const H0=ownH(R);R.forEach((r,ri)=>{if(!isSbs(r))return;const rnd=sxRng(7000+ri*13),ws=roundWind(r);r.cond=true;
- r.holes.forEach((h,k)=>{h.pin={d:['F','M','B'][Math.floor(rnd()*3)],s:['L','C','R'][Math.floor(rnd()*3)]};if(ws){h.wind=['into','down','lr','rl'][Math.floor(rnd()*4)];h.ws=ws>=3?3:1}
+ r.holes.forEach((h,k)=>{h.pin={d:['F','M','B'][Math.floor(rnd()*3)],s:['L','C','R'][Math.floor(rnd()*3)]};delete h.wind;delete h.ws;
   h.pos.forEach((x,i)=>{if(x.lie!=='G'&&x.lie!=='T'&&intentAsk(x.lie,i,h.p)&&x.d>30)x.intent=intentGuess(x.lie,x.d,i,h.p);
-   if(x.club&&x.lie!=='G'&&!(i===0&&h.p>3)&&x.d>45){let c=clubPredict(x.d,x.lie,i,h.p,h.wind,ws,r.d);const q=rnd(),j=CLUBS.indexOf(c);if(q<.14&&j<CLUBS.length-1)c=CLUBS[j+1];else if(q<.22&&j>1)c=CLUBS[j-1];x.club=c}})});
+   if(x.club&&x.lie!=='G'&&!(i===0&&h.p>3)&&x.d>45){let c=clubPredict(x.d,x.lie,i,h.p,null,0,r.d);const q=rnd(),j=CLUBS.indexOf(c);if(q<.14&&j<CLUBS.length-1)c=CLUBS[j+1];else if(q<.22&&j>1)c=CLUBS[j-1];x.club=c}})});
  const picks=reviewPicks(r,H0);if(picks[0]&&rnd()<.6){const p0=picks[0];r.holes[p0.hole].pos[p0.i].flag=true}
  if(ri<R.length-9)return;r.rev={done:true,s:{}};reviewPicks(r,H0).forEach(s=>{const g=sugCause(s,r.holes[s.hole],r),u=rnd(),late=s.hole>=15&&isComp(r);let c,d;
   const v=rnd();if(late&&u<.45){c='mental';d=['Rushed','Doubted it','Nerves'][Math.floor(rnd()*3)]}else if(g&&g[0]!=='plan'&&u<.85){c=g[0];d=g[1]}else if(v<.12){c='luck';d=['Bad lie','Bad bounce','Gust'][Math.floor(rnd()*3)]}else if(v<.22){c='mental';d=['Rushed','Doubted it','Distracted'][Math.floor(rnd()*3)]}else if(s.lie==='G'){c='swing';d=rnd()<.5?'Speed':'Start line'}else if(s.cat==='app'){c=v<.6?'decision':'swing';d=c==='decision'?(rnd()<.6?'Target':'Club'):(rnd()<.5?'Strike':'Distance')}else{c=v<.45?'decision':'swing';d=c==='decision'?'Shot choice':(rnd()<.5?'Strike':'Curve')}
-  r.rev.s[shotKey(s)]={c,d,src:g&&g[0]===c?'suggested':'player'}})})}
+  const kd=shotKind(s,r.holes[s.hole]),L=c==='plan'?[]:DET[kd][c];d=c==='plan'?'':detFit(d,kd,c)||L[Math.floor(rnd()*L.length)];r.rev.s[shotKey(s)]={c,d,src:g&&g[0]===c?'suggested':'player'}})})}

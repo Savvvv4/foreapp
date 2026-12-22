@@ -192,7 +192,7 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
 def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; an estimate, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
  render(a,p,f){if(S.arMode==='tour'||(S.arMode==='sbs'&&S.arClubs&&S.arCond!==false&&S.arModeV!==2))S.arMode='adv';S.arModeV=2;const m=S.arMode||'adv';rds('sk');
   /* three ways to log a round, from a quick scorecard to everything */
-  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. Strokes gained is estimated.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Scores first, then every shot with clubs, pin, wind and what you were playing for. Unlocks Clubs, yardages and the full round debrief.']];
+  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. Strokes gained is estimated.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and what you were playing for. Unlocks Clubs, yardages and the full round debrief.']];
   return SHEET('Add a round',`<div class="ar-modes" role="radiogroup" aria-label="How much to log">${MODES.map(([k,t,tm,d])=>`<button role="radio" aria-checked="${m===k}" class="ar-mode ${m===k?'on':''}" data-act="arMode" data-arg="${k}"><span class="ar-mr"><i></i></span><span class="grow"><span class="ar-mt"><b>${t}</b><em>${tm}</em></span><span class="ar-md">${d}</span></span></button>`).join('')}</div>
  <div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
 ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};
@@ -235,7 +235,7 @@ const sxF=()=>S.se.holes[S.se.h].f;
 /* where your tee shot usually leaves you on this hole (2+ rounds), and your average drive */
 function sxHist(c,k){const v=rds('sk').filter(r=>r.course===c.n&&r.holes[k]&&r.holes[k].pos&&r.holes[k].pos[1]&&r.holes[k].pos[1].lie!=='G').map(r=>r.holes[k].pos[1].d).sort((a,b)=>a-b);return v.length>=2?v[Math.floor(v.length/2)]:null}
 let SX_DRV=null;function sxAvgDrive(){if(SX_DRV)return SX_DRV;const d=[];rds('sk').forEach(r=>r.holes.forEach(h=>{const P=h.pos;if(P&&h.p>3&&P[1]&&!P[0].pen&&P[1].lie!=='G')d.push(P[0].d-P[1].d)}));SX_DRV=d.length?Math.round(inMean(d)):238;return SX_DRV}
-const sxWs=()=>{const f=S.se&&S.se.holes[S.se.h].f;if(!f||!f.wind||f.wind==='calm')return 0;return 2};
+const sxWs=()=>0;
 const sxPrevWs=()=>{const e=S.se;for(let j=e.h-1;j>=0;j--){const f=e.holes[j].f;if(f&&f.ws)return f.ws}return 1};
 const sxPrevWind=()=>{const e=S.se;for(let j=e.h-1;j>=0;j--){const f=e.holes[j].f;if(f&&f.wind)return f.wind}return 'calm'};
 const seH0=()=>sxH(rbase(APPS.golfer||{role:'golfer'},'sk'));
@@ -250,7 +250,7 @@ function sxStory(f,c,k,fi,sgs){const on=(kk,i)=>fi.k===kk&&(i==null||fi.i===i);
  const P=sxRows(f),L=[],pen=i=>f.penAt.filter(x=>x===i).length;
  const pinW=f.pin?`${f.pin.d==='F'?'front':f.pin.d==='B'?'back':'middle'}${f.pin.s==='C'?'':' '+(f.pin.s==='L'?'left':'right')}`:'';
   L.push(`<p class="sx-st lead">${sxSlot(on('score'),true,`${SCN(f.score-c.p[k])} ${f.score}`,'','data-act="sxFocus" data-k="score" aria-label="Score"')}, ${sxSlot(on('putts'),f.ok,`${sxWord(f.putts)} putt${f.putts===1?'':'s'}`,'how many putts','data-act="sxFocus" data-k="putts" aria-label="Putts"')}${f.pens?`, <span class="sgn">${sxWord(f.pens)} penalty</span>`:''}.</p>`);
- if(S.se.cond&&f.ok)L.push(`<p class="sx-st"><i class="sx-ld" style="background:transparent"></i><span>Pin ${sxSlot(on('pin'),!!f.pin,pinW+(f.wind&&f.wind!=='calm'?`, wind ${f.wind==='into'?'into you':f.wind==='down'?'behind you':f.wind==='lr'?'left to right':'right to left'}`:f.wind==='calm'?', no wind':''),f.pin===null?'skipped':'where',`data-act="sxFocus" data-k="pin" aria-label="Pin position"`)}.</span></p>`);
+ if(S.se.cond&&f.ok)L.push(`<p class="sx-st"><i class="sx-ld" style="background:transparent"></i><span>Pin ${sxSlot(on('pin'),!!f.pin,pinW+'',f.pin===null?'skipped':'where',`data-act="sxFocus" data-k="pin" aria-label="Pin position"`)}.</span></p>`);
  let pn=0;P.forEach((r,i)=>{const t=sxType(f,i),last=i===P.length-1,sg=sgs[i];if(t==='putt')pn++;let tx;
   const T=sxTour(),cl=T&&t!=='putt'?`, ${sxSlot(on('club',i),!!sxClubOf(f,i),(sxClubOf(f,i)||'').toLowerCase().replace('pw','PW'),'club',`data-act="sxFocus" data-k="club" data-n="${i}" aria-label="Club for shot ${i+1}"`)}`:'',ms=T&&t==='putt'&&!last?`, ${sxSlot(on('miss',i),!!r.miss,`missed ${r.miss}${r.why?` (${r.why})`:''}`,'miss',`data-act="sxFocus" data-k="miss" data-n="${i}" aria-label="How putt ${pn} missed"`)}`:'';
   if(t==='tee')tx=`Teed off, ${sxSlot(on('dist',0),true,`${r.d} yd`,'',`data-act="sxFocus" data-k="dist" data-n="0" aria-label="Hole length"`)}${cl}.`;
@@ -269,6 +269,8 @@ function sxWheel(items,cur,act,unit,goLabel){const sel=items.find(x=>x.v===cur)|
  return `<div class="sx-wh"><i class="sx-whc" aria-hidden="true"></i><div class="sx-whs" role="listbox" data-act-go="${act}">${items.map(x=>`<button role="option" class="sx-wi ${x.v===sel.v?'mid':''}" data-act="${act}" data-n="${x.v}" aria-selected="${x.v===sel.v}"><b>${x.l}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div></div>
  <button class="sx-go" data-act="${act}" data-n="${sel.v}" data-unit="${unit}">${goLabel||'Next'} · <span>${sel.l}${unit?' '+unit:''}</span></button>`}
 function sxChips(lab,opts,cur,act){return `<div class="sx-row"><span class="sx-rl">${lab}</span><div class="sx-chips">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-act="${act}" data-n="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`}
+const sxCube=(pk,act)=>`<div class="sx-cube"><span>Back</span><div class="sx-cg">${['B','M','F'].map(d=>['L','C','R'].map(x=>`<button data-act="${act}" data-n="${d}${x}" class="${pk&&pk.d===d&&pk.s===x?'on':''}" aria-label="${{F:'Front',M:'Middle',B:'Back'}[d]} ${{L:'left',C:'centre',R:'right'}[x]}">${pk&&pk.d===d&&pk.s===x?ic('flag',16,2.4):'<i></i>'}</button>`).join('')).join('')}</div><span>Front</span></div>`;
+const pinShort=p=>p?({F:'F',M:'M',B:'B'}[p.d])+(p.s==='C'?'':p.s):'';
 function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<button ${at} class="${on?'on':''}"><b>${big}</b>${small?`<small>${small}</small>`:''}</button>`;
  if(fi.k==='score'){const base=[[-2,'Eagle'],[-1,'Birdie'],[0,'Par'],[1,'Bogey'],[2,'Double']],more=[[3,'Triple'],[4,'Quad'],[5,''],[6,''],[-3,par===3?'Ace':'Albatross']],set=(e.more?more:base).filter(([d])=>par+d>=1);
   return sxHead(`Your score on hole ${k+1}`,'Putts come next')+`<div class="sx-g g3">${set.map(([d,n])=>tile(`data-act="sxScore" data-n="${par+d}" aria-label="${n||'Score'} ${par+d}"`,par+d,n,f&&f.score===par+d)).join('')}${tile(`data-act="sxMore" data-n="${e.more?0:1}"`,e.more?'‹':'More',e.more?'Back':'7, 8, 9…',false)}</div>`}
@@ -282,9 +284,8 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
    <div class="sx-dn-a">${Object.values(A).filter(x=>x[2]).map(([n,v])=>`<div><span>${n}</span><b class="${sxCls(v)}">${sx2(v)}</b></div>`).join('')}</div></div>
    <p class="sx-dn-n">${w&&w[0]<-.25?`The ${wn} cost the most. `:''}Tap ${ic('flag',12,2.4)} on any shot that didn’t go to plan.</p>
    <button class="sx-go solid" data-act="sxNextHole">${last?'See your round':`Next · Hole ${k+2}`}</button>`}
- if(fi.k==='pin'){const wd=f.wind||sxPrevWind(),pk=f.pin||{};
-  return sxHead('Wind and pin','Set the wind, then tap where the pin was',sxSkipB)+sxChips('Wind',[['calm','Calm'],['into','Into'],['down','Helping'],['lr','L → R'],['rl','R → L']],wd,'sxWind')
-   +`<div class="sx-cube"><span>Back</span><div class="sx-cg">${['B','M','F'].map(d=>['L','C','R'].map(x=>`<button data-act="sxPin" data-n="${d}${x}" class="${pk.d===d&&pk.s===x?'on':''}" aria-label="${{F:'Front',M:'Middle',B:'Back'}[d]} ${{L:'left',C:'centre',R:'right'}[x]}">${pk.d===d&&pk.s===x?ic('flag',16,2.4):'<i></i>'}</button>`).join('')).join('')}</div><span>Front</span></div>`}
+ if(fi.k==='pin'){const pk=f.pin||{};
+  return sxHead('Pin position','Tap where the pin was',sxSkipB)+sxCube(f.pin,'sxPin')}
  if(fi.k==='club'){const P0=sxRows(f),pr=sxClubPred(f,fi.i,c,k),cur=sxClubOf(f,fi.i)||pr,p=fi.i===0?{lie:'T',d:f.tee}:P0[fi.i],pd=playsLike(p.d,f.wind,sxWs()),pl=p.lie==='T'&&par>3?`Predicted from your yardages`:`${p.d} yd${pd!==p.d?`, plays ${pd}`:''} · predicted from your yardages`;
   return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,pl,sxSkipB)+sxWheel(CLUBS.map(x=>({v:x,l:x.replace('-wood','W').replace('-iron','i').replace('Driver','Dr'),s:yardOf(x)+' yd'})),cur,'sxClub','')}
  if(fi.k==='miss'){const r0=sxRows(f)[fi.i];return sxHead(`How did the ${r0.d} ft putt miss?`,'Which way it finished, and why if you know',sxSkipB)+sxChips('Which way',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],r0.miss,'sxMiss')+sxChips('Why',[['speed','Speed'],['read','Read'],['stroke','Stroke']],r0.why,'sxWhy')+`<button class="sx-go ${r0.miss?'':'off'}" data-act="sxMissGo">${r0.miss?'Next':'Pick which way it missed'}</button>`}
@@ -303,35 +304,38 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
 /* Advanced: score and putts for every hole first, on a keypad that moves on by itself; then the shots */
 const SC_N={'-3':'Albatross','-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey',2:'Double',3:'Triple'};
 function scF(e,k){const x=e.holes[k];if(!x.f)x.f={score:e.c.p[k],putts:2,pens:0,penAt:[],tee:e.c.y[k],rows:[],ok:false,_new:true};return x.f}
-function scScreen(a,e){const c=e.c,cf=e.cf,N=c.p.length,tot=e.holes.reduce((t,x)=>t+(x.f&&!x.f._new?x.f.score:0),0),pt=e.holes.reduce((t,x)=>t+(x.f&&x.f.ok?x.f.putts:0),0),n=e.holes.filter(x=>x.f&&!x.f._new).length,par=c.p.reduce((t,v,i)=>t+(e.holes[i].f&&!e.holes[i].f._new?v:0),0),tp=tot-par,all=e.holes.every(x=>x.f&&x.f.ok);
- const cell=(i,k)=>{const f=e.holes[i].f,on=!cf.done&&cf.h===i&&cf.k===k,v=k==='s'?(f&&!f._new?f.score:''):(f&&f.ok?f.putts:''),d=k==='s'&&v!==''?v-c.p[i]:null;return `<button class="sc-c ${on?'on':''} ${d!=null&&d<0?'bd':d!=null&&d>1?'db':d===1?'bg':''}" data-act="scCell" data-n="${i}|${k}" aria-label="Hole ${i+1} ${k==='s'?'score':'putts'}">${v}</button>`};
+function scScreen(a,e){const c=e.c,cf=e.cf,N=c.p.length,tot=e.holes.reduce((t,x)=>t+(x.f&&!x.f._new?x.f.score:0),0),pt=e.holes.reduce((t,x)=>t+(x.f&&x.f.ok?x.f.putts:0),0),n=e.holes.filter(x=>x.f&&!x.f._new).length,par=c.p.reduce((t,v,i)=>t+(e.holes[i].f&&!e.holes[i].f._new?v:0),0),tp=tot-par,all=e.holes.every(x=>x.f&&x.f.ok&&x.f.pin!==undefined);
+ const cell=(i,k)=>{const f=e.holes[i].f,on=!cf.done&&cf.h===i&&cf.k===k,v=k==='s'?(f&&!f._new?f.score:''):k==='p'?(f&&f.ok?f.putts:''):(f&&f.pin?`<i class="sc-pg"><b style="left:${{L:2,C:6,R:10}[f.pin.s]}px;top:${{B:2,M:6,F:10}[f.pin.d]}px"></b></i>`:f&&f.pin===null?'–':''),d=k==='s'&&v!==''?v-c.p[i]:null;return `<button class="sc-c ${on?'on':''} ${d!=null&&d<0?'bd':d!=null&&d>1?'db':d===1?'bg':''}" data-act="scCell" data-n="${i}|${k}" aria-label="Hole ${i+1} ${k==='s'?'score':k==='p'?'putts':'pin'}">${v}</button>`};
  const block=b=>{const H=Array.from({length:Math.min(9,N-b)},(_,j)=>b+j);if(!H.length)return '';const sub=H.reduce((t,i)=>t+(e.holes[i].f&&!e.holes[i].f._new?e.holes[i].f.score:0),0);
   return `<div class="sc-blk"><span class="sc-l">Hole</span>${H.map(i=>`<span class="sc-h ${!cf.done&&cf.h===i?'cur':''}">${i+1}</span>`).join('')}<span class="sc-t">${b?'In':'Out'}</span>
    <span class="sc-l">Par</span>${H.map(i=>`<span class="sc-p">${c.p[i]}</span>`).join('')}<span class="sc-t sc-p">${H.reduce((t,i)=>t+c.p[i],0)}</span>
    <span class="sc-l">Score</span>${H.map(i=>cell(i,'s')).join('')}<span class="sc-t"><b>${sub||''}</b></span>
-   <span class="sc-l">Putts</span>${H.map(i=>cell(i,'p')).join('')}<span class="sc-t">${H.reduce((t,i)=>t+(e.holes[i].f&&e.holes[i].f.ok?e.holes[i].f.putts:0),0)||''}</span></div>`};
+   <span class="sc-l">Putts</span>${H.map(i=>cell(i,'p')).join('')}<span class="sc-t">${H.reduce((t,i)=>t+(e.holes[i].f&&e.holes[i].f.ok?e.holes[i].f.putts:0),0)||''}</span>
+   <span class="sc-l">Pin</span>${H.map(i=>cell(i,'pin')).join('')}<span class="sc-t"></span></div>`};
  let tray;
- if(cf.done)tray=`<div class="sx-h"><div class="sx-ht"><b>Card done</b><span>Next, the shots on each hole. Pin and wind are asked there.</span></div></div>
+ if(cf.done)tray=`<div class="sx-h"><div class="sx-ht"><b>Card done</b><span>Next, the shots on each hole.</span></div></div>
   <div class="sc-sum"><div><b class="disp">${tot}</b><span>${tp>0?'+'+tp:tp<0?'−'+(-tp):'Level'}</span></div><div><b class="disp">${pt}</b><span>putts</span></div></div>
   <button class="sx-go solid" data-act="scGo">Add the shots</button>`;
  else{const i=cf.h,p=c.p[i],f=e.holes[i].f;
-  const back=(i>0||cf.k==='p')?`<button class="sx-ha" data-act="scBack">‹ Back</button>`:'';
+  const back=(i>0||cf.k!=='s')?`<button class="sx-ha" data-act="scBack">‹ Back</button>`:'';
   if(cf.k==='s')tray=sxHead(`Hole ${i+1} · score`,`Par ${p} · ${c.y[i]} yd`,back)+`<div class="sc-pad">${[1,2,3,4,5,6,7,8,9,10].map(v=>{const nm=v===1&&p>=3?'Ace':SC_N[v-p];return `<button data-act="scKey" data-n="${v}" class="${f&&!f._new&&f.score===v?'on':''} ${v===p?'par':''}"><b>${v}</b>${nm?`<small>${nm}</small>`:''}</button>`}).join('')}<button data-act="scKey" data-n="11"><b>11</b></button><button data-act="scKey" data-n="12"><b>12</b></button></div>`;
+  else if(cf.k==='pin')tray=sxHead(`Hole ${i+1} · pin`,'Tap where the pin was',`<span class="sc-ha2">${back}<button class="sx-ha" data-act="scPin" data-n="">Skip</button></span>`)+sxCube(f.pin,'scPin');
   else tray=sxHead(`Hole ${i+1} · putts`,`Scored ${f.score}`,back)+`<div class="sx-g g5 putts">${[0,1,2,3,4].map(v=>`<button data-act="scKey" data-n="${v}" class="${f.ok&&f.putts===v?'on':''}" ${f.score-v<1?'disabled':''}><b>${v}</b></button>`).join('')}</div>`}
  const key='sc'+(cf.done?'d':cf.h+cf.k),en=e.lastKey!==key;e.lastKey=key;
  return `<div class="sx-wrap sc-wrap">${SB()}${H1(esc(c.n),all&&!cf.done?`<button class="btn line sm" style="background:var(--paper)" data-act="scGo">Shots</button>`:'')}
-  <div class="sc-top"><div class="sc-intro"><b>Scores first</b><span>${n?`${n} of ${N} holes · ${tot} (${tp>0?'+'+tp:tp<0?'−'+(-tp):'level'})`:'Score and putts for every hole, then the shots'}</span></div>${block(0)}${block(9)}</div>
+  <div class="sc-top"><div class="sc-intro"><b>Scores first</b><span>${n?`${n} of ${N} holes · ${tot} (${tp>0?'+'+tp:tp<0?'−'+(-tp):'level'})`:'Score, putts and pin for every hole, then the shots'}</span></div>${block(0)}${block(9)}</div>
   <div class="sx-tray sc-tray ${en?'enter':''}">${tray}</div></div>`}
 const scAct=fn=>(a,_,L,t)=>{const e=S.se;if(!e)return;fn(e,t.dataset);seRedraw(a)};
 Object.assign(ACT,{
- scCell:scAct((e,d)=>{const [i,k]=d.n.split('|');const f=e.holes[+i].f;e.cf={h:+i,k:k==='p'&&(!f||f._new)?'s':k}}),
- scBack:scAct(e=>{const cf=e.cf;e.cf=cf.k==='p'?{h:cf.h,k:'s'}:{h:Math.max(0,cf.h-1),k:'p'}}),
+ scCell:scAct((e,d)=>{const [i,k]=d.n.split('|');const f=e.holes[+i].f;e.cf={h:+i,k:k!=='s'&&(!f||f._new)?'s':k==='pin'&&!f.ok?'p':k}}),
+ scBack:scAct(e=>{const cf=e.cf;e.cf=cf.k==='pin'?{h:cf.h,k:'p'}:cf.k==='p'?{h:cf.h,k:'s'}:{h:Math.max(0,cf.h-1),k:'pin'}}),
  scKey:scAct((e,d)=>{const cf=e.cf,v=+d.n,f=scF(e,cf.h);
   if(cf.k==='s'){f.score=v;delete f._new;if(f.ok&&f.score-f.putts<1)f.ok=false;sxRebuild(f);e.cf={h:cf.h,k:'p'}}
-  else{f.putts=v;f.ok=true;sxRebuild(f);const nx=e.holes.findIndex((x,j)=>j>cf.h&&!(x.f&&x.f.ok)),nx2=nx<0?e.holes.findIndex(x=>!(x.f&&x.f.ok)):nx;e.cf=nx2<0?{h:cf.h,k:'p',done:true}:{h:nx2,k:'s'}}}),
- sxSaveCard:a=>{const e=S.se;if(!e)return;S.ar={c:e.c,h:0,d:e.d,ctx:e.ctx,holes:e.c.p.map((p,i)=>({p,s:e.holes[i].f.score,pt:e.holes[i].f.putts,fw:null}))};S.se=null;a.back();svOpen(a,'ar')},
+  else{f.putts=v;f.ok=true;sxRebuild(f);e.cf={h:cf.h,k:'pin'}}}),
+ scPin:scAct((e,d)=>{const cf=e.cf,f=scF(e,cf.h);f.pin=d.n?{d:d.n[0],s:d.n[1]}:null;const full=x=>x.f&&x.f.ok&&!x.f._new&&x.f.pin!==undefined,nx=e.holes.findIndex((x,j)=>j>cf.h&&!full(x)),nx2=nx<0?e.holes.findIndex(x=>!full(x)):nx;e.cf=nx2<0?{h:cf.h,k:'pin',done:true}:{h:nx2,k:(e.holes[nx2].f&&e.holes[nx2].f.ok)?'pin':'s'}}),
+ sxSaveCard:a=>{const e=S.se;if(!e)return;S.ar={c:e.c,h:0,d:e.d,ctx:e.ctx,holes:e.c.p.map((p,i)=>({p,s:e.holes[i].f.score,pt:e.holes[i].f.putts,fw:null,pin:e.holes[i].f.pin||undefined}))};S.se=null;a.back();svOpen(a,'ar')},
  scGo:scAct(e=>{e.phase=null;e.h=0;const f=e.holes[0].f;e.fi=sxNext(f);e.lastKey=null})});
-def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole reads as a sentence and fills in one blank at a time: score, then putts, then (Advanced) wind and pin, then where each shot was played from and how far, clubs, and how putts missed and why. Distances and clubs on a snapping wheel centred on the prediction. The sentence scrolls to keep the current blank in view.',
+def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole reads as a sentence and fills in one blank at a time: score, then putts, then (Advanced) the pin if it wasn’t on the card, then where each shot was played from and how far, clubs, and how putts missed and why. Distances and clubs on a snapping wheel centred on the prediction. The sentence scrolls to keep the current blank in view.',
  render(a){const e=S.se;if(!e)return SB()+H1('Shot by shot')+`<div class="empty" style="margin-top:120px">No round in progress</div>`;if(e.phase==='card')return scScreen(a,e);const c=e.c,k=e.h,f=e.holes[k].f;if(!e.fi)e.fi=sxNext(f);const fi=e.fi,sgs=f?sxRowSG(f,sxH(rbase(a,'sk'))):[];
   const done=e.holes.filter(x=>sxHoled(x.f)),tp=e.holes.reduce((t,x,j)=>t+(sxHoled(x.f)?x.f.score-c.p[j]:0),0);
   return `<div class="sx-wrap">${SB()}${H1(done.length?`Thru ${done.length} · ${tp>0?'+':''}${tp||'E'}`:esc(c.n),`<button class="btn line sm" style="background:var(--paper)" data-act="sxFinish">Finish</button>`)}
@@ -349,7 +353,7 @@ function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
 function sxStart(c,edit){const holes=c.p.map(()=>({f:null}));if(edit){edit.holes.forEach((h,i)=>{const P=h.pos;holes[i].f={score:h.s,putts:P.filter(x=>x.lie==='G').length,pens:P.reduce((t,x)=>t+(x.pen||0),0),tee:P[0].d,teeClub:P[0].club||null,teeFlag:!!P[0].flag,pin:h.pin!==undefined?h.pin:(edit.cond?null:undefined),wind:h.wind||(edit.cond?'calm':undefined),ws:h.ws,ok:true,penAt:P.map((x,j)=>x.pen?j:-1).filter(j=>j>=0),rows:P.slice(1).map(x=>({lie:x.lie,d:x.d,side:x.side||null,club:x.club||null,miss:x.miss||null,why:x.why||null,intent:x.intent,flag:x.flag}))}})}
  S.se={c,h:0,holes,fi:null,buf:'',more:false,skip:{},cond:edit?!!edit.cond:S.arMode==='adv',kp:false,detail:edit?(edit.detail||'sbs'):(S.arMode==='adv'?'tour':'sbs'),edit:edit?edit.id:null,d:edit?edit.d:iso(NOW),phase:!edit&&S.arMode==='adv'?'card':null,cf:{h:0,k:'s'}}}
 function sxSetHole(a,i){const e=S.se;e.h=i;e.buf='';e.more=false;const f=e.holes[i].f;e.fi=sxNext(f);if(e.fi.k==='done'&&!sxHoled(f))e.fi={k:'putts'};const L=a.stack.find(l=>l.id==='g.se');if(L)L.sy=0;seRedraw(a)}
-function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x.f))return null;const h=sxHoleFromPos(sxPos(x.f),c.p[i]);if(x.f.pin)h.pin=x.f.pin;if(x.f.wind&&x.f.wind!=='calm'){h.wind=x.f.wind;h.ws=2}return h}).filter(Boolean);if(!hs.length){a.toast('Fill in at least one hole');return}
+function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x.f))return null;const h=sxHoleFromPos(sxPos(x.f),c.p[i]);if(x.f.pin)h.pin=x.f.pin;return h}).filter(Boolean);if(!hs.length){a.toast('Fill in at least one hole');return}
  let r;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active';
  commit(()=>{if(e.edit){r=findR(e.edit).r;r.holes=hs;r.detail=e.detail;r.cond=e.cond;if(e.ctx)r.ctx=e.ctx;if(e.d)r.d=e.d}else{r={id:nid('rd'),course:c.n,d:e.d,sbs:true,detail:e.detail,cond:e.cond,ctx:e.ctx||{type:'prac'},holes:hs};rds('sk').push(r)}S.se=null},
   coach&&!e.edit?{to:'coach',ic:'flag',t:`${S.golfer.first||'Savdeep'} logged a round`,s:`${hs.reduce((t,h)=>t+h.s,0)} at ${c.n} · shot by shot`,go:['round',{id:null,sid:'sk'}]}:null);
@@ -371,8 +375,8 @@ Object.assign(ACT,{
  sxWhy:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.why=r.why===d.n?null:d.n;if(r.miss&&r.why)e.fi=sxNext(f,{k:'miss',i})}),
  sxMissGo:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i;if(f.rows[i-1].miss)e.fi=sxNext(f,{k:'miss',i})}),
  sxSkip:sxAct((a,d,e)=>{const f=sxF();if(e.fi.k==='pin'){f.pin=null;e.fi=sxNext(f,{k:'pin'});return}e.skip=e.skip||{};e.skip[e.h+'|'+e.fi.k+e.fi.i]=1;e.fi=sxNext(f,e.fi)}),
- sxPin:sxAct((a,d,e)=>{const f=sxF();f.pin={d:d.n[0],s:d.n[1]};if(!f.wind)f.wind=sxPrevWind();e.fi=sxNext(f,{k:'pin'})}),
- sxWind:sxAct((a,d,e)=>{const f=sxF();f.wind=d.n}),
+ sxPin:sxAct((a,d,e)=>{const f=sxF();f.pin={d:d.n[0],s:d.n[1]};e.fi=sxNext(f,{k:'pin'})}),
+
  sxWindS:sxAct((a,d,e)=>{sxF().ws=+d.n}),
  sxInt:sxAct((a,d,e)=>{const r=sxRows(sxF())[e.fi.i];r.intent=d.n}),
  sxFlag:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;if(i===0)f.teeFlag=!f.teeFlag;else f.rows[i-1].flag=!f.rows[i-1].flag}),
@@ -413,7 +417,7 @@ ACT.svGo=(a,m,L)=>{const ctx=arCtxNow(L);a.back();setTimeout(()=>{if(m==='ar'){i
 function svOpen(a,m){const src=m==='ar'?S.ar:S.se;const ed=src&&src.edit?findR(src.edit).r:null;
  if(ed&&ed.ctx)S.arCtx={type:'prac',rd:1,of:1,wind:'calm',...ed.ctx};else{S.arCtx=S.arCtx||{type:'prac',rd:1,of:1,wind:'calm'};}
  a.open('g.saveRound',{m})}
-def('g.seFinish',{lvl:'sheet',short:true,code:'NG24',name:'Finish the round?',render(){const e=S.se;const n=e?e.holes.filter(x=>sxHoled(x.f)).length:0,N=e?e.c.p.length:18,card=!!e&&!e.edit&&e.holes.every(x=>x.f&&x.f.ok&&!x.f._new);
+def('g.seFinish',{lvl:'sheet',short:true,code:'NG24',name:'Finish the round?',render(){const e=S.se;const n=e?e.holes.filter(x=>sxHoled(x.f)).length:0,N=e?e.c.p.length:18,card=!!e&&!e.edit&&e.holes.every(x=>x.f&&x.f.ok&&!x.f._new&&x.f.pin!==undefined);
  return SHEET('Finish the round?',`<p class="t2" style="font-size:15px;margin:0 4px">${n?`${n} of ${N} holes are complete. Only complete holes count.`:card?`Scores are in for all ${N} holes, but no shots yet. You can save the scores now as a Scorecard round.`:'No holes are complete yet.'}</p>`,`${n?'<button class="btn w" data-act="sxSaveGo">Save round</button>':card?'<button class="btn w" data-act="sxSaveCard">Save scores only</button>':''}<button class="btn line w" style="margin-top:8px" data-close>Keep going</button>${e&&!e.edit?'<button class="t3" style="display:block;margin:12px auto 0" data-act="sxDiscard">Discard this round</button>':''}`)}});
 
 /* ---------- SCORE ONLY: hole by hole ---------- */
