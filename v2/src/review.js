@@ -121,18 +121,20 @@ ACT.rvLater=(a,id)=>{S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRe
 {const _save2=sxSave;sxSave=function(a){const before=(S.rds&&S.rds.sk||[]).length;_save2(a);const R=rds('sk'),r=R[R.length-1];if(R.length>before&&r&&isSbs(r)&&reviewPicks(r).length){setTimeout(()=>a.replace('g.review',{id:r.id}),60)}}}
 
 /* ---------- THE DEBRIEF: one round ---------- */
-function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0},luck=[],cause=[];
- picks.forEach(s=>{const v=causeOf(r,s);if(!v||v.c==='plan')return;const b=res.shots.find(x=>x.hole===s.hole&&x.i===s.i);let sg=b?b.sg:0;if(s.rec){const b2=res.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(b2)sg+=b2.sg}
+function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0},luck=[],cause=[];
+ picks.forEach(s=>{const v=causeOf(r,s);if(!v)return;const b=res.shots.find(x=>x.hole===s.hole&&x.i===s.i);let sg=b?b.sg:0;if(s.rec){const b2=res.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(b2)sg+=b2.sg}
+  if(v.c==='plan'){if(sg<0){by.plan+=-sg;cnt.plan++}return}
   if(sg<0){by[v.c]+=-sg;cnt[v.c]++}cause.push({s,v,sg});if(v.c==='luck')luck.push({s,v,sg})});
  const lost=-res.shots.filter(x=>x.sg<0).reduce((t,x)=>t+x.sg,0),expl=CAUSE_K.reduce((t,k)=>t+by[k],0),adj=res.total-luck.reduce((t,x)=>t+x.sg,0);
  const miss={tee:0,app:0,lay:0};r.holes.forEach(h=>{const g=girReason(h);if(g)miss[g]++});
  const cm={match:0,under:0,over:0,shortU:0};res.shots.forEach(s=>{const h=r.holes[s.hole];if(s.cat!=='app'||intentOf(s,h.p)!=='green')return;const m=clubMatch(s,h,r);if(!m)return;cm[m.cls]++;if(m.cls==='under'&&s.next&&s.next.side==='SH')cm.shortU++});
  return {res,by,cnt,luck,cause,lost,expl,adj,miss,cm,reviewed:!!(r.rev&&r.rev.done)}}
-function causeBar(by,cnt){const T=CAUSE_K.reduce((t,k)=>t+by[k],0)||1;
- return `<div class="db-bar">${CAUSE_K.filter(k=>by[k]>.01).map(k=>`<i class="${k}" style="flex:${by[k]/T}"></i>`).join('')}</div><div class="db-leg">${CAUSE_K.map(k=>`<div class="${by[k]>.01?'':'z'}"><span><i class="${k}"></i>${CAUSE[k][0]}</span><b>${by[k]>.01?'−'+by[k].toFixed(1):'0'}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></div>`).join('')}</div>`}
-function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),top=CAUSE_K.slice().sort((x,y)=>D.by[y]-D.by[x])[0],obs=[];
+const MISTAKE_K=['decision','swing','mental'];
+function causeBar(by,cnt){const T=MISTAKE_K.reduce((t,k)=>t+by[k],0)||1,nm=[['luck','Luck'],['plan','As planned']].filter(([k])=>by[k]>.01);
+ return `<div class="db-mh">Mistakes</div><div class="db-bar">${MISTAKE_K.filter(k=>by[k]>.01).map(k=>`<i class="${k}" style="flex:${by[k]/T}"></i>`).join('')}</div><div class="db-leg three">${MISTAKE_K.map(k=>`<div class="${by[k]>.01?'':'z'}"><span><i class="${k}"></i>${CAUSE[k][0]}</span><b>${by[k]>.01?'−'+by[k].toFixed(1):'0'}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></div>`).join('')}</div>${nm.length?`<div class="db-nm"><span>Not mistakes</span>${nm.map(([k,l])=>`<span class="db-nmc"><i class="${k}"></i>${l} <b>−${by[k].toFixed(1)}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></span>`).join('')}</div>`:''}`}
+function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),top=MISTAKE_K.slice().sort((x,y)=>D.by[y]-D.by[x])[0],obs=[];
  const areaOf=k=>{const c={};D.cause.filter(x=>x.v.c===k&&x.sg<0).forEach(x=>{const cat=x.s.lie==='G'?'putting':x.s.cat==='ott'?'off the tee':x.s.cat==='arg'?'around the greens':'into the greens';c[cat]=(c[cat]||0)-x.sg});return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]};
- const ar=areaOf(top),lead=D.by[top]>.4?`Most of what you gave away was ${({decision:'decisions',swing:'swing',luck:'luck',mental:'mental'})[top]}${top==='luck'?'':ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No single cause cost more than half a shot.';
+ const ar=areaOf(top),lead=(D.by[top]>.4?`Your costliest mistakes were ${({decision:'decisions',swing:'swing',mental:'mental'})[top]}${ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No mistake cost you more than half a shot.')+(D.by.luck>.4?` Bad luck cost another ${D.by.luck.toFixed(1)}.`:'');
  const gm=D.miss.tee+D.miss.app+D.miss.lay;if(gm)obs.push(`Missed ${gm} green${gm>1?'s':''} in regulation: ${[D.miss.app?`${D.miss.app} approach${D.miss.app>1?'es':''} missed`:'',D.miss.tee?`${D.miss.tee} after the tee shot forced a recovery or layup`:'',D.miss.lay?`${D.miss.lay} by a planned layup`:''].filter(Boolean).join(', ')}.`);
  const cmN=D.cm.match+D.cm.under+D.cm.over;if(cmN>=3&&yardSet()||cmN>=3)obs.push(`Club against your yardages: matched the number on ${D.cm.match} of ${cmN} approaches${D.cm.under?`, under on ${D.cm.under}${D.cm.shortU?` (${D.cm.shortU} finished short)`:''}`:''}${D.cm.over?`, over on ${D.cm.over}`:''}.`);
  const mn=D.cause.filter(x=>x.v.c==='mental');if(mn.length){const late=mn.filter(x=>x.s.hole>=15).length;obs.push(`Mental: ${mn.length} shot${mn.length>1?'s':''}${late?`, ${late} on holes 16–18`:''}${isComp(r)?' in an event':''}.`)}
@@ -141,7 +143,7 @@ function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),t
   <p class="db-lead">${lead}</p>${causeBar(D.by,D.cnt)}<p class="db-cov">${D.expl>0?`The reviewed shots account for ${D.expl.toFixed(1)} of the ${D.lost.toFixed(1)} strokes lost on shots that cost you, against ${BASE[bk].n.toLowerCase()}.`:''}${D.reviewed?'':' Suggested causes until you review.'}</p>
   ${obs.length?`<ul class="db-obs">${obs.slice(0,3).map(o=>`<li>${o}</li>`).join('')}</ul>`:''}
   ${D.luck.length?`<div class="db-one"><span class="t3">One-offs, left out</span>${D.luck.map(x=>`<p>Hole ${x.s.hole+1}: ${(x.v.d||'luck').toLowerCase()}, ${sx2(x.sg)}</p>`).join('')}</div>`:''}
-  <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b><span>Without luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b></div></div>`}
+  <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b>${Math.abs(D.adj-D.res.total)>=.05?`<span>Without bad luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b>`:''}</div></div>`}
 
 /* ---------- patterns across rounds: cause + detail + area in 3 or more of the last 10 ---------- */
 function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);const M={};
@@ -149,10 +151,10 @@ function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);
  return Object.values(M).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).map(x=>{const [c,d,ar]=x.key.split('|');return {label:`${CAUSE[c][0]}${d?', '+d.toLowerCase():''} on ${ar}`,rounds:x.n,of:R.length,c}})}
 
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0};let rv=0;
- RR.forEach(r=>{const D=debriefData(r,bk);CAUSE_K.forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});if(D.reviewed)rv++});
+function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
+ RR.forEach(r=>{const D=debriefData(r,bk);[...CAUSE_K,'plan'].forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});lk+=(D.adj-D.res.total)/RR.length;if(D.reviewed)rv++});
  const pat=patternsFor(null,RR.filter(r=>r.rev).slice(-10));
- return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}
   ${pat[0]?`<p class="pf-pat"><b>Recurring</b> ${pat[0].label.charAt(0).toLowerCase()+pat[0].label.slice(1)} · ${pat[0].rounds} of ${pat[0].of} rounds</p>`:''}</div>`}
 
 /* ---------- YARDAGES ---------- */

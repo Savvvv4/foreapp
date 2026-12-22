@@ -1741,6 +1741,21 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .rv2-c button{text-align:center;line-height:1.1}
 .sc-pg{position:relative;display:inline-block;width:18px;height:18px;border-radius:5px;background:color-mix(in srgb,var(--green) 30%,var(--paper));vertical-align:middle}.sc-pg b{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--orange-deep)}
 .yd-shape{padding:14px 14px 12px;margin-bottom:12px}.yd-shape .sx-chips{margin-top:10px}
+
+/* shot debt, thin samples, mistakes vs not */
+.pf-debt{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--cream2,#f6f1e9);display:flex;flex-direction:column;gap:6px}
+.pf-debt p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}.pf-debt b{color:var(--ink);font-weight:800}
+.pf-dbt{display:inline;padding:0;font:inherit;font-weight:700;color:var(--orange-text);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.pf-st.thin b{color:var(--muted2)}.pf-st.thin i{background:var(--fill2,#e8e4dc)!important}.pf-st.thin .m{font-style:italic}
+.in-dbt{display:block;font-size:12px;color:var(--orange-text);font-weight:600;margin-top:2px}
+.dbt-list>div{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border-top:1px solid var(--sep)}.dbt-list>div:first-child{border-top:0}.dbt-list b{font-size:15px}.dbt-list span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.db-mh{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+.db-leg.three{grid-template-columns:repeat(3,1fr)}
+.db-nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--sep);font-size:13px}
+.db-nm>span:first-child{width:100%;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.db-nmc{display:inline-flex;align-items:baseline;gap:5px;color:var(--ink);font-weight:600}.db-nmc i{width:8px;height:8px;border-radius:2px;display:inline-block}.db-nmc i.luck{background:#8a8a8a}.db-nmc i.plan{background:#1d9e75}.db-nmc small{color:var(--muted);font-weight:500}
+.pf-luck{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.db-leg.three>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.db-leg.three>div b{font-size:16px}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -4344,8 +4359,8 @@ function inWorm(res,id,sel,anim=true){const H=res.holes,n=H.length;let c=0;const
  <circle class="in-wend" cx="${x(n)}" cy="${y(c)}" r="6"/>
  ${H.map((h,i)=>`<rect class="in-whit" x="${x(i)}" y="0" width="${cw}" height="${Ht}" data-set="wh=${i}"><title>Hole ${i+1}</title></rect>`).join('')}
  <text class="in-wx" x="${x(.5)}" y="${Ht-6}">1</text>${n>9?`<text class="in-wx" x="${x(9.5)}" y="${Ht-6}">10</text>`:''}<text class="in-wx" x="${x(n-.5)}" y="${Ht-6}">${n}</text></svg>`}
-function inHoleStory(r,res,i){const h=r.holes[i],hs=res.holes[i],sh=res.shots.filter(s=>s.hole===i);
- return `<div class="in-hs"><div class="in-hsh"><span><b class="disp">Hole ${i+1}</b> <span class="t3">Par ${h.p} · ${SCN(h.s-h.p)} ${h.s}</span></span><b class="${sxCls(hs.sg)}">${sx2(hs.sg)}</b></div>${sh.map(s=>{const d=sxDesc(s,r);return `<div class="in-hsr"><i style="background:${LIEC[s.lie]}"></i><span class="grow">${d[0]}</span><b class="${sxCls(s.sg)}">${sx2(s.sg)}</b></div>`}).join('')}</div>`}
+function inHoleStory(r,res,i){const h=r.holes[i],hs=res.holes[i],sh=res.shots.filter(s=>s.hole===i),dp=debtPairs(r,res).filter(p=>p.from.hole===i);
+ return `<div class="in-hs"><div class="in-hsh"><span><b class="disp">Hole ${i+1}</b> <span class="t3">Par ${h.p} · ${SCN(h.s-h.p)} ${h.s}</span></span><b class="${sxCls(hs.sg)}">${sx2(hs.sg)}</b></div>${sh.map(s=>{const d=sxDesc(s,r);const dn=debtNote(s,dp);return `<div class="in-hsr"><i style="background:${LIEC[s.lie]}"></i><span class="grow">${d[0]}${dn?`<small class="in-dbt">${dn}</small>`:''}</span><b class="${sxCls(s.sg)}">${sx2(s.sg)}</b></div>`}).join('')}</div>`}
 
 /* ---------- the Bridge: from what a golfer at the comparison level would shoot, to what you shot ---------- */
 function inBridge(res,s,bk,me,sid,FA){const exp=s.score+res.total;let run=exp;const rows=[],all=[exp,s.score];
@@ -4728,18 +4743,20 @@ ACT.rvLater=(a,id)=>{S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRe
 {const _save2=sxSave;sxSave=function(a){const before=(S.rds&&S.rds.sk||[]).length;_save2(a);const R=rds('sk'),r=R[R.length-1];if(R.length>before&&r&&isSbs(r)&&reviewPicks(r).length){setTimeout(()=>a.replace('g.review',{id:r.id}),60)}}}
 
 /* ---------- THE DEBRIEF: one round ---------- */
-function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0},luck=[],cause=[];
- picks.forEach(s=>{const v=causeOf(r,s);if(!v||v.c==='plan')return;const b=res.shots.find(x=>x.hole===s.hole&&x.i===s.i);let sg=b?b.sg:0;if(s.rec){const b2=res.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(b2)sg+=b2.sg}
+function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0},luck=[],cause=[];
+ picks.forEach(s=>{const v=causeOf(r,s);if(!v)return;const b=res.shots.find(x=>x.hole===s.hole&&x.i===s.i);let sg=b?b.sg:0;if(s.rec){const b2=res.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(b2)sg+=b2.sg}
+  if(v.c==='plan'){if(sg<0){by.plan+=-sg;cnt.plan++}return}
   if(sg<0){by[v.c]+=-sg;cnt[v.c]++}cause.push({s,v,sg});if(v.c==='luck')luck.push({s,v,sg})});
  const lost=-res.shots.filter(x=>x.sg<0).reduce((t,x)=>t+x.sg,0),expl=CAUSE_K.reduce((t,k)=>t+by[k],0),adj=res.total-luck.reduce((t,x)=>t+x.sg,0);
  const miss={tee:0,app:0,lay:0};r.holes.forEach(h=>{const g=girReason(h);if(g)miss[g]++});
  const cm={match:0,under:0,over:0,shortU:0};res.shots.forEach(s=>{const h=r.holes[s.hole];if(s.cat!=='app'||intentOf(s,h.p)!=='green')return;const m=clubMatch(s,h,r);if(!m)return;cm[m.cls]++;if(m.cls==='under'&&s.next&&s.next.side==='SH')cm.shortU++});
  return {res,by,cnt,luck,cause,lost,expl,adj,miss,cm,reviewed:!!(r.rev&&r.rev.done)}}
-function causeBar(by,cnt){const T=CAUSE_K.reduce((t,k)=>t+by[k],0)||1;
- return `<div class="db-bar">${CAUSE_K.filter(k=>by[k]>.01).map(k=>`<i class="${k}" style="flex:${by[k]/T}"></i>`).join('')}</div><div class="db-leg">${CAUSE_K.map(k=>`<div class="${by[k]>.01?'':'z'}"><span><i class="${k}"></i>${CAUSE[k][0]}</span><b>${by[k]>.01?'−'+by[k].toFixed(1):'0'}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></div>`).join('')}</div>`}
-function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),top=CAUSE_K.slice().sort((x,y)=>D.by[y]-D.by[x])[0],obs=[];
+const MISTAKE_K=['decision','swing','mental'];
+function causeBar(by,cnt){const T=MISTAKE_K.reduce((t,k)=>t+by[k],0)||1,nm=[['luck','Luck'],['plan','As planned']].filter(([k])=>by[k]>.01);
+ return `<div class="db-mh">Mistakes</div><div class="db-bar">${MISTAKE_K.filter(k=>by[k]>.01).map(k=>`<i class="${k}" style="flex:${by[k]/T}"></i>`).join('')}</div><div class="db-leg three">${MISTAKE_K.map(k=>`<div class="${by[k]>.01?'':'z'}"><span><i class="${k}"></i>${CAUSE[k][0]}</span><b>${by[k]>.01?'−'+by[k].toFixed(1):'0'}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></div>`).join('')}</div>${nm.length?`<div class="db-nm"><span>Not mistakes</span>${nm.map(([k,l])=>`<span class="db-nmc"><i class="${k}"></i>${l} <b>−${by[k].toFixed(1)}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></span>`).join('')}</div>`:''}`}
+function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),top=MISTAKE_K.slice().sort((x,y)=>D.by[y]-D.by[x])[0],obs=[];
  const areaOf=k=>{const c={};D.cause.filter(x=>x.v.c===k&&x.sg<0).forEach(x=>{const cat=x.s.lie==='G'?'putting':x.s.cat==='ott'?'off the tee':x.s.cat==='arg'?'around the greens':'into the greens';c[cat]=(c[cat]||0)-x.sg});return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]};
- const ar=areaOf(top),lead=D.by[top]>.4?`Most of what you gave away was ${({decision:'decisions',swing:'swing',luck:'luck',mental:'mental'})[top]}${top==='luck'?'':ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No single cause cost more than half a shot.';
+ const ar=areaOf(top),lead=(D.by[top]>.4?`Your costliest mistakes were ${({decision:'decisions',swing:'swing',mental:'mental'})[top]}${ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No mistake cost you more than half a shot.')+(D.by.luck>.4?` Bad luck cost another ${D.by.luck.toFixed(1)}.`:'');
  const gm=D.miss.tee+D.miss.app+D.miss.lay;if(gm)obs.push(`Missed ${gm} green${gm>1?'s':''} in regulation: ${[D.miss.app?`${D.miss.app} approach${D.miss.app>1?'es':''} missed`:'',D.miss.tee?`${D.miss.tee} after the tee shot forced a recovery or layup`:'',D.miss.lay?`${D.miss.lay} by a planned layup`:''].filter(Boolean).join(', ')}.`);
  const cmN=D.cm.match+D.cm.under+D.cm.over;if(cmN>=3&&yardSet()||cmN>=3)obs.push(`Club against your yardages: matched the number on ${D.cm.match} of ${cmN} approaches${D.cm.under?`, under on ${D.cm.under}${D.cm.shortU?` (${D.cm.shortU} finished short)`:''}`:''}${D.cm.over?`, over on ${D.cm.over}`:''}.`);
  const mn=D.cause.filter(x=>x.v.c==='mental');if(mn.length){const late=mn.filter(x=>x.s.hole>=15).length;obs.push(`Mental: ${mn.length} shot${mn.length>1?'s':''}${late?`, ${late} on holes 16–18`:''}${isComp(r)?' in an event':''}.`)}
@@ -4748,7 +4765,7 @@ function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),t
   <p class="db-lead">${lead}</p>${causeBar(D.by,D.cnt)}<p class="db-cov">${D.expl>0?`The reviewed shots account for ${D.expl.toFixed(1)} of the ${D.lost.toFixed(1)} strokes lost on shots that cost you, against ${BASE[bk].n.toLowerCase()}.`:''}${D.reviewed?'':' Suggested causes until you review.'}</p>
   ${obs.length?`<ul class="db-obs">${obs.slice(0,3).map(o=>`<li>${o}</li>`).join('')}</ul>`:''}
   ${D.luck.length?`<div class="db-one"><span class="t3">One-offs, left out</span>${D.luck.map(x=>`<p>Hole ${x.s.hole+1}: ${(x.v.d||'luck').toLowerCase()}, ${sx2(x.sg)}</p>`).join('')}</div>`:''}
-  <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b><span>Without luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b></div></div>`}
+  <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b>${Math.abs(D.adj-D.res.total)>=.05?`<span>Without bad luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b>`:''}</div></div>`}
 
 /* ---------- patterns across rounds: cause + detail + area in 3 or more of the last 10 ---------- */
 function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);const M={};
@@ -4756,10 +4773,10 @@ function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);
  return Object.values(M).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).map(x=>{const [c,d,ar]=x.key.split('|');return {label:`${CAUSE[c][0]}${d?', '+d.toLowerCase():''} on ${ar}`,rounds:x.n,of:R.length,c}})}
 
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0},cnt={decision:0,swing:0,luck:0,mental:0};let rv=0;
- RR.forEach(r=>{const D=debriefData(r,bk);CAUSE_K.forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});if(D.reviewed)rv++});
+function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
+ RR.forEach(r=>{const D=debriefData(r,bk);[...CAUSE_K,'plan'].forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});lk+=(D.adj-D.res.total)/RR.length;if(D.reviewed)rv++});
  const pat=patternsFor(null,RR.filter(r=>r.rev).slice(-10));
- return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}
   ${pat[0]?`<p class="pf-pat"><b>Recurring</b> ${pat[0].label.charAt(0).toLowerCase()+pat[0].label.slice(1)} · ${pat[0].rounds} of ${pat[0].of} rounds</p>`:''}</div>`}
 
 /* ---------- YARDAGES ---------- */
@@ -5161,10 +5178,11 @@ const BSHORT={tour:'Tour','-4':'+4',0:'Scratch',5:'5 hcp',10:'10 hcp'};
 const REFU={fw:'%',gir:'%',scr:'%',ud:'%',sand:'%',p46:'%',parOrBetter:'%',bogeyPlus:'%',drive:' yd',prox:' ft'};
 function refFmt(id,v,signed){const u=REFU[id]||'',dp=u?0:1,x=Math.abs(v).toFixed(dp),sg=signed?(v>0?'+':v<0?'−':''):(v<0?'−':'');return id==='toPar'&&!signed?(v>0?'+':v<0?'−':'')+x:sg+x+(u==='%'&&signed?'':u)}
 function statCells(cells,bk){const odd=cells.length%2===1;
- return `<div class="pf-cells v2">${cells.map(([v,l,id,raw,meta,t],i)=>{let tn=t||'',m=meta||'';
+ return `<div class="pf-cells v2">${cells.map(([v,l,id,raw,meta,t,cnt,min,unit],i)=>{let tn=t||'',m=meta||'';const thin=cnt!=null&&min&&cnt<min;
   if(id&&REF[id]){const x=raw!=null?raw:numOf(v),ref=REF[id][0][Math.max(0,BK_ORDER.indexOf(bk))];tn=T3(tone(id,x,bk));
    if(!meta&&x!=null){const gap=x-ref;m=`${BSHORT[bk]} ${refFmt(id,ref)}<em class="t-${tn}">${Math.abs(gap)<(REFU[id]?.5:.05)?'level':refFmt(id,gap,true)+(REFU[id]==='%'?(Math.round(Math.abs(gap))===1?' pt':' pts'):'')}</em>`}}
-  return `<div class="pf-st ${odd&&i===0?'wide':''} ${tn?'t-'+tn:''}"><span class="l">${l}</span><b>${v}</b>${m?`<span class="m">${m}</span>`:''}<i></i></div>`}).join('')}</div>`}
+  if(thin){tn='';m=cnt?`Early sign · ${cnt} ${unit||''}`:'Not enough yet'}
+  return `<div class="pf-st ${odd&&i===0?'wide':''} ${tn?'t-'+tn:''} ${thin?'thin':''}"><span class="l">${l}</span><b>${v}</b>${m?`<span class="m">${m}</span>`:''}<i></i></div>`}).join('')}</div>`}
 function pfCard(title,sg,bk,cells,more,go,extra=''){
  return `<div class="card pf-acard"><button class="pf-ach" ${go} aria-label="${more}"><span class="t1">${title}</span>${sg==null?'':`<b class="pf-sgv t-${T3(sgTone(sg))}">${sg1(sg)}</b>`}<span class="pf-chv">${CHEV}</span></button>
  ${statCells(cells,bk)}${extra}</div>`}
@@ -5174,16 +5192,16 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
  if(!all.length)return resume+`<div class="card" style="text-align:center;padding:26px 20px"><span class="ico g" style="margin:0 auto 12px;width:56px;height:56px;border-radius:18px">${ic('flag',24,2)}</span><div class="disp" style="font-size:28px">Log a round to see where you gain and lose shots</div><button class="btn w" style="margin-top:16px" data-go="g.addRound">${ic('plus',18,2.2)}Add a round</button></div>`;
  if(!n)return resume+sgfBar(a)+`<div class="card" style="text-align:center;padding:24px 20px"><div class="t1">No rounds match these filters</div><button class="btn w ghost" style="margin-top:14px" data-act="sgF" data-arg="reset">Show all rounds</button></div>`;
  const H=R.flatMap(r=>r.holes),st=R.map(rstat),sum=k=>st.reduce((t,x)=>t+x[k],0),pc=(x,y)=>y?Math.round(x/y*100)+'%':'–',pr=fn=>(H.filter(fn).length/n).toFixed(1);
- const g=sgAvg(sid,bk),sh=D.n?D.shots:[],sc=st.map(x=>x.score),avg=inMean(sc),ap=inMean(st.map(x=>x.score-x.par));
+ const g=(()=>{const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const x=sgOf(r,bk);for(const k in o)o[k]+=x[k]/n});return o})(),DB=debtAvg(R,bk),sh=D.n?D.shots:[],sc=st.map(x=>x.score),avg=inMean(sc),ap=inMean(st.map(x=>x.score-x.par));
  const tee=sh.filter(s=>s.cat==='ott'),dd=tee.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),app=sh.filter(s=>s.cat==='app'),on=app.filter(s=>s.next&&s.next.lie==='G');
  const grp={};sh.forEach(s=>{const q=s.ri+'-'+s.hole;(grp[q]=grp[q]||[]).push(s)});const ud=[];Object.values(grp).forEach(ss=>{const j=ss.findIndex(s=>s.cat==='arg');if(j>=0)ud.push({lie:ss[j].lie,ok:ss.length-j<=2})});const sand=ud.filter(u=>u.lie==='S');
  const p36=sh.filter(s=>s.lie==='G'&&s.d>3&&s.d<=6),tot=g?g.ott+g.app+g.arg+g.putt:null;
  const cards=[
   pfCard('Scoring',tot,bk,[[avg.toFixed(1),'Scoring average',null,null,(()=>{const par=inMean(st.map(x=>x.par)),ref=par+REF.toPar[0][Math.max(0,BK_ORDER.indexOf(bk))],t=T3(tone('toPar',ap,bk)),g=avg-ref;return `${BSHORT[bk]} ${ref.toFixed(1)}<em class="t-${t}">${Math.abs(g)<.05?'level':(g>0?'+':'−')+Math.abs(g).toFixed(1)}</em>`})(),T3(tone('toPar',ap,bk))],[pr(h=>h.s<h.p),'Birdies a round','birdies'],[pr(h=>h.s===h.p+1),'Bogeys a round','bogeys'],[pr(h=>h.s>=h.p+2),'Doubles+ a round','doubles']],'Scoring stats',goA('g.scoring',{sid})),
-  pfCard('Off the tee',g&&g.ott,bk,[[pc(sum('fwH'),sum('fwN')),'Fairways hit','fw'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive','drive']],'Tee shot stats',goA('sg',{id:'ott',sid})),
-  pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity','prox']],'Approach stats',goA('sg',{id:'app',sid})),
-  pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand']],'Greenside stats',goA('sg',{id:'arg',sid})),
-  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts'],[pr(h=>h.pt>=3),'Three-putts a round','three']],'Putting stats',goA('sg',{id:'putt',sid}))];
+  pfCard('Off the tee',g&&g.ott,bk,[[pc(sum('fwH'),sum('fwN')),'Fairways hit','fw',null,null,null,sum('fwN'),28,'tee shots'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive','drive',null,null,null,dd.length,20,'drives']],'Tee shot stats',goA('sg',{id:'ott',sid}),debtLine('ott',DB,g.ott)),
+  pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir',null,null,null,H.length,36,'holes'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity','prox',null,null,null,on.length,15,'greens']],'Approach stats',goA('sg',{id:'app',sid}),debtLine('app',DB,g.app)),
+  pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr',null,null,null,sum('miss'),15,'chances'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand',null,null,null,sand.length,10,'bunker shots']],'Greenside stats',goA('sg',{id:'arg',sid}),debtLine('arg',DB,g.arg)),
+  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}))];
  return `${resume}${sgfBar(a)}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfMoreList(a,R,D,sid)}`}
 /* rounds and clubs as two plain rows */
 function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),sh=D.n?D.shots.filter(s=>s.club&&s.lie!=='G'):[];
@@ -5330,6 +5348,38 @@ def('g.tiger5',{code:'NG50t',name:'Tiger 5',note:'L1. The five mistakes Tiger Wo
   <div style="height:24px"></div></div>`,102,'pb-tab')}});
 /* round report */
 {const RS=SCREENS.round,_r=RS.render;RS.render=function(a,p,f){const html=_r.apply(this,arguments),{r}=findR(p.id);if(!r)return html;const card=t5RoundCard(r);const i=html.indexOf('<div class="card" style="margin-top:12px"><div class="rcardh"><span class="t1">The worm</span>');return i>0?html.slice(0,i)+card+html.slice(i):html}}
+
+/* ---------- SHOT DEBT ----------
+   Some shots lose strokes because of the shot before. Shot debt moves that loss back to the shot that caused it.
+   v1, clear-cut cases only:
+   1 a recovery (trees, or played as a recovery), or a layup forced on a par 3 or 4 → the shot that put the ball there
+   2 a greenside shot after an approach that finished short-sided (pin not in the centre) → that approach
+   Only losses move. Totals never change; strokes only move between areas. */
+const DEBT_L={ott:'tee shots',app:'approaches',arg:'greenside shots',putt:'putts'};
+const DEBT_1={ott:'tee shot',app:'approach',arg:'greenside shot',putt:'putt'};
+function debtPairs(r,res){const out=[];if(!isSbs(r))return out;
+ res.shots.forEach(s=>{if(!s.i||s.sg>=0||s.cat==='putt')return;const h=r.holes[s.hole],prev=res.shots.find(x=>x.hole===s.hole&&x.i===s.i-1);if(!prev||prev.pen)return;
+  const it=intentOf(s,h.p),r1=s.cat!=='arg'&&(it==='rec'||s.lie==='X'||(it==='lay'&&h.p<=4)),r2=s.cat==='arg'&&prev.cat==='app'&&h.pin&&h.pin.s!=='C'&&shortSided(prev,h);
+  if(r1||r2)out.push({from:s,to:prev,amt:-s.sg,why:r1?(s.lie==='X'||it==='rec'?'recovery':'layup'):'short-sided'})});
+ return out}
+/* per round, across the filtered rounds: what each area paid for others, and ran up for others */
+function debtAvg(R,bk){const h0=sxH(bk),paid={ott:0,app:0,arg:0,putt:0},ran={ott:0,app:0,arg:0,putt:0},pair={};const n=R.length||1;
+ R.filter(isSbs).forEach(r=>{const res=sxRound(r,h0);debtPairs(r,res).forEach(p=>{paid[p.from.cat]+=p.amt/n;ran[p.to.cat]+=p.amt/n;const k=p.from.cat+'>'+p.to.cat;pair[k]=(pair[k]||0)+p.amt/n})});
+ return {paid,ran,pair}}
+const DEBT_BTN=`<button class="pf-dbt" ${goA('g.debt',{})}>shot debt</button>`;
+function debtLine(cat,DB,sg){if(!DB)return '';const p=DB.paid[cat],u=DB.ran[cat],L=[];
+ if(p>=.1){const src=Object.entries(DB.pair).filter(([k])=>k.startsWith(cat+'>')).sort((x,y)=>y[1]-x[1])[0],from=src?DEBT_L[src[0].split('>')[1]]:'earlier shots';
+  L.push(`Includes ${p.toFixed(1)} a round of ${DEBT_BTN} from your ${from}.${sg!=null?` Without it: <b>${sg1(sg+p)}</b>`:''}`)}
+ if(u>=.1){const to=Object.entries(DB.pair).filter(([k])=>k.endsWith('>'+cat)).sort((x,y)=>y[1]-x[1])[0],paidBy=to?DEBT_L[to[0].split('>')[0]]:'later shots';
+  L.push(`Your ${DEBT_L[cat]} ran up ${u.toFixed(1)} a round of ${DEBT_BTN}, paid by your ${paidBy}.${sg!=null?` With it: <b>${sg1(sg-u)}</b>`:''}`)}
+ return L.length?`<div class="pf-debt">${L.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
+/* in a hole's shot list */
+function debtNote(s,pairs){const o=pairs.find(p=>p.to.hole===s.hole&&p.to.i===s.i),i=pairs.find(p=>p.from.hole===s.hole&&p.from.i===s.i);
+ return [o&&o.amt>=.05?`Ran up ${o.amt.toFixed(2)} of shot debt`:'',i&&i.amt>=.05?`Includes ${i.amt.toFixed(2)} of shot debt from the ${i.to.i===0&&i.to.cat==='ott'?'tee shot':DEBT_1[i.to.cat]}`:''].filter(Boolean).join(' · ')}
+def('g.debt',{lvl:'sheet',short:true,code:'NG50d',name:'Shot debt',note:'L2. What shot debt is: the loss on a shot caused by the shot before, moved back to the shot that caused it.',
+ render(){return SHEET('Shot debt',`<p class="t2" style="font-size:15px;line-height:1.5;margin:0 4px 12px">Some shots lose strokes because of the shot before. Shot debt moves that loss back to the shot that caused it, so each part of your game shows what it really cost.</p>
+  <div class="card tight dbt-list"><div><b>A punch-out or a forced layup</b><span>The loss goes to the shot that put you in trouble, usually the tee shot.</span></div><div><b>A chip from a short-sided spot</b><span>The loss goes to the approach that left it there.</span></div></div>
+  <p class="t3" style="margin:12px 4px 0;line-height:1.45">Only losses move, and your total never changes. Strokes gained on each card stays the standard number, so it still compares with tour stats.</p>`)}});
 
 /* ================= APP MODE BOOT: one phone, switch between coach and golfer ================= */
 let VIEW='coach',ACTIVE='coach',UNSEEN={coach:0,golfer:0};

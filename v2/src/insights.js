@@ -112,8 +112,8 @@ function inWorm(res,id,sel,anim=true){const H=res.holes,n=H.length;let c=0;const
  <circle class="in-wend" cx="${x(n)}" cy="${y(c)}" r="6"/>
  ${H.map((h,i)=>`<rect class="in-whit" x="${x(i)}" y="0" width="${cw}" height="${Ht}" data-set="wh=${i}"><title>Hole ${i+1}</title></rect>`).join('')}
  <text class="in-wx" x="${x(.5)}" y="${Ht-6}">1</text>${n>9?`<text class="in-wx" x="${x(9.5)}" y="${Ht-6}">10</text>`:''}<text class="in-wx" x="${x(n-.5)}" y="${Ht-6}">${n}</text></svg>`}
-function inHoleStory(r,res,i){const h=r.holes[i],hs=res.holes[i],sh=res.shots.filter(s=>s.hole===i);
- return `<div class="in-hs"><div class="in-hsh"><span><b class="disp">Hole ${i+1}</b> <span class="t3">Par ${h.p} · ${SCN(h.s-h.p)} ${h.s}</span></span><b class="${sxCls(hs.sg)}">${sx2(hs.sg)}</b></div>${sh.map(s=>{const d=sxDesc(s,r);return `<div class="in-hsr"><i style="background:${LIEC[s.lie]}"></i><span class="grow">${d[0]}</span><b class="${sxCls(s.sg)}">${sx2(s.sg)}</b></div>`}).join('')}</div>`}
+function inHoleStory(r,res,i){const h=r.holes[i],hs=res.holes[i],sh=res.shots.filter(s=>s.hole===i),dp=debtPairs(r,res).filter(p=>p.from.hole===i);
+ return `<div class="in-hs"><div class="in-hsh"><span><b class="disp">Hole ${i+1}</b> <span class="t3">Par ${h.p} · ${SCN(h.s-h.p)} ${h.s}</span></span><b class="${sxCls(hs.sg)}">${sx2(hs.sg)}</b></div>${sh.map(s=>{const d=sxDesc(s,r);const dn=debtNote(s,dp);return `<div class="in-hsr"><i style="background:${LIEC[s.lie]}"></i><span class="grow">${d[0]}${dn?`<small class="in-dbt">${dn}</small>`:''}</span><b class="${sxCls(s.sg)}">${sx2(s.sg)}</b></div>`}).join('')}</div>`}
 
 /* ---------- the Bridge: from what a golfer at the comparison level would shoot, to what you shot ---------- */
 function inBridge(res,s,bk,me,sid,FA){const exp=s.score+res.total;let run=exp;const rows=[],all=[exp,s.score];
