@@ -1542,3 +1542,9 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .in-tbl.yd5{grid-template-columns:minmax(0,1.4fr) .8fr 1.2fr .8fr .8fr}.in-tbl.yd5>*:nth-child(5n+1){text-align:left}.in-tbl.yd5 small{color:var(--muted);font-size:11px;font-weight:500}.in-tbl.yd5 .mx{color:var(--orange-deep);font-weight:800}
 .sx-pb{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}.sx-seg.w3 button,.sx-seg.w4 button{display:flex;align-items:center;justify-content:center;text-align:center}
 .sx-st{grid-template-columns:8px minmax(0,1fr) auto auto}.sx-st>b{grid-column:3}.sx-st>.sx-fl{grid-column:4}
+/* ---- UI audit (22 Dec 2026) ---- */
+.in-tbl.c2>*:nth-child(2n+1){text-align:left}.in-tbl.c2>*:nth-child(2n){text-align:right}
+.pf-cells.dsp.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.in-dispc .pf-cells.dsp div span{font-size:12px}
+.sec+.card,.sec+.pf-cells{margin-top:0}
+.pills.nw.pf-areas{margin-bottom:12px}

@@ -35,6 +35,11 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Under pressure:** built from the holes of every round, so it never waits on practice rounds. First hole, closing three holes, par or better after a bogey, bogey runs. Its page adds holes 1–3, the first tee shot, final rounds of events, bogey after a birdie, a good front nine, short putts on 16–18, and events against practice once there are 5 of each.
     - **Clubs:** clubs logged, the best and the costliest club, and Club stats.
     - **Scoring stats page:** par 3 / 4 / 5, how holes end, front and back nine, event rounds by round number, consistency.
+  - **Shot review system (22 Dec 2026, spec: claude/fore-shot-review-system.md):**
+    - **Yardages:** My golf › Yardages.
+    - **Entry:** club wheel predicted from yardages and wind; distance chips plus a fine wheel; pin and wind once a hole; Green / Layup / Recovery; flag any shot.
+    - **After saving:** What happened? review of up to 5 shots by Decision, Swing, Luck or Mental.
+    - **Analysis:** round debrief; Why shots were lost on the tab; Clubs against your yardages.
   - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.
   - The + button adds a round, starts practice, or analyses or sends a swing.
