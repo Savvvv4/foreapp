@@ -24,12 +24,24 @@ function sgfApply(R){const F=sgF();let X=R;
  else if(F.d!=='all'){const from=F.d==='yr'?new Date(NOW.getFullYear(),0,1):new Date(NOW.getTime()-(F.d==='3m'?91:365)*864e5);X=X.filter(r=>pdate(r.d)>=from)}
  return X}
 const sgfLabel=(L,v)=>L.find(x=>x[0]===v)[1];
-function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),on=F.t!=='all'||F.d!=='all';
- return `<button class="pf-fline ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${ic('sliders',14,2.4)}<span>${F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive')} · ${sgfLabel(SGF_D,F.d)} · vs ${BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro')}</span>${ic('chev',12,2.8)}</button>`}
+/* filters: three dropdown chips; a choice applies at once and the menu closes */
+let SGF_OPEN=null;
+const SGF_TS={all:'All rounds',comp:'Competitive',tour:'Tournaments',qual:'Qualifiers',casual:'Casual',prac:'Practice'},SGF_DS={all:'All time','10':'Last 10','20':'Last 20','3m':'3 months','12m':'12 months',yr:'This year'};
+const bkShort=b=>'vs '+BASE[b].n.replace(' handicap',' hcp').replace('Tour pro','tour pro');
+function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),o=SGF_OPEN,all=rds('sk'),n=sgfApply(all).length,
+  chip=(k,lab,on)=>`<button class="sgf2-c ${on?'on':''} ${o===k?'open':''}" data-act="sgfO" data-arg="${k}" aria-expanded="${o===k}">${lab}${ic('chev',11,3)}</button>`;
+ let menu='';
+ if(o){const L=o==='t'?SGF_T.map(([v,l])=>[v,v==='comp'?'Tournaments + qualifiers':l]):o==='d'?SGF_D:BK_ORDER.map(b=>[b,BASE[b].n]),cur=o==='b'?bk:F[o];
+  menu=`<div class="sgf2-menu ${o}">${o==='b'?`<p>Every strokes gained number compares you with this level.</p>`:''}${L.map(([v,l])=>`<button data-act="sgfP" data-arg="${o}:${v}" class="${cur===v?'on':''}">${l}${cur===v?ic('check',16,2.6):''}</button>`).join('')}${o!=='b'?`<p>${n} of ${all.length} rounds match</p>`:''}</div>`}
+ const w=(k,html)=>`<span class="sgf2-w">${html}${o===k?menu:''}</span>`;
+ return `<div class="sgf2">${o?`<button class="sgf2-scrim" data-act="sgfX" aria-label="Close"></button>`:''}${w('t',chip('t',SGF_TS[F.t],F.t!=='all'))}${w('d',chip('d',SGF_DS[F.d],F.d!=='all'))}${w('b',chip('b',bkShort(bk),false))}</div>`}
+ACT.sgfO=(a,k)=>{SGF_OPEN=SGF_OPEN===k?null:k;a.refresh()};
+ACT.sgfX=a=>{SGF_OPEN=null;a.refresh()};
+ACT.sgfP=(a,arg,L)=>{const [k,v]=arg.split(':');SGF_OPEN=null;if(k==='b'){ACT.rBase(a,v,L);return}S.sgF={...sgF(),[k]:v};a.refresh()};
 def('sgf',{lvl:'sheet',short:true,code:'NG50f',name:'Filters',note:'L2. Strokes gained filters: round type, dates and who you are compared with. Everything on the Strokes gained tab and the pages it opens follows them.',
  render(a,p){const F=sgF(),sid=p.sid||'sk',pills=(k,L)=>`<div class="pills pf-fp">${L.map(([v,l])=>`<button class="pill sm ${F[k]===v?'on':''}" data-act="sgF" data-arg="${k}:${v}">${l}</button>`).join('')}</div>`;
   return SHEET('Filters',`<div class="lbl" style="margin-top:0">Round type</div>${pills('t',SGF_T)}<div class="lbl">Dates</div>${pills('d',SGF_D)}<div class="lbl">Compare with</div>${baseSeg(a,sid)}<p class="t3" style="margin:10px 4px 0">${sgfApply(rds(sid)).length} of ${rds(sid).length} rounds match.</p><div class="pf-key" style="margin:14px 4px 0"><span><i class="t-g"></i>level or better</span><span><i class="t-y"></i>a little worse</span><span><i class="t-r"></i>worse</span><em>than the benchmark</em></div>`,`<div style="display:flex;gap:10px"><button class="btn w ghost" data-act="sgF" data-arg="reset">Reset</button><button class="btn w" data-back>Done</button></div>`)}});
-ACT.sgF=(a,arg)=>{if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.split(':');S.sgF={...sgF(),[k]:v}}a.refresh()};
+ACT.sgF=(a,arg)=>{SGF_OPEN=null;if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.split(':');S.sgF={...sgF(),[k]:v}}a.refresh()};
 
 /* hole-level helpers: every round has scores, so these work for score-only rounds too */
 const toPar=hs=>hs.length?hs.reduce((t,h)=>t+h.s-h.p,0)/hs.length:0;

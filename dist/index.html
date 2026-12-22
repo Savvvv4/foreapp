@@ -1756,6 +1756,28 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .db-nmc{display:inline-flex;align-items:baseline;gap:5px;color:var(--ink);font-weight:600}.db-nmc i{width:8px;height:8px;border-radius:2px;display:inline-block}.db-nmc i.luck{background:#8a8a8a}.db-nmc i.plan{background:#1d9e75}.db-nmc small{color:var(--muted);font-weight:500}
 .pf-luck{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.4}
 .db-leg.three>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.db-leg.three>div b{font-size:16px}
+
+/* stat cells: only the comparison is coloured */
+.pf-st>i{display:none!important}
+.pf-st .m em{background:none!important;padding:0 0 0 4px!important;font-weight:800}
+/* filters v3: dropdown chips */
+.sgf2{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;z-index:20}
+.sgf2-c{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 13px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--sep);font-size:13px;font-weight:700;color:var(--ink);transition:background .15s,color .15s,transform .12s var(--ios)}
+.sgf2-c:active{transform:scale(.96)}
+.sgf2-c svg{opacity:.55;transform:rotate(90deg);transition:transform .2s var(--ios)}
+.sgf2-c.open svg{transform:rotate(-90deg)}
+.sgf2-c.on{background:var(--ink);color:#fff;box-shadow:none}.sgf2-c.on svg{opacity:.8}
+.sgf2-c.open:not(.on){box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sgf2-r{height:34px;padding:0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.sgf2-scrim{position:fixed;inset:-100vh -100vw;background:transparent;z-index:1;cursor:default}
+.sgf2-menu{position:absolute;left:0;top:42px;z-index:2;min-width:230px;padding:6px;border-radius:18px;background:var(--paper);box-shadow:0 12px 32px #1b191724,0 0 0 1px #1b19170f;animation:sgfIn .16s var(--ios) both}
+.sgf2-menu.d{left:auto;right:auto}.sgf2-menu.b{right:0;left:auto}
+@keyframes sgfIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.sgf2-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
+.sgf2-menu button:active{background:var(--fill)}.sgf2-menu button.on{font-weight:800}.sgf2-menu button svg{color:var(--orange-deep)}
+.sgf2-menu p{margin:0;padding:8px 12px 6px;font-size:12px;color:var(--muted);line-height:1.4}
+.sgf2-w{position:relative;z-index:2}.sgf2-w .sgf2-menu{top:40px}
+.sgf2-menu{min-width:240px}.sgf2-menu button{white-space:nowrap}
 /* ================= APP MODE (one phone, like the real app) ================= */
 body.appmode{background:#14120f;overflow:hidden;height:100vh;height:100dvh}
 .am-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
@@ -5149,12 +5171,24 @@ function sgfApply(R){const F=sgF();let X=R;
  else if(F.d!=='all'){const from=F.d==='yr'?new Date(NOW.getFullYear(),0,1):new Date(NOW.getTime()-(F.d==='3m'?91:365)*864e5);X=X.filter(r=>pdate(r.d)>=from)}
  return X}
 const sgfLabel=(L,v)=>L.find(x=>x[0]===v)[1];
-function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),on=F.t!=='all'||F.d!=='all';
- return `<button class="pf-fline ${on?'on':''}" ${goA('sgf',{sid:'sk'})}>${ic('sliders',14,2.4)}<span>${F.t==='all'?'All rounds':sgfLabel(SGF_T,F.t).replace('Tournaments and qualifiers','Competitive')} · ${sgfLabel(SGF_D,F.d)} · vs ${BASE[bk].n.replace(' handicap','').replace('Tour pro','tour pro')}</span>${ic('chev',12,2.8)}</button>`}
+/* filters: three dropdown chips; a choice applies at once and the menu closes */
+let SGF_OPEN=null;
+const SGF_TS={all:'All rounds',comp:'Competitive',tour:'Tournaments',qual:'Qualifiers',casual:'Casual',prac:'Practice'},SGF_DS={all:'All time','10':'Last 10','20':'Last 20','3m':'3 months','12m':'12 months',yr:'This year'};
+const bkShort=b=>'vs '+BASE[b].n.replace(' handicap',' hcp').replace('Tour pro','tour pro');
+function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),o=SGF_OPEN,all=rds('sk'),n=sgfApply(all).length,
+  chip=(k,lab,on)=>`<button class="sgf2-c ${on?'on':''} ${o===k?'open':''}" data-act="sgfO" data-arg="${k}" aria-expanded="${o===k}">${lab}${ic('chev',11,3)}</button>`;
+ let menu='';
+ if(o){const L=o==='t'?SGF_T.map(([v,l])=>[v,v==='comp'?'Tournaments + qualifiers':l]):o==='d'?SGF_D:BK_ORDER.map(b=>[b,BASE[b].n]),cur=o==='b'?bk:F[o];
+  menu=`<div class="sgf2-menu ${o}">${o==='b'?`<p>Every strokes gained number compares you with this level.</p>`:''}${L.map(([v,l])=>`<button data-act="sgfP" data-arg="${o}:${v}" class="${cur===v?'on':''}">${l}${cur===v?ic('check',16,2.6):''}</button>`).join('')}${o!=='b'?`<p>${n} of ${all.length} rounds match</p>`:''}</div>`}
+ const w=(k,html)=>`<span class="sgf2-w">${html}${o===k?menu:''}</span>`;
+ return `<div class="sgf2">${o?`<button class="sgf2-scrim" data-act="sgfX" aria-label="Close"></button>`:''}${w('t',chip('t',SGF_TS[F.t],F.t!=='all'))}${w('d',chip('d',SGF_DS[F.d],F.d!=='all'))}${w('b',chip('b',bkShort(bk),false))}</div>`}
+ACT.sgfO=(a,k)=>{SGF_OPEN=SGF_OPEN===k?null:k;a.refresh()};
+ACT.sgfX=a=>{SGF_OPEN=null;a.refresh()};
+ACT.sgfP=(a,arg,L)=>{const [k,v]=arg.split(':');SGF_OPEN=null;if(k==='b'){ACT.rBase(a,v,L);return}S.sgF={...sgF(),[k]:v};a.refresh()};
 def('sgf',{lvl:'sheet',short:true,code:'NG50f',name:'Filters',note:'L2. Strokes gained filters: round type, dates and who you are compared with. Everything on the Strokes gained tab and the pages it opens follows them.',
  render(a,p){const F=sgF(),sid=p.sid||'sk',pills=(k,L)=>`<div class="pills pf-fp">${L.map(([v,l])=>`<button class="pill sm ${F[k]===v?'on':''}" data-act="sgF" data-arg="${k}:${v}">${l}</button>`).join('')}</div>`;
   return SHEET('Filters',`<div class="lbl" style="margin-top:0">Round type</div>${pills('t',SGF_T)}<div class="lbl">Dates</div>${pills('d',SGF_D)}<div class="lbl">Compare with</div>${baseSeg(a,sid)}<p class="t3" style="margin:10px 4px 0">${sgfApply(rds(sid)).length} of ${rds(sid).length} rounds match.</p><div class="pf-key" style="margin:14px 4px 0"><span><i class="t-g"></i>level or better</span><span><i class="t-y"></i>a little worse</span><span><i class="t-r"></i>worse</span><em>than the benchmark</em></div>`,`<div style="display:flex;gap:10px"><button class="btn w ghost" data-act="sgF" data-arg="reset">Reset</button><button class="btn w" data-back>Done</button></div>`)}});
-ACT.sgF=(a,arg)=>{if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.split(':');S.sgF={...sgF(),[k]:v}}a.refresh()};
+ACT.sgF=(a,arg)=>{SGF_OPEN=null;if(arg==='reset')S.sgF={t:'all',d:'all'};else{const [k,v]=arg.split(':');S.sgF={...sgF(),[k]:v}}a.refresh()};
 
 /* hole-level helpers: every round has scores, so these work for score-only rounds too */
 const toPar=hs=>hs.length?hs.reduce((t,h)=>t+h.s-h.p,0)/hs.length:0;

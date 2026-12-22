@@ -1740,3 +1740,25 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .db-nmc{display:inline-flex;align-items:baseline;gap:5px;color:var(--ink);font-weight:600}.db-nmc i{width:8px;height:8px;border-radius:2px;display:inline-block}.db-nmc i.luck{background:#8a8a8a}.db-nmc i.plan{background:#1d9e75}.db-nmc small{color:var(--muted);font-weight:500}
 .pf-luck{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.4}
 .db-leg.three>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.db-leg.three>div b{font-size:16px}
+
+/* stat cells: only the comparison is coloured */
+.pf-st>i{display:none!important}
+.pf-st .m em{background:none!important;padding:0 0 0 4px!important;font-weight:800}
+/* filters v3: dropdown chips */
+.sgf2{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;z-index:20}
+.sgf2-c{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 13px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--sep);font-size:13px;font-weight:700;color:var(--ink);transition:background .15s,color .15s,transform .12s var(--ios)}
+.sgf2-c:active{transform:scale(.96)}
+.sgf2-c svg{opacity:.55;transform:rotate(90deg);transition:transform .2s var(--ios)}
+.sgf2-c.open svg{transform:rotate(-90deg)}
+.sgf2-c.on{background:var(--ink);color:#fff;box-shadow:none}.sgf2-c.on svg{opacity:.8}
+.sgf2-c.open:not(.on){box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sgf2-r{height:34px;padding:0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.sgf2-scrim{position:fixed;inset:-100vh -100vw;background:transparent;z-index:1;cursor:default}
+.sgf2-menu{position:absolute;left:0;top:42px;z-index:2;min-width:230px;padding:6px;border-radius:18px;background:var(--paper);box-shadow:0 12px 32px #1b191724,0 0 0 1px #1b19170f;animation:sgfIn .16s var(--ios) both}
+.sgf2-menu.d{left:auto;right:auto}.sgf2-menu.b{right:0;left:auto}
+@keyframes sgfIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.sgf2-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
+.sgf2-menu button:active{background:var(--fill)}.sgf2-menu button.on{font-weight:800}.sgf2-menu button svg{color:var(--orange-deep)}
+.sgf2-menu p{margin:0;padding:8px 12px 6px;font-size:12px;color:var(--muted);line-height:1.4}
+.sgf2-w{position:relative;z-index:2}.sgf2-w .sgf2-menu{top:40px}
+.sgf2-menu{min-width:240px}.sgf2-menu button{white-space:nowrap}
