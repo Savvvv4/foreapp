@@ -1679,3 +1679,21 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .t5-tot{font-family:var(--disp);font-size:24px;font-weight:800;margin-left:auto}
 .t5-rl{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 0;border-top:1px solid var(--sep)}.t5-rl:first-of-type{border-top:0}
 .t5-rl span{font-weight:600;font-size:14.5px}.t5-rl b{font-size:15px;font-weight:800}.t5-rl small{grid-column:1/-1;font-size:12px;color:var(--muted)}
+
+/* Advanced: scores first */
+.sc-top{flex:1;overflow-y:auto;padding:4px 16px 16px}
+.sc-intro{display:flex;flex-direction:column;gap:3px;padding:2px 4px 14px}.sc-intro b{font-family:var(--disp);font-stretch:72%;font-size:30px;font-weight:800;text-transform:uppercase;line-height:1}.sc-intro span{font-size:13.5px;color:var(--muted)}
+.sc-blk{display:grid;grid-template-columns:44px repeat(9,minmax(0,1fr)) 34px;gap:3px 2px;align-items:center;background:var(--paper);border-radius:18px;padding:10px 8px;margin-bottom:10px}
+.sc-l{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.sc-h,.sc-p,.sc-t{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}.sc-h.cur{color:var(--orange-text)}
+.sc-p{font-weight:500}.sc-t{font-size:12px}.sc-t b{font-size:14px;color:var(--ink)}
+.sc-c{height:34px;border-radius:9px;background:var(--fill);font-family:var(--disp);font-stretch:80%;font-size:19px;font-weight:800;color:var(--ink);transition:background .15s,box-shadow .15s,transform .12s var(--ios)}
+.sc-c:active{transform:scale(.92)}
+.sc-c.on{background:var(--paper);box-shadow:inset 0 0 0 2px var(--orange)}
+.sc-c.bd{color:#0f6e56}.sc-c.bg{color:var(--orange-text)}.sc-c.db{color:#fff;background:var(--orange-deep)}
+.sc-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sc-pad button{height:58px;border-radius:16px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s var(--ios),background .18s}
+.sc-pad button:active{transform:scale(.94)}
+.sc-pad b{font-family:var(--disp);font-stretch:80%;font-size:26px;font-weight:800;line-height:1}.sc-pad small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.sc-pad button.par{box-shadow:inset 0 0 0 1.5px var(--sep)}.sc-pad button.on{background:var(--orange);animation:sxSel .22s var(--ios)}.sc-pad button.on small{color:#3a2a1f}
+.sc-sum{display:flex;gap:28px;padding:2px 4px 4px}.sc-sum div{display:flex;align-items:baseline;gap:8px}.sc-sum b{font-size:44px;line-height:1}.sc-sum span{font-size:14px;font-weight:700;color:var(--muted)}
