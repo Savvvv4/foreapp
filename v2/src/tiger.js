@@ -35,7 +35,7 @@ def('g.tiger5',{code:'NG50t',name:'Tiger 5',note:'L1. The five mistakes Tiger Wo
   const zero=T.L.filter(x=>x.tot<=1).length,S2=t=>`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">${t}</h2></div>`;
   const rows=T.L.slice().sort((x,y)=>(y.r.d||'').localeCompare(x.r.d||''));
   return SB()+H1('Tiger 5')+SCROLL(`<div class="pad">${sgfBar(a)}
-  <div class="card pf-acard solo" style="margin-top:0"><div class="t5-hero"><div><b class="disp t-${t5Tone(T.tot)}">${T.tot.toFixed(1)}</b><span>mistakes a round</span></div><div><b class="disp">${T5_TARGET}</b><span>target, about 6 in a 4-round event</span></div><div><b class="disp">${zero}</b><span>of ${T.n} rounds with 1 or fewer</span></div></div>${t5Strip(T.avg)}</div>
+  <div class="card pf-acard solo" style="margin-top:0"><div class="t5-hero"><div><b class="disp t-${t5Tone(T.tot)}">${T.tot.toFixed(1)}</b><span>mistakes a round</span></div><div><b class="disp">${T5_TARGET}</b><span>target, about 6 in a 4-round event</span></div><div><b class="disp">${zero}</b><span>of ${T.n} rounds with 1 or fewer</span></div></div>${trendLine(trendCalc(T.L.slice().sort((x,y)=>(x.r.d||'').localeCompare(y.r.d||'')).map(x=>x.tot*18/x.holes),false),v=>v.toFixed(1)+' a round')}${t5Strip(T.avg)}</div>
   ${S2('The five')}
   <div class="card tight t5-list">${T5.map(([id,l,d])=>`<div class="t5-row"><div class="grow"><span class="t1">${l}</span><span class="t3">${d}</span></div><div class="t5-num"><b class="disp">${t5f(T.avg[id])}</b><small>${cnt[id]} of ${elig[id]} ${id==='p5'?'par 5s':'holes'}</small></div></div>`).join('')}</div>
   ${T.nSh<T.n?`<p class="t3" style="margin:8px 4px 0">Bogeys inside 150 and easy saves come from the ${T.nSh} round${T.nSh===1?'':'s'} logged shot by shot.</p>`:''}

@@ -8,7 +8,8 @@ const COURSES=[{n:'Aravalli Links',p:[4,4,3,5,4,4,3,4,5,4,3,4,5,4,4,3,4,5]},{n:'
  COURSES[0].y=[365,340,165,480,385,330,150,395,505,360,175,350,470,400,325,140,380,500].map(m=>Math.round(m*1.0936));COURSES[0].si=[7,11,15,3,1,13,17,5,9,8,16,2,6,4,14,18,10,12];
  COURSES.forEach((c,ci)=>{if(!c.y)c.y=c.p.map((p,i)=>Y(p,i+ci*7));if(!c.si)c.si=c.p.map((p,i)=>((i*7+ci*3)%18)+1)})})();
 /* benchmarks, best first: built for competitive juniors, elite amateurs and pros */
-const BASE={tour:{n:'Tour pro',fw:.62,gir:.7,scr:.62,putts:29},'-4':{n:'+4 handicap',fw:.6,gir:.67,scr:.58,putts:29.8},0:{n:'Scratch',fw:.58,gir:.62,scr:.52,putts:30.5},5:{n:'5 handicap',fw:.53,gir:.52,scr:.43,putts:31.4},10:{n:'10 handicap',fw:.48,gir:.4,scr:.33,putts:32.5}};
+/* traditional stats by level: see the project doc fore-benchmarks.md (PGA Tour 2026, Shot Scope and Arccos by handicap; +4 interpolated) */
+const BASE={tour:{n:'Tour pro',fw:.606,gir:.671,scr:.59,putts:29.0},'-4':{n:'+4 handicap',fw:.56,gir:.62,scr:.56,putts:29.6},0:{n:'Scratch',fw:.50,gir:.56,scr:.52,putts:30.3},5:{n:'5 handicap',fw:.50,gir:.41,scr:.46,putts:31.0},10:{n:'10 handicap',fw:.47,gir:.33,scr:.39,putts:31.2}};
 const BK_ORDER=['tour','-4','0','5','10'];
 const CATS=[['ott','Off the tee'],['app','Approach'],['arg','Greenside'],['putt','Putting']];
 const SGT={
@@ -84,8 +85,8 @@ const rds=sid=>{if(!S.rds){S.rds=FRESH?{}:roundsSample();S.se=null;S.arMode='adv
 const findR=id=>{rds('sk');for(const w in S.rds){const r=S.rds[w].find(x=>x.id===id);if(r)return {r,w}}return {}};
 function rstat(r){let fwN=0,fwH=0,gir=0,putts=0,miss=0,saved=0,score=0,par=0;r.holes.forEach(h=>{score+=h.s;par+=h.p;putts+=h.pt;if(h.p>3&&h.fw){fwN++;if(h.fw==='hit')fwH++}if(h.s-h.pt<=h.p-2)gir++;else{miss++;if(h.s<=h.p)saved++}});return {fwN,fwH,gir,putts,miss,saved,score,par,n:r.holes.length}}
 function sgEst(r,bk){const B=BASE[bk],s=rstat(r),f=s.n/18;return {ott:(s.fwH-B.fw*s.fwN)*.25,app:(s.gir-B.gir*s.n)*.6,arg:(s.saved-B.scr*s.miss)*.8,putt:(B.putts*f-s.putts)*.9}}
-const sgOf=(r,bk)=>isSbs(r)?sxRound(r,sxH(bk)).cats:sgEst(r,bk);
-function sgAvg(sid,bk,n=5){const R=rds(sid).slice(-n);if(!R.length)return null;const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const g=sgOf(r,bk);for(const k in o)o[k]+=g[k]/R.length});return o}
+const sgOf=(r,bk)=>isSbs(r)?sxRound(r,sxH(bk)).cats:{ott:0,app:0,arg:0,putt:0};
+function sgAvg(sid,bk,n=5){const R=rds(sid).filter(isSbs).slice(-n);if(!R.length)return null;const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const g=sgOf(r,bk);for(const k in o)o[k]+=g[k]/R.length});return o}
 const leak=g=>CATS.map(c=>[c,g[c[0]]]).sort((a,b)=>a[1]-b[1])[0];
 /* who we compare with: golfers at your level, unless you pick another */
 const BF_CACHE={};
@@ -149,7 +150,7 @@ def('round',{code:'NG21',name:'Round report',note:'L1. Shot-by-shot rounds get t
    :!me?`<button class="card" style="display:flex;gap:12px;align-items:center;margin-top:12px" ${goA('c.videoLesson',{sid})}><span class="ico o">${ic('video',18,2)}</span><span class="grow" style="text-align:left"><span class="t1" style="display:block">Send ${esc(meName(sid))} a drill for this</span><span class="t2" style="display:block">A video lesson lands in their Swings</span></span>${CHEV}</button>`:'';
   const head=`<div style="margin:0 4px 14px"><div class="eyebrow">${fdate(r.d)}${isSbs(r)?' · Strokes gained':' · Scorecard'}</div><h1 class="disp" style="font-size:34px;margin:2px 0 0">${esc(r.course)}</h1></div>`;
   if(!isSbs(r)){const g=sgEst(r,bk);return SB()+H1('Round')+SCROLL(`<div class="pad">${head}<div class="sghero" style="flex-direction:row;align-items:flex-end;justify-content:space-between"><span class="big">${s.score}</span><span class="sub" style="padding-bottom:10px">${dd===0?'Level par':Math.abs(dd)+(dd>0?' over par':' under par')}</span></div><div style="margin-top:12px">${scorecard(r)}</div><div class="rtiles three"><div><b>${s.putts}</b><span>putts</span></div><div><b>${s.fwN?s.fwH+"/"+s.fwN:"–"}</b><span>fairways</span></div><div><b>${s.gir}/${s.n}</b><span>greens</span></div></div>
-   <div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Strokes gained</h2><span class="t3">vs ${BASE[bk].n.toLowerCase()}</span></div><div class="card" style="margin-top:12px">${sgBars(g,sid)}</div><p class="t3" style="margin:8px 4px 0">Estimated from the scorecard. Log shot by shot for exact numbers.</p>${ask}${acts}</div>`,102,'pb-tab')}
+   <div class="card ar-c">${arNote('Logged as a scorecard, so this round has no strokes gained. It still counts towards scoring, Tiger 5 and Under pressure.')}</div>${ask}${acts}</div>`,102,'pb-tab')}
   const res=sxRound(r,sxH(bk)),C=CATS.map(c=>[c,res.cats[c[0]]]).sort((x,y)=>x[1]-y[1]),wo=C[0],be=C[3];
   let line='';if(wo[1]<-.3){let tail='';if(BAND[wo[0][0]]){const bs=BAND[wo[0][0]].map(([lo,hi,l])=>[l,res.shots.filter(x=>x.cat===wo[0][0]&&x.d>lo&&x.d<=hi).reduce((t,x)=>t+x.sg,0)]).sort((x,y)=>x[1]-y[1])[0];if(bs[1]<-.3)tail=Math.abs(bs[1])<=Math.abs(wo[1])?`, ${Math.abs(bs[1]).toFixed(1)} of them ${wo[0][0]==='app'?'from':'on putts of'} ${bs[0].toLowerCase()}`:`. The leak is ${bs[0].toLowerCase()} (${sg1(bs[1])})`}line=`${wo[0][1]} cost ${me?'you ':''}${Math.abs(wo[1]).toFixed(1)} strokes${tail}.`}
   if(be[1]>.3)line+=` ${be[0][1]} saved ${me?'you ':''}${be[1].toFixed(1)}.`;if(!line)line='An even round: no part of the game cost or saved more than a third of a stroke.';
@@ -163,7 +164,7 @@ def('round',{code:'NG21',name:'Round report',note:'L1. Shot-by-shot rounds get t
   <div style="margin-top:14px">${scorecard(r)}</div>${ask}${acts}</div>`,102,'pb-tab')}});
 ACT.rDel=(a,id)=>{const {r,w}=findR(id);if(!r)return;const L=rds(w),i=L.indexOf(r);commit(()=>L.splice(i,1));a.back();a.toast('Round deleted',()=>{commit(()=>L.splice(i,0,r))})};
 ACT.rEdit=(a,id)=>{const {r}=findR(id),c=COURSES.find(x=>x.n===r.course)||COURSES[0];if(isSbs(r)){sxStart(c,r);a.open('g.se')}else{S.ar={c,h:0,edit:r.id,d:r.d,holes:r.holes.map(h=>({...h}))};a.open('g.ar')}};
-ACT.rAsk=(a,id)=>{const {r}=findR(id),s=rstat(r),bk=rbase(a,'sk'),g=sgOf(r,bk),[c,v]=leak(g),t=v<-.3?`${c[1]} cost me ${Math.abs(v).toFixed(1)} at ${r.course}. What should I work on?`:`Shot ${s.score} at ${r.course}. What should I work on next?`;
+ACT.rAsk=(a,id)=>{const {r}=findR(id),s=rstat(r),bk=rbase(a,'sk'),g=sgOf(r,bk),[c,v]=leak(g),t=isSbs(r)&&v<-.3?`${c[1]} cost me ${Math.abs(v).toFixed(1)} at ${r.course}. What should I work on?`:`Shot ${s.score} at ${r.course}. What should I work on next?`;
  commit(()=>{chatPush('sk',{k:'ev',ic:'flag',t:`Round · ${r.course}`,s:`${s.score} · ${isSbs(r)?'shot by shot':'score only'}`});chatPush('sk',{k:'g',t});S.unread.coach.sk=(S.unread.coach.sk||0)+1},{to:'coach',ic:'msg',t:S.golfer.name||'Savdeep',s:t,go:['round',{id:r.id,sid:'sk'}]});a.open('chat',{sid:'sk'})};
 
 /* ---------- STROKES GAINED, one part of the game (shared) ---------- */
@@ -190,10 +191,10 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
  commit(()=>{chatPush('sk',{k:'g',t});S.unread.coach.sk=(S.unread.coach.sk||0)+1},{to:'coach',ic:'msg',t:S.golfer.name||'Savdeep',s:t,go:['game',{sid:'sk'}]});a.open('chat',{sid:'sk'})};
 
 /* ---------- ADD A ROUND ---------- */
-def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; an estimate, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
+def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
  render(a,p,f){if(S.arMode==='tour'||(S.arMode==='sbs'&&S.arClubs&&S.arCond!==false&&S.arModeV!==2))S.arMode='adv';S.arModeV=2;const m=S.arMode||'adv';rds('sk');
   /* three ways to log a round, from a quick scorecard to everything */
-  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. Strokes gained is estimated.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and what you were playing for. Unlocks Clubs, yardages and the full round debrief.']];
+  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. No strokes gained.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and what you were playing for. Unlocks Clubs, yardages and the full round debrief.']];
   return SHEET('Add a round',`<div class="ar-modes" role="radiogroup" aria-label="How much to log">${MODES.map(([k,t,tm,d])=>`<button role="radio" aria-checked="${m===k}" class="ar-mode ${m===k?'on':''}" data-act="arMode" data-arg="${k}"><span class="ar-mr"><i></i></span><span class="grow"><span class="ar-mt"><b>${t}</b><em>${tm}</em></span><span class="ar-md">${d}</span></span></button>`).join('')}</div>
  <div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
 ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};

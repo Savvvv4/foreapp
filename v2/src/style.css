@@ -1813,3 +1813,16 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ar-t{align-items:stretch}.ar-t>span{display:flex;flex-direction:column;justify-content:center;align-items:flex-end}.ar-t>span.f{align-items:flex-start}
 .ar-bl.g2{--c:2}
 .card.ar-link{display:flex!important;flex-direction:row;align-items:center}.ar-link>b{flex:none}.ar-link>svg{flex:none}
+
+/* edit one shot */
+.in-hsb{width:100%;text-align:left;font:inherit;color:inherit;border-radius:10px;transition:background .15s}.in-hsb:active{background:var(--fill)}
+.in-hsb>svg{flex:none;margin-left:8px;opacity:.35}
+.se-chips{display:flex;flex-wrap:wrap;gap:6px}.se-chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}.se-chips.scroll::-webkit-scrollbar{display:none}
+.se-chips button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:700;color:var(--ink);transition:background .15s,color .15s}
+.se-chips button.on{background:var(--ink);color:#fff}
+
+/* am I getting better */
+.pf-tr{margin-left:auto;margin-right:8px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}.pf-tr+.pf-sgv{margin-left:0}
+.pf-tr.up{color:#0f6e56}.pf-tr.down{color:var(--orange-deep)}
+.pf-trk{margin:-4px 4px 12px;font-size:12px;color:var(--muted)}
+.ar-trend{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.4}.ar-trend b{color:var(--ink)}.ar-trend.up b{color:#0f6e56}.ar-trend.down b{color:var(--orange-deep)}.ar-trend span{white-space:nowrap}

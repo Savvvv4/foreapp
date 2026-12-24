@@ -13,7 +13,7 @@ function siOf(r){const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:nul
    ref=REF.toPar[0][Math.max(0,BK_ORDER.indexOf(bk))],bmk=parAvg+ref,tn=T3(tone('toPar',avgTp,bk)),gap=avgTp-ref,sd=Math.sqrt(inMean(sc.map(v=>(v-avg)**2))),
    cnt=fn=>H.filter(fn).length,perR=fn=>(cnt(fn)/n).toFixed(1),Rc=R.slice(-10);
   const hero=`<div class="card ar-hero"><span class="ar-ey">Scoring · ${n} round${n===1?'':'s'}</span><div class="ar-big"><b class="disp t-${tn}">${avg.toFixed(1)}</b><span>scoring average<br>${BSHORT[bk]} ${bmk.toFixed(1)} on these courses <em class="t-${tn}" style="font-style:normal;font-weight:800">${Math.abs(gap)<.1?'level':(gap>0?'+':'−')+Math.abs(gap).toFixed(1)}</em></span></div>
-   ${Rc.length>1?`<div class="ar-ch">${lineChart(Rc.map(r=>{const s=rstat(r);return s.score-s.par}),Rc.map(r=>r.d),v=>v>0?'+'+v:v===0?'E':'−'+(-v),'Score to par by round')}</div>`:''}</div>`;
+   ${trendLine(trendCalc(tp,false),v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+' to par')}${Rc.length>1?`<div class="ar-ch">${lineChart(Rc.map(r=>{const s=rstat(r);return s.score-s.par}),Rc.map(r=>r.d),v=>v>0?'+'+v:v===0?'E':'−'+(-v),'Score to par by round')}</div>`:''}</div>`;
   /* what stands out: the biggest of a few scoring leaks, in strokes a round */
   const dblX=H.filter(h=>h.s>=h.p+2).reduce((t,h)=>t+h.s-h.p-1,0)/n,r18=R.filter(r=>r.holes.length===18),nineTp=k=>r18.length?inMean(r18.map(r=>r.holes.slice(k*9,k*9+9).reduce((t,h)=>t+h.s-h.p,0))):null,fr=nineTp(0),bkn=nineTp(1);
   const thirds=[[1,6,'Hardest 6'],[7,12,'Middle 6'],[13,18,'Easiest 6']].map(([lo,hi,l])=>{const hs=[];R.forEach(r=>{const si=siOf(r);if(si)r.holes.forEach((h,i)=>{if(si[i]>=lo&&si[i]<=hi)hs.push(h)})});return [l,hs]});
