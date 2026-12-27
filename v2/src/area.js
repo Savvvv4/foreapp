@@ -2,7 +2,9 @@
    One layout: hero (SG, shot debt, round by round) → what stands out → key numbers (same as the tab, against the benchmark,
    with sample sizes) → the area's own analyses, each a card with its title inside → costliest shots → practise it.
    Everything follows the filters. Approach counts only shots played at the green. Observations, not advice. */
-const arPct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+/* one-round pages show counts, not percentages (round1.js) */
+let AR_COUNT=false;
+const arPct=(a,b)=>b?(AR_COUNT?`${a} of ${b}`:Math.round(a/b*100)+'%'):'–';
 const arSG=v=>`<span class="${v>=.05?'sgp':v<=-.05?'sgn':''}">${sg1(v)}</span>`;
 function arCard(title,body,sub=''){return `<div class="card ar-c"><div class="ar-h"><span>${title}</span>${sub?`<em>${sub}</em>`:''}</div>${body}</div>`}
 function arTbl(cols,tmpl,rows){rows=rows.filter(Boolean);if(!rows.length)return '';return `<div class="ar-t" style="grid-template-columns:${tmpl}">${cols.map((c,i)=>`<b class="${i?'':'f'}">${c}</b>`).join('')}${rows.map(r=>r.map((c,i)=>`<span class="${i?'':'f'}">${c}</span>`).join('')).join('')}</div>`}

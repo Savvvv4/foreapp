@@ -47,6 +47,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Putting page:** a one-sentence diagnosis by length, good putts, same miss or scattered, holing putts (3–20 ft), long putts, stress left behind, why you three-putt, finding the pace.
     - **Approach:** what you leave, and by lie. **Greenside and round report:** saving par. **Scoring:** what causes big scores.
     - **What goes together:** links across the filtered rounds, with the ones checked and not found.
+  - **One round, in full (28 Dec 2026, `v2/src/round1.js`):** "Every part of this round" on the round report opens Scoring, Off the tee, Approach, Greenside, Putting and Clubs for that round only. Counts ("3 of 5"), not percentages, next to the golfer's usual (all their other rounds logged the same way, once there are three). Strokes gained by hole, and every shot in that part. This round / All rounds switches scope. Scorecard rounds get Scoring only. The date filter has "One round…". Findings that need many rounds stay on the all-rounds pages.
   - **Practice:** up next, three tiles (Drills · Routines · Progress), For your focus (with this week's count), this week, recent.
   - **Swings:** analyse, get a review, from your coach, your swings.
   - The + button adds a round, starts practice, or analyses or sends a swing.

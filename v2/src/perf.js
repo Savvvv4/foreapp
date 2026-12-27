@@ -32,7 +32,7 @@ function sgfBar(a){const F=sgF(),bk=rbase(a,'sk'),o=SGF_OPEN,all=rds('sk'),n=sgf
   chip=(k,lab,on)=>`<button class="sgf2-c ${on?'on':''} ${o===k?'open':''}" data-act="sgfO" data-arg="${k}" aria-expanded="${o===k}">${lab}${ic('chev',11,3)}</button>`;
  let menu='';
  if(o){const L=o==='t'?SGF_T.map(([v,l])=>[v,v==='comp'?'Tournaments + qualifiers':l]):o==='d'?SGF_D:BK_ORDER.map(b=>[b,BASE[b].n]),cur=o==='b'?bk:F[o];
-  menu=`<div class="sgf2-menu ${o}">${o==='b'?`<p>Every strokes gained number compares you with this level.</p>`:''}${L.map(([v,l])=>`<button data-act="sgfP" data-arg="${o}:${v}" class="${cur===v?'on':''}">${l}${cur===v?ic('check',16,2.6):''}</button>`).join('')}${o!=='b'?`<p>${n} of ${all.length} rounds match</p>`:''}</div>`}
+  menu=`<div class="sgf2-menu ${o}">${o==='b'?`<p>Every strokes gained number compares you with this level.</p>`:''}${L.map(([v,l])=>`<button data-act="sgfP" data-arg="${o}:${v}" class="${cur===v?'on':''}">${l}${cur===v?ic('check',16,2.6):''}</button>`).join('')}${o==='d'?`<button data-act="sgfOne">One round…</button>`:''}${o!=='b'?`<p>${n} of ${all.length} rounds match</p>`:''}</div>`}
  const w=(k,html)=>`<span class="sgf2-w">${html}${o===k?menu:''}</span>`;
  return `<div class="sgf2">${o?`<button class="sgf2-scrim" data-act="sgfX" aria-label="Close"></button>`:''}${w('t',chip('t',SGF_TS[F.t],F.t!=='all'))}${w('d',chip('d',SGF_DS[F.d],F.d!=='all'))}${w('b',chip('b',bkShort(bk),false))}</div>`}
 ACT.sgfO=(a,k)=>{SGF_OPEN=SGF_OPEN===k?null:k;a.refresh()};
