@@ -5541,19 +5541,22 @@ function siOf(r){const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:nul
    The reason follows from that, so it is never asked:
      short of the hole, or 2 ft or more past   → speed (pace was off, so line is secondary)
      within a foot past                         → line; one tap says start line, read or luck
-     from over 20 ft, finished within 3 ft      → a good long putt, not a miss
+     from 20 ft or more, finished within 10% of its length, short or past → a good long putt, not a miss
    Good putt = holed, a good long putt, or good pace on the golfer's line (read or luck kept it out).
    miss is stored as short / left / right (left and right = past the hole on that side); long is from older rounds. */
-const LAG_FT=20,LAG_OK=3;
+const LAG_FT=20,LAG_PC=.1;
+const lagOk=(d,L)=>d>=LAG_FT&&L<=d*LAG_PC+1e-9;
+/* close: the same rule from 20 ft, and within 2 ft for anything shorter */
+const closeOk=(d,L)=>L<=Math.max(2,d*LAG_PC)+1e-9;
 const PUTT_B=BAND.putt.filter(b=>b[0]>=2);
 const ftS=l=>l.replace(' ft','');
 function puttCall(s,rev){if(!s.next)return {k:'holed'};const n=s.next,L=n.d,off=n.lie!=='G';
- if(!off&&s.d>LAG_FT&&L<=LAG_OK)return {k:'lag'};if(!s.miss)return null;
+ if(!off&&lagOk(s.d,L))return {k:'lag'};if(!s.miss)return null;
  if(s.miss==='short')return {k:'speed',dir:'short'};if(off||L>=2||s.why==='speed')return {k:'speed',dir:'long'};
  const dir=s.miss==='left'||s.miss==='right'?s.miss:null,w=s.why==='stroke'?'start':s.why||({'Start line':'start',Read:'read','Lip-out':'luck','Bumpy green':'luck'})[rev&&rev.d];
  return {k:w||'line',dir}}
 /* does this missed putt need the one question about line? */
-const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<=LAG_FT&&(p.miss==='left'||p.miss==='right'));
+const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<LAG_FT&&(p.miss==='left'||p.miss==='right'));
 const PT_WHY=[['start','Start line','It didn’t start where you aimed'],['read','Read','It started on line but broke differently'],['luck','Luck','Lipped out or hit a bump']];
 const PT_TAG={speed:'Speed',start:'Start line',read:'Good putt · read',luck:'Good putt · luck',lag:'Good putt',line:'Line'};
 const PT_DIR={short:'come up short',long:'run 2 ft or more past',left:'finish left',right:'finish right'};
@@ -5585,22 +5588,22 @@ function goodCard(G){if(!G.n)return arCard('Good putts',arNote('Log a round in A
   row=(c,l,v,sub)=>v?`<div class="pt-r"><i class="${c}"></i><span class="grow"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><b>${arPct(v,G.n)}</b></div>`:'';
  return arCard('Good putts',`<div class="pt-gh"><b class="disp">${arPct(G.good,G.n)}</b><span>rolled the way you meant, whether or not they dropped</span></div>
   <div class="pt-bar">${sg.filter(x=>x[1]).map(([c,v])=>`<i class="${c}" style="flex:${v}"></i>`).join('')}</div>
-  ${row('h','Holed',G.holed.length)}${row('l','Long putt, finished within 3 ft',near)}${row('k','Good roll, stayed out',kept,`${G.read.length} read · ${G.luck.length} luck`)}
+  ${row('h','Holed',G.holed.length)}${row('l','Long putt, finished close',near,'Within 10% of its length')}${row('k','Good roll, stayed out',kept,`${G.read.length} read · ${G.luck.length} luck`)}
   <div class="pt-div">What cost you</div>${row('s','Speed',G.speed.length,`${d(G.speed,'short')} short · ${d(G.speed,'long')} two feet or more past`)}${row('t','Start line',G.start.length,`${d(G.start,'left')} left · ${d(G.start,'right')} right`)}`
-  +arNote(`The target is about a foot past. Short, or 2 ft past, is speed. Line only counts when the pace was right.${G.line?` ${G.line} line miss${G.line===1?'':'es'} not tagged and left out.`:''}`),`${G.n} putts from 3 ft or more`)}
+  +arNote(`The target is about a foot past. Short, or 2 ft past, is speed. From 20 ft, finishing within 10% of the length is a good putt. Line only counts when the pace was right.${G.line?` ${G.line} line miss${G.line===1?'':'es'} not tagged and left out.`:''}`),`${G.n} putts from 3 ft or more`)}
 /* one habit or scattered */
 function usualMiss(X,D){const L=X.P.filter(s=>s.tour&&s.d>2&&isMiss(s.call)&&s.call.dir),n=L.length;if(n<6)return '';const c=k=>L.filter(s=>s.call.dir===k).length,T=topOf(L,s=>s.call.dir),sh=T[1]/n,by=D.per.map((_,ri)=>L.filter(s=>s.ri===ri)).filter(q=>q.length>=3),same=by.filter(q=>q.filter(s=>s.call.dir===T[0]).length===Math.max(...['short','long','left','right'].map(k=>q.filter(s=>s.call.dir===k).length))).length,
-  W={short:'short',long:'two feet or more past',left:'left',right:'right'},a=L.filter(s=>s.d<=LAG_FT),b=L.filter(s=>s.d>LAG_FT),ta=a.length>=6&&topOf(a,s=>s.call.dir),tb=b.length>=6&&topOf(b,s=>s.call.dir);
+  W={short:'short',long:'two feet or more past',left:'left',right:'right'},a=L.filter(s=>s.d<LAG_FT),b=L.filter(s=>s.d>=LAG_FT),ta=a.length>=6&&topOf(a,s=>s.call.dir),tb=b.length>=6&&topOf(b,s=>s.call.dir);
  const thin=n<15,hab=sh>=.45&&!thin,lead=thin?`Mostly ${W[T[0]]} so far.`:hab?`One habit: ${Math.round(sh*100)}% of your misses finish ${W[T[0]]}.`:sh<.36?'Scattered: your misses go every way.':`Leaning ${W[T[0]]}, but not one clear habit.`;
  return arCard('Same miss or scattered',`<p class="pt-v">${lead}</p>`+arBlocks2([['Short',c('short'),''],['Past',c('long'),''],['Left',c('left'),''],['Right',c('right'),'']])
-  +arNote(`${by.length>=3?`${W[T[0]].charAt(0).toUpperCase()+W[T[0]].slice(1)} was the biggest miss in ${same} of ${by.length} rounds. `:''}${ta&&tb&&ta[0]!==tb[0]?`Up to 20 ft it’s mostly ${W[ta[0]]}; over 20 ft, mostly ${W[tb[0]]}. `:''}Left and right are misses with good pace.`),`${n} misses${thin?' · early sign':''}`)}
+  +arNote(`${by.length>=3?`${W[T[0]].charAt(0).toUpperCase()+W[T[0]].slice(1)} was the biggest miss in ${same} of ${by.length} rounds. `:''}${ta&&tb&&ta[0]!==tb[0]?`Inside 20 ft it’s mostly ${W[ta[0]]}; from 20 ft, mostly ${W[tb[0]]}. `:''}Left and right are misses with good pace.`),`${n} misses${thin?' · early sign':''}`)}
 function lengthCards(X,D,bk){const cell=(l,n)=>`${l}<small>${n} putt${n===1?'':'s'}</small>`,DW={short:'Short',long:'Past',left:'Left',right:'Right'};
  const near=PUTT_B.filter(b=>b[1]<=LAG_FT).map(([lo,hi,l])=>{const ss=X.P.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const pct=ss.filter(s=>!s.next).length/ss.length*100,ex=ss.reduce((x,s)=>x+makeRate(s.d,bk),0)/ss.length,ms=ss.filter(s=>isMiss(s.call)&&s.call.dir),t=topOf(ms,s=>s.call.dir);
   return [cell(l,ss.length),`<b class="${ss.length<8?'':pct>=ex-3?'sgp':pct<ex-12?'sgn':''}">${Math.round(pct)}%</b>`,Math.round(ex)+'%',ms.length>=4&&t?`${DW[t[0]]}<small>${arPct(t[1],ms.length)}</small>`:'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]});
  const far=PUTT_B.filter(b=>b[0]>=LAG_FT).map(([lo,hi,l])=>{const ss=X.P.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const ms=ss.filter(s=>s.next),f=X.H.filter(h=>h.p[0].d>lo&&h.p[0].d<=hi);
-  return [cell(l,ss.length),`<b>${arPct(ss.filter(s=>!s.next||s.next.d<=LAG_OK).length,ss.length)}</b>`,ms.length?inMean(ms.map(s=>s.next.d)).toFixed(1)+' ft':'–',f.length?arPct(f.filter(h=>h.p.length>=3).length,f.length):'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]});
+  return [cell(l,ss.length),`<b>${arPct(ss.filter(s=>!s.next||lagOk(s.d,s.next.d)).length,ss.length)}</b>`,ms.length?inMean(ms.map(s=>s.next.d)).toFixed(1)+' ft':'–',f.length?arPct(f.filter(h=>h.p.length>=3).length,f.length):'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]});
  return (near.some(Boolean)?arCard('Holing putts',arTbl(['Length','Holed',BSHORT[bk]||'Tour','Main miss','A round'],'1.25fr .75fr .7fr .9fr .8fr',near),'Up to 20 ft'):'')
-  +(far.some(Boolean)?arCard('Long putts',arTbl(['Length','In 3 ft','Leave','3-putt','A round'],'1.25fr .75fr .75fr .8fr .8fr',far)+arNote('In 3 ft: holed, or finished within 3 ft of the hole.'),'Over 20 ft'):'')}
+  +(far.some(Boolean)?arCard('Long putts',arTbl(['Length','Good','Leave','3-putt','A round'],'1.25fr .75fr .75fr .8fr .8fr',far)+arNote('Good: holed, or finished within 10% of the length. That’s 3 ft from 30 ft, 4 ft from 40.'),'Over 20 ft'):'')}
 /* second putts: what the first one left behind */
 const stressN=(X,D)=>X.P.filter(s=>s.n===1&&s.d>=3&&s.d<=6).length/D.n;
 function stressCard(X,D){const S=X.P.filter(s=>s.n===1);if(S.length<6)return '';const t=S.filter(s=>s.d<=2),m=S.filter(s=>s.d>=3&&s.d<=6),f=S.filter(s=>s.d>6),r=L=>(L.length/D.n).toFixed(1),hd=m.filter(s=>!s.next).length,sh=X.H.filter(h=>h.p[1]&&h.p[1].d>=3&&h.p[1].d<=6&&h.p[0].miss),short=sh.filter(h=>h.p[0].miss==='short').length;
@@ -5608,16 +5611,16 @@ function stressCard(X,D){const S=X.P.filter(s=>s.n===1);if(S.length<6)return '';
   +arNote(m.length?`You holed ${hd} of ${m.length} testers (${arPct(hd,m.length)}).${sh.length>=5?` ${short} of ${sh.length} came from a first putt left short.`:''}`:'Nothing left between 3 and 6 ft.'),'Second putts a round')}
 /* why three-putts happened: a missed short one, a first putt that finished too far away, or a first putt that was too long to begin with */
 const T3_FAR=40;
-const t3Why=h=>h.p[1].d<=LAG_OK?'short':h.p[0].d>T3_FAR?'far':'lag';
+const t3Why=h=>h.p[1].d<=3||lagOk(h.p[0].d,h.p[1].d)?'short':h.p[0].d>T3_FAR?'far':'lag';
 function t3Card(X){const L=X.H.filter(h=>h.p.length>=3);if(!L.length)return arCard('Why you three-putt',arNote('No three-putts in these rounds.'));const c=k=>L.filter(h=>t3Why(h)===k),lag=c('lag'),far=c('far'),sh=c('short'),ls=lag.filter(h=>h.p[0].miss==='short').length,lk=lag.filter(h=>h.p[0].miss).length,ap=far.filter(h=>h.from&&h.from.cat==='app').length;
- return arCard('Why you three-putt',arBlocks2([['First putt',lag.length,'finished over 3&nbsp;ft away'],['Short one',sh.length,'missed from 3 ft or less'],['Too far away',far.length,`first putt over ${T3_FAR}&nbsp;ft`]])
+ return arCard('Why you three-putt',arBlocks2([['First putt',lag.length,'finished too far away'],['Short one',sh.length,'missed after a close first putt'],['Too far away',far.length,`first putt over ${T3_FAR}&nbsp;ft`]])
   +arNote([lk?`First putts: ${ls} of ${lk} came up short.`:'',far.length?`Too far away belongs to the shot before: ${ap} approach${ap===1?'':'es'}${far.length>ap?`, ${far.length-ap} from around the green`:''}.`:'','Longest first putt: '+Math.max(...L.map(h=>h.p[0].d))+' ft.'].filter(Boolean).join(' ')),`${L.length} three-putt${L.length===1?'':'s'}${L.length<8?' · early sign':''}`)}
 /* pace on the first three greens against the rest, allowing for the length of the putts */
 function earlyCard(X){const F=X.H.filter(h=>h.p[0].d>10).map(h=>({e:h.hole<3,d:h.p[0].d,L:h.p[1]?h.p[1].d:0,t:h.p.length>=3})),A=F.filter(x=>x.e),B=F.filter(x=>!x.e);if(A.length<8||B.length<20)return '';
  const mx=inMean(B.map(x=>x.d)),my=inMean(B.map(x=>x.L)),b=B.reduce((t,x)=>t+(x.d-mx)*(x.L-my),0)/Math.max(1,B.reduce((t,x)=>t+(x.d-mx)**2,0)),res=x=>x.L-(my+b*(x.d-mx)),ra=A.map(res),rb=B.map(res),df=inMean(ra),cf=inWelch(rb,ra);
- const row=(l,L)=>[`${l}<small>${L.length} first putts</small>`,`<b>${arPct(L.filter(x=>x.L<=LAG_OK).length,L.length)}</b>`,inMean(L.map(x=>x.L)).toFixed(1)+' ft',arPct(L.filter(x=>x.t).length,L.length)];
+ const row=(l,L)=>[`${l}<small>${L.length} first putts</small>`,`<b>${arPct(L.filter(x=>closeOk(x.d,x.L)).length,L.length)}</b>`,inMean(L.map(x=>x.L)).toFixed(1)+' ft',arPct(L.filter(x=>x.t).length,L.length)];
  return arCard('Finding the pace',`<p class="pt-v">${df>=.4?`Your first three greens finish ${df.toFixed(1)} ft further away than the rest.`:df<=-.4?`You start well: the first three greens finish ${(-df).toFixed(1)} ft closer than the rest.`:'You find the pace from the first green.'}</p>`
-  +arTbl(['Greens','In 3 ft','Leave','3-putt'],'1.4fr .8fr .8fr .8fr',[row('Holes 1–3',A),row('Holes 4–18',B)])+arNote('First putts from over 10 ft. The comparison allows for how long the putts were.'),Math.abs(df)>=.4?cf[0]:'')}
+  +arTbl(['Greens','Close','Leave','3-putt'],'1.4fr .8fr .8fr .8fr',[row('Holes 1–3',A),row('Holes 4–18',B)])+arNote('First putts from over 10 ft. Close is within 2 ft, or 10% of the length from 20 ft. The comparison allows for how long the putts were.'),Math.abs(df)>=.4?cf[0]:'')}
 function puttBody(D,bk,X){return goodCard(goodPutts(X))+usualMiss(X,D)+lengthCards(X,D,bk)+stressCard(X,D)+t3Card(X)+earlyCard(X)}
 /* the line on the tab's Putting card */
 function puttTabLine(D){const x=puttDx(D);return x&&x.w?`<div class="pf-debt"><p>${x.t}</p></div>`:''}
@@ -5728,7 +5731,7 @@ def('g.shotEdit',{lvl:'sheet',code:'NG24e',name:'Edit a shot',note:'L2 sheet. Fi
   else body+=`<p class="t3" style="margin:6px 2px 0">From the tee, ${P[0].d} yd.</p>`;
   if(!putt)body+=lab('Club')+`<div class="se-chips scroll">${['',...CLUBS].map(c=>`<button class="${f.club===c?'on':''}" data-set="club=${c}">${c||'Not set'}</button>`).join('')}</div>`;
   if(!putt&&nx&&nx.lie!=='G')body+=lab('Where it finished')+chips('side',SE_SIDES,f.side);
-  if(putt&&!last){const c={lie:'G',d:+f.d,miss:f.miss,why:f.why,next:nx},k=f.miss?puttCall(c):null;body+=lab('Where it finished')+chips('miss',[['short','Short'],['left','Past, left'],['right','Past, right']],f.miss)+(puttAsk(c,nx)?lab('Good pace. What kept it out?')+chips('why',PT_WHY.map(x=>[x[0],x[1]]),f.why==='stroke'?'start':f.why):k&&k.k!=='line'?`<p class="t3" style="margin:12px 2px 0">${k.k==='speed'?`Counts as <b>speed</b>: ${k.dir==='short'?'it never reached the hole':`it finished ${nx.d} ft past`}.`:`Counts as a <b>good putt</b>: a long one that finished within 3 ft.`}</p>`:'')}
+  if(putt&&!last){const c={lie:'G',d:+f.d,miss:f.miss,why:f.why,next:nx},k=f.miss?puttCall(c):null;body+=lab('Where it finished')+chips('miss',[['short','Short'],['left','Past, left'],['right','Past, right']],f.miss)+(puttAsk(c,nx)?lab('Good pace. What kept it out?')+chips('why',PT_WHY.map(x=>[x[0],x[1]]),f.why==='stroke'?'start':f.why):k&&k.k!=='line'?`<p class="t3" style="margin:12px 2px 0">${k.k==='speed'?`Counts as <b>speed</b>: ${k.dir==='short'?'it never reached the hole':`it finished ${nx.d} ft past`}.`:`Counts as a <b>good putt</b>: it finished within 10% of its length.`}</p>`:'')}
   if(!putt)body+=lab('Penalty')+chips('pen',[['0','None'],['1','1 stroke'],['2','2 strokes']],f.pen);
   return SHEET('Edit a shot',body,`<button class="btn w" data-act="shotSave">Save</button>`)},
  mount(a,L){const c=L.el.querySelector('.se-chips.scroll .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}});
