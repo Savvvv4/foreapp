@@ -18,7 +18,7 @@ function puttCall(s,rev){if(!s.next)return {k:'holed'};const n=s.next,L=n.d,off=
  const dir=s.miss==='left'||s.miss==='right'?s.miss:null,w=s.why==='stroke'?'start':s.why||({'Start line':'start',Read:'read','Lip-out':'luck','Bumpy green':'luck'})[rev&&rev.d];
  return {k:w||'line',dir}}
 /* does this missed putt need the one question about line? */
-const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<LAG_FT&&(p.miss==='left'||p.miss==='right'));
+const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<LAG_FT&&p.miss&&p.miss!=='short');
 const PT_WHY=[['start','Start line','It didn’t start where you aimed'],['read','Read','It started on line but broke differently'],['luck','Luck','Lipped out or hit a bump']];
 const PT_TAG={speed:'Speed',start:'Start line',read:'Good putt · read',luck:'Good putt · luck',lag:'Good putt',line:'Line'};
 const PT_DIR={short:'come up short',long:'run 2 ft or more past',left:'finish left',right:'finish right'};

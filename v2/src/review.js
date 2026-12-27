@@ -38,7 +38,7 @@ function girReason(h){const P=h.pos,reg=h.p-2;if(h.s-h.pt<=reg)return null;const
  const lay=sw.slice(1,reg+1).some((x,i)=>(x.intent||intentGuess(x.lie,x.d,i+1,h.p))==='lay');if(lay)return 'lay';return 'app'}
 
 /* ---------- club match ---------- */
-function clubMatch(s,h,r){if(!s.club||s.lie==='G'||s.lie==='T'&&h.p>3||s.d<=45)return null;const carry=yardOf(s.club,r.d);if(!carry)return null;
+function clubMatch(s,h,r){if(!s.club||s.ca||s.lie==='G'||s.lie==='T'&&h.p>3||s.d<=45)return null;const carry=yardOf(s.club,r.d);if(!carry)return null;
  const need=playsLike(s.d,h.wind,holeWs(h,r))+(s.lie==='R'?5:s.lie==='S'?8:0),tol=Math.max(4,carry*.04);return {need,carry,cls:carry<need-tol?'under':carry>need+tol?'over':'match'}}
 const shortSided=(s,h)=>{const n=s.next;if(!n||n.lie==='G'||!h.pin||!n.side)return false;const P=h.pin;return (P.s==='L'&&n.side==='L')||(P.s==='R'&&n.side==='R')||(P.d==='F'&&n.side==='SH')||(P.d==='B'&&n.side==='LG')};
 

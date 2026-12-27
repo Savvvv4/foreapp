@@ -24,7 +24,7 @@ function sxGap(lie,d,h){const s=Math.max(0,h+6);if(lie==='G')return s*.0026*Math
 function sxE(lie,d,h){const b=sxInterp(SGT[lie],d);return h==null?b:b+sxGap(lie,d,h)}
 const sxH=bk=>bk==='tour'?null:+bk;
 function sxCat(p,par){if(p.lie==='G')return 'putt';if(p.lie==='T'&&par>3)return 'ott';return p.d<=30?'arg':'app'}
-function sxShots(h,h0){const P=h.pos,out=[];P.forEach((a,i)=>{const b=P[i+1];out.push({i,lie:a.lie,d:a.d,side:a.side,pen:a.pen||0,club:a.club,miss:a.miss,why:a.why,intent:a.intent,flag:a.flag,cat:sxCat(a,h.p),next:b||null,sg:sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-(a.pen||0)})});return out}
+function sxShots(h,h0){const P=h.pos,out=[];P.forEach((a,i)=>{const b=P[i+1];out.push({i,lie:a.lie,d:a.d,side:a.side,pen:a.pen||0,club:a.club,miss:a.miss,why:a.why,ca:a.ca,an:a.an,intent:a.intent,flag:a.flag,cat:sxCat(a,h.p),next:b||null,sg:sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-(a.pen||0)})});return out}
 function sxRound(r,h0){const cats={ott:0,app:0,arg:0,putt:0},holes=[],shots=[];r.holes.forEach((h,k)=>{const sh=sxShots(h,h0).map(s=>({...s,hole:k}));let t=0;sh.forEach(s=>{cats[s.cat]+=s.sg;t+=s.sg;shots.push(s)});holes.push({sg:t,s:h.s,p:h.p})});return {cats,holes,shots,total:Object.values(cats).reduce((a,b)=>a+b,0)}}
 function sxEquiv(shots,cat){const f=h=>shots.filter(s=>!cat||s.cat===cat).reduce((t,s)=>t+sxE(s.lie,s.d,h)-(s.next?sxE(s.next.lie,s.next.d,h):0)-1-s.pen,0);let lo=-6,hi=40;if(f(lo)>=0)return lo;if(f(hi)<=0)return hi;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(f(m)<0)lo=m;else hi=m}return (lo+hi)/2}
 const sxHc=h=>h<-.5?'+'+Math.round(-h):String(Math.round(h));
@@ -220,12 +220,12 @@ const sxDone=r=>!!(r.lie&&r.d>0);
 function sxRebuild(f){const sw=sxSw(f),old=f.rows||[],oS=old.filter(r=>r.lie!=='G'),oP=old.filter(r=>r.lie==='G'),rows=[];
  for(let i=0;i<sw-1;i++)rows.push(oS[i]?{...oS[i]}:{lie:null,d:null,side:null});for(let i=0;i<f.putts;i++)rows.push(oP[i]?{...oP[i]}:{lie:'G',d:null,side:null});
  f.rows=rows;f.penAt=(f.penAt||[]).filter(i=>i<sw).slice(0,f.pens);for(let c=0;f.penAt.length<f.pens&&c<sw;c++)if(!f.penAt.includes(c))f.penAt.push(c)}
-const sxPos=f=>sxRows(f).map((r,i)=>{const p={lie:r.lie||'F',d:r.d||0,pen:f.penAt.filter(x=>x===i).length};if(r.side)p.side=r.side;const cl=i===0?f.teeClub:r.club;if(cl)p.club=cl;if(r.miss)p.miss=r.miss;if(r.intent)p.intent=r.intent;if(r.why&&(r.why==='speed'||puttAsk(r,sxRows(f)[i+1])))p.why=r.why;if(i===0?f.teeFlag:r.flag)p.flag=true;return p});
+const sxPos=f=>sxRows(f).map((r,i)=>{const p={lie:r.lie||'F',d:r.d||0,pen:f.penAt.filter(x=>x===i).length};if(r.side)p.side=r.side;const cl=i===0?f.teeClub:r.club;if(cl)p.club=cl;if(cl&&(i===0?f.teeCa:r.ca))p.ca=1;if(r.an!=null)p.an=r.an;if(r.miss)p.miss=r.miss;if(i===0?f.teeInt:r.intent)p.intent=i===0?f.teeInt:r.intent;if(r.why&&(r.why==='speed'||puttAsk(r,sxRows(f)[i+1])))p.why=r.why;if(i===0?f.teeFlag:r.flag)p.flag=true;return p});
 const sxTour=()=>!!(S.se&&S.se.detail==='tour');
 const sxClubOf=(f,i)=>i===0?f.teeClub:(f.rows[i-1]||{}).club;
 const sxHoled=f=>!!(f&&f.ok&&sxRows(f).every(sxDone));
 function sxRowSG(f,h0){const P=sxRows(f);return P.map((a,i)=>{const b=P[i+1];if(!sxDone(a)||(b&&!sxDone(b)))return null;return sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-f.penAt.filter(x=>x===i).length})}
-function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour();if(T&&sxSw(f)>=1)L.push({k:'club',i:0});P.forEach((r,i)=>{if(!i)return;if(sxType(f,i)==='swing')L.push({k:'lie',i});L.push({k:'dist',i});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1});if(T){if(sxType(f,i)==='swing')L.push({k:'club',i});else if(i<P.length-1)L.push({k:'miss',i})}});
+function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour(),sw=sxSw(f);P.forEach((r,i)=>{if(!i)return;if(i<sw)L.push({k:'lie',i});L.push({k:'dist',i});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1})});if(T&&!f.putts&&sw>=1)L.push({k:'club',i:sw-1});
  const open=b=>b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
  for(let j=s;j<L.length;j++)if(open(L[j]))return L[j];for(let j=0;j<s;j++)if(open(L[j]))return L[j];return {k:'done'}}
 function sxClubPred(f,i,c,k){const P=sxRows(f),p=i===0?{lie:'T',d:f.tee}:P[i];return clubPredict(p.d,p.lie,i,c.p[k],f.wind,sxWs(),S.se.d)}
@@ -254,11 +254,11 @@ function sxStory(f,c,k,fi,sgs){const on=(kk,i)=>fi.k===kk&&(i==null||fi.i===i);
   L.push(`<p class="sx-st lead">${sxSlot(on('score'),true,`${SCN(f.score-c.p[k])} ${f.score}`,'','data-act="sxFocus" data-k="score" aria-label="Score"')}, ${sxSlot(on('putts'),f.ok,`${sxWord(f.putts)} putt${f.putts===1?'':'s'}`,'how many putts','data-act="sxFocus" data-k="putts" aria-label="Putts"')}${f.pens?`, <span class="sgn">${sxWord(f.pens)} penalty</span>`:''}.</p>`);
  if(S.se.cond&&f.ok)L.push(`<p class="sx-st"><i class="sx-ld" style="background:transparent"></i><span>Pin ${sxSlot(on('pin'),!!f.pin,pinW+'',f.pin===null?'skipped':'where',`data-act="sxFocus" data-k="pin" aria-label="Pin position"`)}.</span></p>`);
  let pn=0;P.forEach((r,i)=>{const t=sxType(f,i),last=i===P.length-1,sg=sgs[i];if(t==='putt')pn++;let tx;
-  const T=sxTour(),cl=T&&t!=='putt'?`, ${sxSlot(on('club',i),!!sxClubOf(f,i),(sxClubOf(f,i)||'').toLowerCase().replace('pw','PW'),'club',`data-act="sxFocus" data-k="club" data-n="${i}" aria-label="Club for shot ${i+1}"`)}`:'',ms=T&&t==='putt'&&!last?`, ${sxSlot(on('miss',i),!!r.miss,{short:'finished short',left:'went past, left',right:'went past, right',long:'went past'}[r.miss],'finished where',`data-act="sxFocus" data-k="miss" data-n="${i}" aria-label="Where putt ${pn} finished"`)}`:'',pc=T&&t==='putt'&&!last&&sxDone(P[i+1])&&r.miss?puttCall({...r,next:P[i+1]}):null;
+  const T=sxTour(),cl=T&&t!=='putt'?`, ${sxSlot(on('club',i),!!sxClubOf(f,i),`<em class="${e2Ca(f,i)?'e2-as':''}">${(sxClubOf(f,i)||'').toLowerCase().replace('pw','PW')}</em>`,'club',`data-act="sxFocus" data-k="club" data-n="${i}" aria-label="Club for shot ${i+1}"`)}`:'',ms=t==='putt'&&!last?`, ${sxSlot(on('dist',i+1),!!r.miss,{short:'finished short',left:'went past, left',right:'went past, right',long:'went past'}[r.miss],'finished where',`data-act="sxFocus" data-k="dist" data-n="${i+1}" aria-label="Where putt ${pn} finished"`)}`:'',pc=t==='putt'&&!last&&sxDone(P[i+1])&&r.miss?puttCall({...r,next:P[i+1]}):null;
   if(t==='tee')tx=`Teed off, ${sxSlot(on('dist',0),true,`${r.d} yd`,'',`data-act="sxFocus" data-k="dist" data-n="0" aria-label="Hole length"`)}${cl}.`;
   else if(t==='swing')tx=`${last?'Holed the ':''}${sxOrd(i+1)} from the ${sxSlot(on('lie',i),!!r.lie,lieWord(r),'where',`data-act="sxFocus" data-k="lie" data-n="${i}" aria-label="${sxOrd(i+1)} shot, played from"`)}, ${sxSlot(on('dist',i),r.d>0,`${r.d} yd`,'yards',`data-act="sxFocus" data-k="dist" data-n="${i}" aria-label="${sxOrd(i+1)} shot, yards to the hole"`)}${cl}.`;
-  else tx=`${last?'Holed it':pn===1?'Putted':'Then'} from ${sxSlot(on('dist',i),r.d>0,`${r.d} ft`,'feet',`data-act="sxFocus" data-k="dist" data-n="${i}" aria-label="Putt ${pn} length in feet"`)}${ms}.`;
-  tx=tx.replace(/(<button class="sx-bl[^>]*>(?:(?!<button)[\s\S])*?<\/button>)\.$/,'<span class="sx-nw">$1.</span>');const flg=i===0?f.teeFlag:r.flag;L.push(`<p class="sx-st ${sxDone(r)||t==='tee'?'':'later'} ${fi.i===i?'now':''}"><i class="sx-ld" style="background:${r.lie?LIEC[r.lie]:'transparent'}"></i><span>${tx}${r.intent&&r.intent!=='green'?`<span class="sx-int">${INT_L[r.intent]}</span>`:''}${pc?(puttAsk(r,P[i+1])?`<button class="sx-int pt-tag k-${pc.k} ${on('why',i)?'on':''}" data-act="sxFocus" data-k="why" data-n="${i}" aria-label="What kept putt ${pn} out">${PT_TAG[pc.k]}</button>`:`<span class="sx-int pt-tag k-${pc.k}">${PT_TAG[pc.k]}</span>`):''}${pen(i)?`<span class="sx-pen">+${pen(i)} penalty</span>`:''}</span>${!last&&(sxDone(r)||t==='tee')?`<button class="sx-fl ${flg?'on':''}" data-act="sxFlag" data-n="${i}" aria-pressed="${!!flg}" aria-label="${flg?'Unflag':'Flag'}: didn’t go as planned">${ic('flag',13,2.4)}</button>`:''}${sg!=null&&fi.k==='done'?`<b class="${sxCls(sg)}">${sx2(sg)}</b>`:''}</p>`)});
+  else tx=`${last?'Holed it':pn===1?'Putted':'Then'} from ${sxSlot(pn===1&&on('dist',i),r.d>0,`${r.d} ft`,'feet',`data-act="sxFocus" data-k="dist" data-n="${i}" aria-label="Putt ${pn} length in feet"`)}${ms}.`;
+  tx=tx.replace(/(<button class="sx-bl[^>]*>(?:(?!<button)[\s\S])*?<\/button>)\.$/,'<span class="sx-nw">$1.</span>');const flg=i===0?f.teeFlag:r.flag;L.push(`<p class="sx-st ${sxDone(r)||t==='tee'?'':'later'} ${fi.i===i?'now':''}"><i class="sx-ld" style="background:${r.lie?LIEC[r.lie]:'transparent'}"></i><span>${tx}${r.intent&&r.intent!=='green'?`<span class="sx-int">${INT_L[r.intent]}</span>`:''}${pc?(T&&puttAsk(r,P[i+1])?`<button class="sx-int pt-tag k-${pc.k} ${on('why',i)?'on':''}" data-act="sxFocus" data-k="why" data-n="${i}" aria-label="What kept putt ${pn} out">${PT_TAG[pc.k]}</button>`:`<span class="sx-int pt-tag k-${pc.k}">${PT_TAG[pc.k]}</span>`):''}${pen(i)?`<span class="sx-pen">+${pen(i)} penalty</span>`:''}</span>${!last&&(sxDone(r)||t==='tee')?`<button class="sx-fl ${flg?'on':''}" data-act="sxFlag" data-n="${i}" aria-pressed="${!!flg}" aria-label="${flg?'Unflag':'Flag'}: didn’t go as planned">${ic('flag',13,2.4)}</button>`:''}${sg!=null&&fi.k==='done'?`<b class="${sxCls(sg)}">${sx2(sg)}</b>`:''}</p>`)});
  return L.join('')}
 /* ---------- entry tray v3 (22 Dec 2026): one layout for every step — title, context, an action, then the controls ---------- */
 const SX_FT=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,25,28,30,35,40,45,50,55,60,70,80,90,100];
@@ -266,11 +266,6 @@ function sxVals(t,c,k,cur){if(t==='putt')return SX_FT;if(t==='tee'){const L=[];f
 const sxNear=(L,v)=>L.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,L[0]);
 function sxHead(t,sub,act){return `<div class="sx-h"><div class="sx-ht"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>${act||''}</div>`}
 const sxSkipB=`<button class="sx-ha" data-act="sxSkip">Skip</button>`;
-/* a snapping wheel: the centre item is the choice; tap any item, or Next for the centre one */
-function sxWheel(items,cur,act,unit,goLabel){const sel=items.find(x=>x.v===cur)||items[0];
- return `<div class="sx-wh"><i class="sx-whc" aria-hidden="true"></i><div class="sx-whs" role="listbox" data-act-go="${act}">${items.map(x=>`<button role="option" class="sx-wi ${x.v===sel.v?'mid':''}" data-act="${act}" data-n="${x.v}" aria-selected="${x.v===sel.v}"><b>${x.l}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div></div>
- <button class="sx-go" data-act="${act}" data-n="${sel.v}" data-unit="${unit}">${goLabel||'Next'} · <span>${sel.l}${unit?' '+unit:''}</span></button>`}
-function sxChips(lab,opts,cur,act){return `<div class="sx-row"><span class="sx-rl">${lab}</span><div class="sx-chips">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-act="${act}" data-n="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`}
 const sxCube=(pk,act)=>`<div class="sx-cube"><span>Back</span><div class="sx-cg">${['B','M','F'].map(d=>['L','C','R'].map(x=>`<button data-act="${act}" data-n="${d}${x}" class="${pk&&pk.d===d&&pk.s===x?'on':''}" aria-label="${{F:'Front',M:'Middle',B:'Back'}[d]} ${{L:'left',C:'centre',R:'right'}[x]}">${pk&&pk.d===d&&pk.s===x?ic('flag',16,2.4):'<i></i>'}</button>`).join('')).join('')}</div><span>Front</span></div>`;
 const pinShort=p=>p?({F:'F',M:'M',B:'B'}[p.d])+(p.s==='C'?'':p.s):'';
 /* score and putts: the four likely scores and 1–3 putts up front, everything else behind Other */
@@ -297,22 +292,11 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
    <button class="sx-go solid" data-act="sxNextHole">${last?'See your round':`Next · Hole ${k+2}`}</button>`}
  if(fi.k==='pin'){const pk=f.pin||{};
   return sxHead('Pin position','Tap where the pin was',sxSkipB)+sxCube(f.pin,'sxPin')}
- if(fi.k==='club'){const P0=sxRows(f),pr=sxClubPred(f,fi.i,c,k),cur=sxClubOf(f,fi.i)||pr,p=fi.i===0?{lie:'T',d:f.tee}:P0[fi.i],pd=playsLike(p.d,f.wind,sxWs()),pl=p.lie==='T'&&par>3?`Predicted from your yardages`:`${p.d} yd${pd!==p.d?`, plays ${pd}`:''} · predicted from your yardages`;
-  return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,pl,sxSkipB)+sxWheel(CLUBS.map(x=>({v:x,l:x.replace('-wood','W').replace('-iron','i').replace('Driver','Dr'),s:yardOf(x)+' yd'})),cur,'sxClub','')}
- if(fi.k==='miss'){const r0=sxRows(f)[fi.i];return sxHead(`Where did the ${r0.d} ft putt finish?`,'Tap around the hole',sxSkipB)+`<div class="pt-fin">${[['left','Past','on the left'],['right','Past','on the right'],['short','Short','never reached the hole']].map(([v,l,s])=>`<button class="${v} ${r0.miss===v?'on':''}" data-act="sxMiss" data-n="${v}" aria-pressed="${r0.miss===v}"><b>${l}</b><small>${s}</small></button>`).join('')}<i class="cup" aria-hidden="true"></i></div>`}
- if(fi.k==='why'){const r0=sxRows(f)[fi.i];return sxHead('Good pace. What kept it out?',`Your ${r0.d} ft putt finished a foot past`,sxSkipB)+`<div class="pt-why">${PT_WHY.map(([v,l,s])=>`<button class="${(r0.why==='stroke'?'start':r0.why)===v?'on':''}" data-act="sxWhy" data-n="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}</div><p class="pt-hint">A read or luck miss still counts as a good putt.</p>`}
+ if(fi.k==='club'){const cur=sxClubOf(f,fi.i),pr=sxClubPred(f,fi.i,c,k);return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,`Likely: ${cur&&e2Ca(f,fi.i)?cur:pr}`,cur?'':sxSkipB)+`<div class="sx-g clubs e2-all">${CLUBS.map(x=>`<button data-act="e2Club" data-n="${x}" data-i="${fi.i}" class="${cur===x?'on':x===pr?'sug':''}"><b>${x.replace('-wood','W').replace('-iron','i')}</b></button>`).join('')}</div>`}
+ if(fi.k==='why')return e2Why(f,fi.i);
  const P=sxRows(f),i=fi.i,r=P[i],t=sxType(f,i);
- if(fi.k==='lie'){const pv=P[i-1],same=f.penAt.includes(i-1)&&pv&&sxDone(pv);
-  return sxHead(`Where did the ${i===1?'tee shot':sxOrd(i)+' shot'} finish?`,`Your ${sxOrd(i+1)} shot is played from here`)+`${same?`<button class="sx-wide" data-act="sxSame">↺ Same spot · ${pv.lie==='T'?'tee':lieWord(pv)}, ${pv.d} yd</button>`:''}<div class="sx-g g2 lies">${['F','R','S','X'].map(l=>`<button data-act="sxLie" data-n="${l}" class="${r.lie===l?'on':''}"><i style="background:${LIEC[l]}"></i><b>${LIEN[l]}</b></button>`).join('')}</div>`}
- /* distance */
- const u=t==='putt'?'ft':'yd',pr=sxPredict(f,i,c,k),side=t==='swing'&&'RSX'.includes(r.lie||'-'),L=sxVals(t,c,k),have=i===0?f.tee:r.d,cur=have>0?sxNear(L,have):sxNear(L,pr[2]),ask=t==='swing'&&S.se.cond&&(r.lie==='X'||(r.lie==='S'&&cur>40)||(r.lie==='R'&&cur>180)||(par===5&&i===1)),it=r.intent||(ask?intentGuess(r.lie,cur,i,par):null);
- const pn=P.slice(0,i+1).filter((_,j)=>sxType(f,j)==='putt').length,title=t==='tee'?'Hole length':t==='swing'?'How far to the hole?':pn>1&&sxTour()&&P[i-1].miss?(P[i-1].miss==='short'?'How far short?':'How far past?'):`How long was the ${sxOrd(pn).toLowerCase()} putt?`,sub=t==='tee'?'From your tee':t==='swing'?`${sxOrd(i+1)} shot, from the ${lieWord(r)}`:pn>1&&sxTour()&&P[i-1].miss?`What the ${P[i-1].d} ft putt left, in feet`:'In feet, roughly is fine';
- const kb=`<button class="sx-ha" data-act="sxKp">${e.kp?'Wheel':'Type'}</button>`;
- if(e.kp)return sxHead(title,sub,kb)+`<div class="sx-typed"><b>${e.buf||'–'}</b> ${u}</div><div class="sx-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="sxKey" data-n="${n}">${n}</button>`).join('')}<button data-act="sxKey" data-n="del" aria-label="Delete">⌫</button><button data-act="sxKey" data-n="0">0</button><button data-act="sxKey" data-n="ok" class="go">${e.buf?'OK':'Next'}</button></div>`;
- return sxHead(title,sub,kb)
-  +(side?sxChips(i===1?'Tee shot missed the fairway':'Missed the green',(i>1?[['L','Left'],['R','Right'],['SH','Short'],['LG','Long']]:[['L','Left'],['R','Right']]),r.side,'sxSide'):'')
-  +(ask?sxChips('Playing for',[['green','Green'],['lay','Layup'],['rec','Recovery']],it,'sxInt'):'')
-  +sxWheel(L.map(v=>({v,l:String(v)})),cur,'sxPick',u)}
+ if(fi.k==='lie')return e2Land(f,c,k,i);
+ return t!=='putt'?e2Yards(f,c,k,i):i===sxSw(f)?e2Drop(f,c,k,i):e2Ladder(f,i)}
 /* Advanced: score and putts for every hole first, on a keypad that moves on by itself; then the shots */
 const SC_N={'-3':'Albatross','-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey',2:'Double',3:'Triple'};
 function scF(e,k){const x=e.holes[k];if(!x.f)x.f={score:e.c.p[k],putts:2,pens:0,penAt:[],tee:e.c.y[k],rows:[],ok:false,_new:true};return x.f}
@@ -354,7 +338,7 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   return `<div class="sx-wrap">${SB()}${H1(done.length?`Thru ${done.length} · ${tp>0?'+':''}${tp||'E'}`:esc(c.n),`<button class="btn line sm" style="background:var(--paper)" data-act="sxFinish">Finish</button>`)}
   <div class="sx-top"><div class="sx-board"><button class="sx-hno" data-go="g.seCard" aria-label="Hole ${k+1}. Open your card"><small>Hole</small><b class="disp">${k+1}</b></button><div class="sx-stat"><small>Par</small><b class="disp">${c.p[k]}</b></div><div class="sx-stat"><small>Yards</small><b class="disp">${c.y[k]}</b></div><div class="sx-stat"><small>SI</small><b class="disp">${c.si[k]}</b></div><div class="sx-arr"><button data-act="sxHole" data-n="${k-1}" ${k===0?'disabled':''} aria-label="Previous hole">‹</button><button data-act="sxHole" data-n="${k+1}" ${k===c.p.length-1?'disabled':''} aria-label="Next hole">›</button></div></div>
   ${sxTrack(f,c,k,fi)}</div><div class="sx-story">${sxStory(f,c,k,fi,sgs)}</div><div class="sx-tray ${fi.k} ${(()=>{const key=k+fi.k+(fi.i==null?'':fi.i);const n=e.lastKey!==key;e.lastKey=key;return n?'enter':''})()}">${sxTray(f,c,k,fi)}</div></div>`},
- mount(a,L){L.el.querySelectorAll('.sx-whs').forEach(w=>{const items=[...w.querySelectorAll('.sx-wi')],go=L.el.querySelector('.sx-go[data-act="'+w.dataset.actGo+'"]'),mid=w.querySelector('.mid');
+ mount(a,L){e2Mount(a,L);L.el.querySelectorAll('.sx-whs').forEach(w=>{const items=[...w.querySelectorAll('.sx-wi')],go=L.el.querySelector('.sx-go[data-act="'+w.dataset.actGo+'"]'),mid=w.querySelector('.mid');
    const centre=b=>b.offsetLeft-(w.clientWidth-b.offsetWidth)/2;if(mid)w.scrollLeft=centre(mid);let t;
    const pick=()=>{const cx=w.scrollLeft+w.clientWidth/2;let best=items[0],bd=1e9;items.forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-cx);if(d<bd){bd=d;best=b}});items.forEach(b=>{b.classList.toggle('mid',b===best);b.setAttribute('aria-selected',b===best)});if(go){go.dataset.n=best.dataset.n;const sp=go.querySelector('span');if(sp)sp.textContent=best.querySelector('b').textContent+(go.dataset.unit?' '+go.dataset.unit:'')}};
    w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(pick,70)},{passive:true})});
@@ -363,9 +347,9 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   if(on){const p=on.closest('p'),y=p.offsetTop-st.offsetTop,want=Math.max(0,y-st.clientHeight*.42);if(Math.abs(want-st.scrollTop)>8){if(L.sk===key)st.scrollTop=want;else st.scrollTo({top:want,behavior:'smooth'});L.sy=want}}
   else if(S.se&&S.se.fi&&S.se.fi.k==='done')st.scrollTo({top:st.scrollHeight,behavior:'smooth'});L.sk=key}});
 function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
-function sxStart(c,edit){const holes=c.p.map(()=>({f:null}));if(edit){edit.holes.forEach((h,i)=>{const P=h.pos;holes[i].f={score:h.s,putts:P.filter(x=>x.lie==='G').length,pens:P.reduce((t,x)=>t+(x.pen||0),0),tee:P[0].d,teeClub:P[0].club||null,teeFlag:!!P[0].flag,pin:h.pin!==undefined?h.pin:(edit.cond?null:undefined),wind:h.wind||(edit.cond?'calm':undefined),ws:h.ws,ok:true,penAt:P.map((x,j)=>x.pen?j:-1).filter(j=>j>=0),rows:P.slice(1).map(x=>({lie:x.lie,d:x.d,side:x.side||null,club:x.club||null,miss:x.miss||null,why:x.why||null,intent:x.intent,flag:x.flag}))}})}
+function sxStart(c,edit){const holes=c.p.map(()=>({f:null}));if(edit){edit.holes.forEach((h,i)=>{const P=h.pos;holes[i].f={score:h.s,putts:P.filter(x=>x.lie==='G').length,pens:P.reduce((t,x)=>t+(x.pen||0),0),tee:P[0].d,teeClub:P[0].club||null,teeCa:!!P[0].ca,teeInt:P[0].intent,teeFlag:!!P[0].flag,pin:h.pin!==undefined?h.pin:(edit.cond?null:undefined),wind:h.wind||(edit.cond?'calm':undefined),ws:h.ws,ok:true,penAt:P.map((x,j)=>x.pen?j:-1).filter(j=>j>=0),rows:P.slice(1).map(x=>({lie:x.lie,d:x.d,side:x.side||null,club:x.club||null,ca:x.ca,an:x.an,miss:x.miss||null,why:x.why||null,intent:x.intent,flag:x.flag}))}})}
  S.se={c,h:0,holes,fi:null,buf:'',more:false,skip:{},cond:edit?!!edit.cond:S.arMode==='adv',kp:false,detail:edit?(edit.detail||'sbs'):(S.arMode==='adv'?'tour':'sbs'),edit:edit?edit.id:null,d:edit?edit.d:iso(NOW),phase:!edit&&S.arMode==='adv'?'card':null,cf:{h:0,k:'s'}}}
-function sxSetHole(a,i){const e=S.se;e.h=i;e.buf='';e.more=false;const f=e.holes[i].f;e.fi=sxNext(f);if(e.fi.k==='done'&&!sxHoled(f))e.fi={k:'putts'};const L=a.stack.find(l=>l.id==='g.se');if(L)L.sy=0;seRedraw(a)}
+function sxSetHole(a,i){const e=S.se;e.h=i;e.buf='';e.kp=false;e.dr=e.hd=null;e.more=false;const f=e.holes[i].f;e.fi=sxNext(f);if(e.fi.k==='done'&&!sxHoled(f))e.fi={k:'putts'};const L=a.stack.find(l=>l.id==='g.se');if(L)L.sy=0;seRedraw(a)}
 function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x.f))return null;const h=sxHoleFromPos(sxPos(x.f),c.p[i]);if(x.f.pin)h.pin=x.f.pin;return h}).filter(Boolean);if(!hs.length){a.toast('Fill in at least one hole');return}
  let r;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active';
  commit(()=>{if(e.edit){r=findR(e.edit).r;r.holes=hs;r.detail=e.detail;r.cond=e.cond;if(e.ctx)r.ctx=e.ctx;if(e.d)r.d=e.d}else{r={id:nid('rd'),course:c.n,d:e.d,sbs:true,detail:e.detail,cond:e.cond,ctx:e.ctx||{type:'prac'},holes:hs};rds('sk').push(r)}S.se=null},
@@ -374,8 +358,8 @@ function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x.f))re
  a.replace('round',{id:r.id,sid:'sk'});a.toast(e.edit?'Round updated':'Round saved')}
 const sxAct=fn=>(a,_,L,t)=>{if(!S.se)return;fn(a,t.dataset,S.se);seRedraw(a)};
 Object.assign(ACT,{
- sxFocus:sxAct((a,d,e)=>{const f=sxF();if(!f&&d.k!=='score')return;e.fi={k:d.k,i:d.n!=null?+d.n:undefined};e.buf=''}),
- sxEdit:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;e.fi={k:sxType(f,i)==='swing'?'lie':'dist',i};e.buf=''}),
+ sxFocus:sxAct((a,d,e)=>{const f=sxF();if(!f&&d.k!=='score')return;e.fi={k:d.k,i:d.n!=null?+d.n:undefined};e.buf='';e.kp=false;e.dr=e.hd=null}),
+ sxEdit:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;e.fi={k:sxType(f,i)==='swing'?'lie':'dist',i};e.buf='';e.kp=false;e.dr=e.hd=null}),
  sxScore:sxAct((a,d,e)=>{e.more=false;const c=e.c,k=e.h,x=e.holes[k];if(!x.f)x.f={score:+d.n,putts:2,pens:0,penAt:[],tee:c.y[k],rows:[],ok:false};const f=x.f;f.score=+d.n;e.more=false;if(sxSw(f)<1){f.pens=0;f.putts=Math.max(0,f.score-1)}sxRebuild(f);e.fi=f.ok?sxNext(f):{k:'putts'}}),
  sxMore:sxAct((a,d,e)=>{e.more=!e.more}),
  sxPMore:sxAct((a,d,e)=>{e.pmore=!e.pmore}),
@@ -383,18 +367,12 @@ Object.assign(ACT,{
  sxPenGo:sxAct((a,d,e)=>{e.fi={k:'pens'}}),
  sxPens:sxAct((a,d,e)=>{const f=sxF();f.pens=+d.n;sxRebuild(f);e.fi=f.pens?{k:'penat'}:{k:'putts'}}),
  sxPenAt:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;if(!f.penAt.includes(i)){f.penAt.push(i);if(f.penAt.length>f.pens)f.penAt.shift()}e.fi=f.penAt.length>=f.pens?{k:'putts'}:{k:'penat'}}),
- sxLie:sxAct((a,d,e)=>{const r=sxRows(sxF())[e.fi.i];r.lie=d.n;if(!'RSX'.includes(d.n))r.side=null;e.fi={k:'dist',i:e.fi.i}}),
- sxClub:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i;if(i===0)f.teeClub=d.n;else f.rows[i-1].club=d.n;e.fi=sxNext(f,{k:'club',i})}),
- sxMiss:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.miss=d.n;r.why=null;e.fi=sxNext(f,{k:'miss',i})}),
- sxWhy:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.why=d.n;e.fi=sxNext(f,{k:'why',i})}),
  sxSkip:sxAct((a,d,e)=>{const f=sxF();if(e.fi.k==='pin'){f.pin=null;e.fi=sxNext(f,{k:'pin'});return}e.skip=e.skip||{};e.skip[e.h+'|'+e.fi.k+e.fi.i]=1;e.fi=sxNext(f,e.fi)}),
  sxPin:sxAct((a,d,e)=>{const f=sxF();f.pin={d:d.n[0],s:d.n[1]};e.fi=sxNext(f,{k:'pin'})}),
 
  sxWindS:sxAct((a,d,e)=>{sxF().ws=+d.n}),
- sxInt:sxAct((a,d,e)=>{const r=sxRows(sxF())[e.fi.i];r.intent=d.n}),
  sxFlag:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;if(i===0)f.teeFlag=!f.teeFlag;else f.rows[i-1].flag=!f.rows[i-1].flag}),
  sxKp:sxAct((a,d,e)=>{e.kp=!e.kp;e.buf=''}),
- sxSide:sxAct((a,d,e)=>{const r=sxRows(sxF())[e.fi.i];r.side=r.side===d.n?null:d.n}),
  sxSame:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,pv=sxRows(f)[i-1];Object.assign(f.rows[i-1],{lie:pv.lie,d:pv.d,side:pv.side||null});e.fi=sxNext(f,{k:'dist',i})}),
  sxPick:(a,_,L,t)=>{if(!S.se)return;S.se.buf=t.dataset.n;sxKey(a,'ok')},
  sxKey:(a,_,L,t)=>sxKey(a,t.dataset.n),
@@ -410,10 +388,10 @@ Object.assign(ACT,{
   const step=()=>{if(S.se!==e||e.h!==k)return;if(i>=pos.length){e.fi={k:'done'};seRedraw(a);return}const p=pos[i];f.rows[i-1]={lie:p.lie,d:p.d,side:p.side||null};e.fi=sxNext(f,{k:'dist',i});seRedraw(a);i++;setTimeout(step,520)};setTimeout(step,600)}
 });
 function sxKey(a,k){const e=S.se;if(!e)return;const f=sxF(),fi=e.fi;if(!f||fi.i==null)return;const r=sxRows(f)[fi.i];
- if(/^\d$/.test(k)){if(e.buf.length<3)e.buf=(e.buf==='0'?'':e.buf)+k;return seRedraw(a)}
+ if(/^\d$/.test(k)){if(e.buf.length<3)e.buf=(e.buf==='0'?'':e.buf)+k;if(e.buf.length<3||fi.i===0||sxType(f,fi.i)==='putt')return seRedraw(a);k='ok'}
  if(k==='del'){e.buf=e.buf.slice(0,-1);return seRedraw(a)}
  const v=parseInt(e.buf,10);if(!(v>0)){if(r.d>0){e.fi=sxNext(f,fi);return seRedraw(a)}return a.toast(sxType(f,fi.i)==='putt'?'Tap or type the feet':'Tap or type the yards')}
- if(fi.i===0)f.tee=v;else r.d=v;e.buf='';e.kp=false;e.fi=sxNext(f,fi);seRedraw(a)}
+ if(fi.i===0)f.tee=v;else if(sxType(f,fi.i)==='putt'&&fi.i>sxSw(f))e2Set(f,fi.i,e.ld||'p',v);else{r.d=v;if(sxType(f,fi.i)==='putt'){r.an=undefined;e2First(f,fi.i)}}e.dr=e.hd=null;e.buf='';e.kp=false;e.fi=sxNext(f,fi);seRedraw(a)}
 def('g.seCard',{lvl:'sheet',short:true,code:'NG24',name:'Your card',render(){const e=S.se;if(!e)return SHEET('Your card','');const c=e.c;
  return SHEET('Your card',`<div class="sx-card">${c.p.map((p,i)=>{const f=e.holes[i].f,s=sxHoled(f)?f.score:null,d=s!=null?s-p:null;return `<button data-act="sxGoH" data-arg="${i}" class="${i===e.h?'cur':''} ${d!=null&&d<0?'bd':d!=null&&d>1?'db':''}"><small>${i+1}</small><b>${s!=null?s:'·'}</b><small>par ${p}</small></button>`}).join('')}</div><p class="t3" style="margin:12px 4px 0;text-align:center">Tap a hole to go to it</p>`)}});
 /* round details are asked last, when the round is saved */

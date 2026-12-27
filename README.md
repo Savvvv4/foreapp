@@ -43,6 +43,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Analysis:** round debrief; Why shots were lost on the tab; Clubs against your yardages.
   - **Putting, saving par and links (27 Dec 2026, `v2/src/putt.js`):**
     - **Logging a missed putt (Advanced):** tap where it finished (past on the left, past on the right, or short), then how far it left. Short, or 2 ft or more past, is speed. Within a foot past is line, and one tap says start line, read or luck. From 20 ft, finishing within 10% of the length is a good putt.
+    - **Entry v4 (28 Dec 2026, `v2/src/entry2.js`):** one question per shot, "Where did it finish?", answered on a picture. Tee shots and layups: drop the ball on the hole (lie, side and yards in one drag). Missed greens: side, then lie, then yards. Green found: drop the ball around the pin (putt length and side of the pin). Missed putts: the pace ladder (short or past, and the leave, in one tap). The likely club is marked and kept if untouched (`ca`), and the yardage check ignores assumed clubs. A penalty is one tap on its own shot.
     - **Putting page:** a one-sentence diagnosis by length, good putts, same miss or scattered, holing putts (3–20 ft), long putts, stress left behind, why you three-putt, finding the pace.
     - **Approach:** what you leave, and by lie. **Greenside and round report:** saving par. **Scoring:** what causes big scores.
     - **What goes together:** links across the filtered rounds, with the ones checked and not found.

@@ -203,7 +203,7 @@ class App{
  layerOf(node){const el=node.closest('.layer');return this.stack.find(l=>l.el===el)}
  onClick(e){
   const t=e.target.closest('[data-go],[data-act],[data-back],[data-close],[data-tab],[data-set]');
-  if(!t){flashReveal(this.el);return}
+  if(!t){if(e.target.closest('[data-noswipe],.sx-tray'))return;flashReveal(this.el);return}
   const L=this.layerOf(t);
   if(t.dataset.set!==undefined){const [k,v]=t.dataset.set.split('=');L.f[k]=v==='true'?true:v==='false'?false:(v!==''&&!isNaN(v)&&!/^0\d/.test(v)?+v:v);this.paint(L);return}
   if(t.dataset.back!==undefined||t.dataset.close!==undefined){this.back();return}
