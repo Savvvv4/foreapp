@@ -68,13 +68,13 @@ function statCells(cells,bk){const odd=cells.length%2===1;
  return `<div class="pf-cells v2">${cells.map(([v,l,id,raw,meta,t,cnt,min,unit],i)=>{let tn=t||'',m=meta||'';const thin=cnt!=null&&min&&cnt<min;
   if(id&&REF[id]){const x=raw!=null?raw:numOf(v),ref=REF[id][0][Math.max(0,BK_ORDER.indexOf(bk))];tn=T3(tone(id,x,bk));
    if(!meta&&x!=null){const gap=x-ref;m=`${BSHORT[bk]} ${refFmt(id,ref)}<em class="t-${tn}">${Math.abs(gap)<(REFU[id]?.5:.05)?'level':refFmt(id,gap,true)+(REFU[id]==='%'?(Math.round(Math.abs(gap))===1?' pt':' pts'):'')}</em>`}}
-  if(thin){tn='';m=cnt?`Early sign · ${cnt} ${unit||''}`:'Not enough yet'}
+  if(thin){tn='';m=cnt?`Early sign · ${cnt} ${cnt===1?(unit||'').replace(/s$/,''):unit||''}`:'Not enough yet'}
   return `<div class="pf-st ${odd&&i===0?'wide':''} ${tn?'t-'+tn:''} ${thin?'thin':''}"><span class="l">${l}</span><b>${v}</b>${m?`<span class="m">${m}</span>`:''}<i></i></div>`}).join('')}</div>`}
 /* am I getting better? the last N rounds against the N before (N up to 10, at least 3 each side) */
 function trendCalc(vals,hi=true){const v=vals.filter(x=>x!=null&&!isNaN(x)),N=Math.min(10,Math.floor(v.length/2));if(N<3)return null;const m=a=>a.reduce((t,x)=>t+x,0)/a.length,last=m(v.slice(-N)),prev=m(v.slice(-2*N,-N)),raw=last-prev;return {raw,d:hi?raw:-raw,N,last,prev}}
 const trendCls=t=>!t?'':t.d>=.1?'up':t.d<=-.1?'down':'flat';
 function trendTag(t,dp=1){if(!t)return '';const c=trendCls(t);return `<span class="pf-tr ${c}" title="vs your previous ${t.N} rounds">${c==='flat'?'≈':c==='up'?'▲':'▼'}${c==='flat'?'':' '+Math.abs(t.raw).toFixed(dp)}</span>`}
-function trendLine(t,fmt,dp=1){if(!t)return '';const c=trendCls(t);return `<p class="ar-trend ${c}"><b>${c==='flat'?'≈ About the same':(c==='up'?'▲ ':'▼ ')+Math.abs(t.raw).toFixed(dp)+(c==='up'?' better':' worse')}</b> than your previous ${t.N} rounds <span>${fmt(t.prev)} → ${fmt(t.last)}</span></p>`}
+function trendLine(t,fmt,dp=1){if(!t)return '';const c=trendCls(t);return `<p class="ar-trend ${c}"><b>${c==='flat'?'≈ About the same':(c==='up'?'▲ ':'▼ ')+Math.abs(t.raw).toFixed(dp)+(c==='up'?' better':' worse')}</b> ${c==='flat'?'as':'than'} your previous ${t.N} rounds <span>${fmt(t.prev)} → ${fmt(t.last)}</span></p>`}
 let PF_TR={};
 function pfCard(title,sg,bk,cells,more,go,extra=''){
  return `<div class="card pf-acard"><button class="pf-ach" ${go} aria-label="${more}"><span class="t1">${title}</span>${trendTag(PF_TR[title])}${sg==null?'':`<b class="pf-sgv t-${T3(sgTone(sg))}">${sg1(sg)}</b>`}<span class="pf-chv">${CHEV}</span></button>
@@ -96,8 +96,8 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
   pfCard('Off the tee',g&&g.ott,bk,[[pc(sum('fwH'),sum('fwN')),'Fairways hit','fw',null,null,null,sum('fwN'),28,'tee shots'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive','drive',null,null,null,dd.length,20,'drives']],'Tee shot stats',goA('sg',{id:'ott',sid}),debtLine('ott',DB,g.ott)),
   pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir',null,null,null,H.length,36,'holes'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity','prox',null,null,null,on.length,15,'greens']],'Approach stats',goA('sg',{id:'app',sid}),debtLine('app',DB,g.app)),
   pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr',null,null,null,sum('miss'),15,'chances'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand',null,null,null,sand.length,10,'bunker shots']],'Greenside stats',goA('sg',{id:'arg',sid}),debtLine('arg',DB,g.arg)),
-  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}))];
- return `${resume}${sgfBar(a)}${trKey?`<p class="pf-trk">▲▼ Your last ${trKey.N} shot-by-shot rounds against the ${trKey.N} before.</p>`:''}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfMoreList(a,R,D,sid)}`}
+  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}),puttTabLine(D))];
+ return `${resume}${sgfBar(a)}${trKey?`<p class="pf-trk">▲▼ Your last ${trKey.N} shot-by-shot rounds against the ${trKey.N} before.</p>`:''}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfLinkCard(a,R,sid)}${pfMoreList(a,R,D,sid)}`}
 /* rounds and clubs as two plain rows */
 function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),sh=D.n?D.shots.filter(s=>s.club&&s.lie!=='G'):[];
  return `<div class="card tight pf-rows">${row(`<span class="ico g">${ic('flag',18,2)}</span>`,`All ${R.length} rounds`,`Best ${Math.min(...sc)} · worst ${Math.max(...sc)}`,CHEV,goA('game',{sid,seg:'rounds'}))}${sh.length?row(`<span class="ico">${ic('sliders',18,2)}</span>`,'Clubs',`Every club against your yardages`,CHEV,goA('clubs',{sid})):''}</div>`}

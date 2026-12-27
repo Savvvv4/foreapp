@@ -1831,6 +1831,49 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pf-tr.up{color:#0f6e56}.pf-tr.down{color:var(--orange-deep)}
 .pf-trk{margin:-4px 4px 12px;font-size:12px;color:var(--muted)}
 .ar-trend{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.4}.ar-trend b{color:var(--ink)}.ar-trend.up b{color:#0f6e56}.ar-trend.down b{color:var(--orange-deep)}.ar-trend span{white-space:nowrap}
+
+/* putting diagnosis, good putts, saving par, links (27 Dec 2026) */
+.pt-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pt-strip{display:grid;gap:0;margin:14px 0 0}
+.pt-strip>div{display:flex;flex-direction:column;align-items:center}
+.pt-strip span{display:flex;flex-direction:column;align-items:center;width:100%;gap:3px}
+.pt-strip .u{height:52px;justify-content:flex-end;border-bottom:1px solid var(--line)}.pt-strip .d{height:52px;justify-content:flex-start}
+.pt-strip i{display:block;width:70%;max-width:28px;flex:none;border-radius:4px 4px 0 0;background:#1d9e75}.pt-strip .d i{border-radius:0 0 4px 4px;background:var(--sand)}
+.pt-strip b{font-size:11.5px;font-weight:700;line-height:1.1;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-strip em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pt-strip .on .d i{background:var(--orange)}.pt-strip .on b{color:var(--orange-deep);font-weight:800}.pt-strip .on em{color:var(--ink);font-weight:800}
+.pt-strip .thin i{opacity:.4}
+.pt-cap{margin:4px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
+.pt-sg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--sep);font-size:13px;color:var(--muted)}.pt-sg b{font-size:26px;line-height:1}
+.pt-v{margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
+.pt-gh{display:flex;align-items:center;gap:12px}.pt-gh b{flex:none;font-size:40px;line-height:1}.pt-gh span{font-size:13px;line-height:1.35;color:var(--muted)}
+.pt-bar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 6px}.pt-bar i{min-width:3px}
+.pt-bar .h,.pt-r i.h{background:#0f6e56}.pt-bar .l,.pt-r i.l{background:#3fae8a}.pt-bar .k,.pt-r i.k{background:#a5d9c5}.pt-bar .s,.pt-r i.s{background:var(--orange)}.pt-bar .t,.pt-r i.t{background:#f3bd8c}
+.pt-r{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}.pt-r>i{width:10px;height:10px;border-radius:3px;flex:none}.pt-r b{font-weight:700;font-variant-numeric:tabular-nums}.pt-r small{display:block;font-size:12px;color:var(--muted)}
+.pt-div{margin-top:6px;padding-top:10px;border-top:1px solid var(--sep);font-size:12px;font-weight:700;color:var(--muted)}
+.pt-fin{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pt-fin button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:68px;border-radius:16px;background:var(--fill);transition:transform .12s var(--ios),background .18s}
+.pt-fin .short{grid-column:1/-1;padding-top:12px}.pt-fin b{font-size:16px;font-weight:800}.pt-fin small{font-size:12.5px;color:var(--muted)}
+.pt-fin button:active{transform:scale(.97)}.pt-fin .on{background:var(--ink);color:#fff}.pt-fin .on small{color:#ffffffb8}
+.pt-fin .cup{position:absolute;left:50%;top:71px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px var(--paper);pointer-events:none}
+.pt-why{display:flex;flex-direction:column;gap:6px}.pt-why button{display:flex;flex-direction:column;gap:1px;min-height:56px;justify-content:center;padding:8px 14px;border-radius:14px;background:var(--fill);text-align:left;transition:transform .12s var(--ios),background .18s}
+.pt-why b{font-size:15.5px;font-weight:800}.pt-why span{font-size:13px;color:var(--muted)}.pt-why button:active{transform:scale(.98)}.pt-why .on{background:var(--ink);color:#fff}.pt-why .on span{color:#ffffffb8}
+.pt-hint{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
+.sv-g{display:grid;align-items:center;row-gap:0}
+.sv-l{display:flex;justify-content:space-between;gap:6px;padding-right:12px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.sv-l b{color:var(--ink);font-weight:800}
+.sv-h{height:40px;font-size:13px;font-weight:700;text-align:center;border-radius:10px;color:var(--ink);font-variant-numeric:tabular-nums}.sv-h.sel{background:var(--ink);color:#fff}
+.sv-c{position:relative;height:34px;display:flex;align-items:center;justify-content:center}.sv-c i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.sv-c.on i{background:var(--muted2);box-shadow:none}.sv-c.win i{width:16px;height:16px;background:#1d9e75}
+.sv-c.dn:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:34px;margin-left:-1px;background:var(--muted2);opacity:.55}
+.sv-w{display:flex;flex-direction:column;gap:12px}.sv-a{display:grid;grid-template-columns:1fr auto 38px;gap:4px 6px;align-items:baseline}.sv-a span{font-size:13px;font-weight:600;color:var(--muted)}.sv-a b{font-size:22px;line-height:1}.sv-a small{font-size:12px;color:var(--muted);text-align:right}
+.sv-a i{grid-column:1/-1;grid-row:2;height:10px;border-radius:5px;background:var(--sand)}.sv-a i.m{background:var(--muted2)}.sv-a i.w{background:#1d9e75}
+.lk-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.lk-h>b{font-size:16px;font-weight:700;line-height:1.3}
+.lk-r{display:grid;grid-template-columns:128px 1fr 40px;gap:10px;align-items:center;padding:6px 0;font-size:13.5px;font-weight:600}.lk-r small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.lk-r i{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.lk-r u{display:block;height:100%;border-radius:5px;background:var(--muted2)}.lk-r.on u{background:var(--orange)}.lk-r b{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.lk-n{margin:0;padding:0;list-style:none}.lk-n li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--sep);font-size:13.5px}.lk-n li:first-child{border-top:0;padding-top:0}.lk-n span{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.sx-int.pt-tag{background:#1d9e7521;color:#0f6e56}.sx-int.pt-tag.k-speed,.sx-int.pt-tag.k-start{background:var(--accent-soft);color:var(--orange-text)}.sx-int.pt-tag.k-line{background:var(--fill);color:var(--muted)}
+.ar-bl>.big{font:inherit}.ar-bl>.big span{font-weight:700}
+.ar-rd.big{font:inherit}.ar-find .in-conf.c{color:#fff}.ar-find .in-conf.l{color:var(--orange-text)}.ar-find .in-conf{font-size:10.5px}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -1842,7 +1885,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </div></div>
 <script>{
 /* strokes gained filters apply only to the golfer's Strokes gained tab and the pages it opens */
-let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring','g.tiger5']);
+let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring','g.tiger5','g.links']);
 const sgfOn=(a,L)=>a.role==='golfer'&&SGF_SCREENS.has(L.id)&&!(L.id==='g.perf'&&L.f&&L.f.seg&&L.f.seg!=='rounds');
 /* ================= CORE ================= */
 const IC = {
@@ -3761,7 +3804,7 @@ const LIEN={T:'Tee',F:'Fairway',R:'Rough',S:'Sand',X:'Trees',G:'Green'};
 const sideW=s=>s==='L'?'left':s==='R'?'right':s==='SH'?'short':s==='LG'?'long':'';
 const lieWord=r=>r.lie==='F'?'fairway':r.lie==='R'?(r.side==='L'||r.side==='R'?sideW(r.side)+' rough':r.side?'rough, '+sideW(r.side):'rough'):r.lie==='S'?(r.side==='L'||r.side==='R'?sideW(r.side)+' bunker':r.side?'bunker, '+sideW(r.side):'bunker'):r.lie==='X'?(r.side?'trees, '+sideW(r.side):'trees'):r.lie==='T'?'tee':'green';
 const isSbs=r=>!!(r&&r.sbs);
-const BAND={app:[[30,100,'30–100 yd'],[100,150,'100–150 yd'],[150,200,'150–200 yd'],[200,999,'200 yd +']],putt:[[0,5,'Up to 5 ft'],[5,15,'6–15 ft'],[15,30,'16–30 ft'],[30,999,'Over 30 ft']]};
+const BAND={app:[[30,100,'30–100 yd'],[100,150,'100–150 yd'],[150,200,'150–200 yd'],[200,999,'200 yd +']],putt:[[0,2,'Up to 2 ft'],[2,6,'3–6 ft'],[6,10,'7–10 ft'],[10,15,'11–15 ft'],[15,20,'16–20 ft'],[20,30,'21–30 ft'],[30,40,'31–40 ft'],[40,50,'41–50 ft'],[50,999,'Over 50 ft']]};
 
 /* simulator: sample rounds and the "Say it" demo */
 function sxRng(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3797,7 +3840,7 @@ function seasonP(d,i){const after=d>'2026-11-21',t=i/15;return {dr:258+t*6,gk:GK
 const CLUBS=['Driver','3-wood','5-wood','2-iron','4-iron','5-iron','6-iron','7-iron','8-iron','9-iron','PW','50°','54°','58°'];
 const CLUB_YD=[290,255,235,225,212,200,188,176,163,150,137,120,102,85];
 function clubFor(p,i,par){const d=p.d;if(i===0&&par>3)return d>=400?'Driver':(d*7)%3?'Driver':'3-wood';if(p.lie==='S'&&d<=40)return '58°';if(d<=60)return d<=30&&p.lie!=='R'&&(d%3)?'54°':'58°';let b=0,bd=1e9;CLUB_YD.forEach((y,j)=>{const t=Math.abs(y-(d+(p.lie==='R'?8:p.lie==='S'?10:0)));if(t<bd&&j>0){bd=t;b=j}});return CLUBS[b]}
-function tourTag(r,seed){r.detail='tour';r.holes.forEach((h,k)=>h.pos.forEach((p,i)=>{if(p.lie==='G'){if(i<h.pos.length-1){const q=(seed*31+k*17+i*7)%20;p.miss=q<8?'short':q<11?'long':q<16?'right':'left'}}else p.club=clubFor(p,i,h.p)}))}
+function tourTag(r,seed){r.detail='tour';r.holes.forEach((h,k)=>h.pos.forEach((p,i)=>{if(p.lie!=='G')p.club=clubFor(p,i,h.p)}));puttSample(r,seed)}
 /* pressure shows up where it does for most elite players: the first tee and the closing holes of an event, most in a final round */
 function simCtx(seed,c,P,d,ctx){const r=sxRng(seed),comp=ctx.type==='tour'||ctx.type==='qual',fin=comp&&ctx.rd===ctx.of;
  return {id:nid('rd'),course:c.n,d,sbs:true,ctx:{...ctx},holes:c.p.map((p,i)=>{let Q=P;if(comp&&(i===0||i>=15))Q={...P,pk:P.pk*(fin?.62:.8),gk:P.gk*(fin?.8:.9),dr:P.dr-5};if(ctx.wind==='windy')Q={...Q,gk:Q.gk*.88,dr:Q.dr-6};else if(ctx.wind==='breezy')Q={...Q,gk:Q.gk*.95};return sxHoleFromPos(sxSimHole(r,c.y[i],p,Q),p)})}}
@@ -3916,7 +3959,7 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
 def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo.',
  render(a,p,f){if(S.arMode==='tour'||(S.arMode==='sbs'&&S.arClubs&&S.arCond!==false&&S.arModeV!==2))S.arMode='adv';S.arModeV=2;const m=S.arMode||'adv';rds('sk');
   /* three ways to log a round, from a quick scorecard to everything */
-  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. No strokes gained.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and what you were playing for. Unlocks Clubs, yardages and the full round debrief.']];
+  const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. No strokes gained.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and where missed putts finished. Unlocks Clubs, good putts and the full round debrief.']];
   return SHEET('Add a round',`<div class="ar-modes" role="radiogroup" aria-label="How much to log">${MODES.map(([k,t,tm,d])=>`<button role="radio" aria-checked="${m===k}" class="ar-mode ${m===k?'on':''}" data-act="arMode" data-arg="${k}"><span class="ar-mr"><i></i></span><span class="grow"><span class="ar-mt"><b>${t}</b><em>${tm}</em></span><span class="ar-md">${d}</span></span></button>`).join('')}</div>
  <div class="lbl" style="margin-top:4px">Where did you play?</div><div class="card tight">${COURSES.map((c,i)=>row(`<span class="ico g">${ic('flag',18,2)}</span>`,esc(c.n),`Par ${c.p.reduce((x,y)=>x+y,0)} · ${c.y.reduce((x,y)=>x+y,0).toLocaleString('en-IN')} yd`,CHEV,`data-act="arGo" data-arg="${i}"`)).join('')}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Can’t find your course?','Add it from a photo of the scorecard',CHEV,'data-go="g.addCourse"')}</div>`)}});
 ACT.arMode=(a,m)=>{S.arMode=m;a.refresh()};
@@ -3942,18 +3985,18 @@ const sxDone=r=>!!(r.lie&&r.d>0);
 function sxRebuild(f){const sw=sxSw(f),old=f.rows||[],oS=old.filter(r=>r.lie!=='G'),oP=old.filter(r=>r.lie==='G'),rows=[];
  for(let i=0;i<sw-1;i++)rows.push(oS[i]?{...oS[i]}:{lie:null,d:null,side:null});for(let i=0;i<f.putts;i++)rows.push(oP[i]?{...oP[i]}:{lie:'G',d:null,side:null});
  f.rows=rows;f.penAt=(f.penAt||[]).filter(i=>i<sw).slice(0,f.pens);for(let c=0;f.penAt.length<f.pens&&c<sw;c++)if(!f.penAt.includes(c))f.penAt.push(c)}
-const sxPos=f=>sxRows(f).map((r,i)=>{const p={lie:r.lie||'F',d:r.d||0,pen:f.penAt.filter(x=>x===i).length};if(r.side)p.side=r.side;const cl=i===0?f.teeClub:r.club;if(cl)p.club=cl;if(r.miss)p.miss=r.miss;if(r.intent)p.intent=r.intent;if(r.why)p.why=r.why;if(i===0?f.teeFlag:r.flag)p.flag=true;return p});
+const sxPos=f=>sxRows(f).map((r,i)=>{const p={lie:r.lie||'F',d:r.d||0,pen:f.penAt.filter(x=>x===i).length};if(r.side)p.side=r.side;const cl=i===0?f.teeClub:r.club;if(cl)p.club=cl;if(r.miss)p.miss=r.miss;if(r.intent)p.intent=r.intent;if(r.why&&(r.why==='speed'||puttAsk(r,sxRows(f)[i+1])))p.why=r.why;if(i===0?f.teeFlag:r.flag)p.flag=true;return p});
 const sxTour=()=>!!(S.se&&S.se.detail==='tour');
 const sxClubOf=(f,i)=>i===0?f.teeClub:(f.rows[i-1]||{}).club;
 const sxHoled=f=>!!(f&&f.ok&&sxRows(f).every(sxDone));
 function sxRowSG(f,h0){const P=sxRows(f);return P.map((a,i)=>{const b=P[i+1];if(!sxDone(a)||(b&&!sxDone(b)))return null;return sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-f.penAt.filter(x=>x===i).length})}
-function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour();if(T&&sxSw(f)>=1)L.push({k:'club',i:0});P.forEach((r,i)=>{if(!i)return;if(sxType(f,i)==='swing')L.push({k:'lie',i});L.push({k:'dist',i});if(T){if(sxType(f,i)==='swing')L.push({k:'club',i});else if(i<P.length-1)L.push({k:'miss',i})}});
- const open=b=>b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
+function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour();if(T&&sxSw(f)>=1)L.push({k:'club',i:0});P.forEach((r,i)=>{if(!i)return;if(sxType(f,i)==='swing')L.push({k:'lie',i});L.push({k:'dist',i});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1});if(T){if(sxType(f,i)==='swing')L.push({k:'club',i});else if(i<P.length-1)L.push({k:'miss',i})}});
+ const open=b=>b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
  for(let j=s;j<L.length;j++)if(open(L[j]))return L[j];for(let j=0;j<s;j++)if(open(L[j]))return L[j];return {k:'done'}}
 function sxClubPred(f,i,c,k){const P=sxRows(f),p=i===0?{lie:'T',d:f.tee}:P[i];return clubPredict(p.d,p.lie,i,c.p[k],f.wind,sxWs(),S.se.d)}
 function sxPredict(f,i,c,k){const P=sxRows(f),pv=P[i-1],t=sxType(f,i),par=c.p[k];
  if(t==='tee')return [f.tee-20,f.tee-10,f.tee,f.tee+10,f.tee+20];
- if(t==='putt'){if(pv&&pv.lie==='G')return [1,2,3,4,6];if(!pv||!pv.d)return [5,10,15,20,30];if(pv.d>120)return [15,25,35,45,60];if(pv.d>30)return [8,12,18,25,35];return [3,5,8,12,18]}
+ if(t==='putt'){if(pv&&pv.lie==='G'){const v=pv.d<=12?1:pv.d<=25?2:3;return [1,1,v,v+1,v+2]};if(!pv||!pv.d)return [5,10,15,20,30];if(pv.d>120)return [15,25,35,45,60];if(pv.d>30)return [8,12,18,25,35];return [3,5,8,12,18]}
  const pd=pv&&pv.d,hist=i===1&&par>3?sxHist(c,k):null;let v=!pd?150:hist?hist:pv.lie==='T'&&par>3?pd-sxAvgDrive():pd>235?pd-180:pd>30?15:8;v=Math.max(5,Math.round(v/5)*5);const st=v>40?10:5;const o=[v-2*st,v-st,v,v+st,v+2*st].filter(x=>x>0);while(o.length<5)o.push(o[o.length-1]+st);return o}
 const sxF=()=>S.se.holes[S.se.h].f;
 /* where your tee shot usually leaves you on this hole (2+ rounds), and your average drive */
@@ -3976,11 +4019,11 @@ function sxStory(f,c,k,fi,sgs){const on=(kk,i)=>fi.k===kk&&(i==null||fi.i===i);
   L.push(`<p class="sx-st lead">${sxSlot(on('score'),true,`${SCN(f.score-c.p[k])} ${f.score}`,'','data-act="sxFocus" data-k="score" aria-label="Score"')}, ${sxSlot(on('putts'),f.ok,`${sxWord(f.putts)} putt${f.putts===1?'':'s'}`,'how many putts','data-act="sxFocus" data-k="putts" aria-label="Putts"')}${f.pens?`, <span class="sgn">${sxWord(f.pens)} penalty</span>`:''}.</p>`);
  if(S.se.cond&&f.ok)L.push(`<p class="sx-st"><i class="sx-ld" style="background:transparent"></i><span>Pin ${sxSlot(on('pin'),!!f.pin,pinW+'',f.pin===null?'skipped':'where',`data-act="sxFocus" data-k="pin" aria-label="Pin position"`)}.</span></p>`);
  let pn=0;P.forEach((r,i)=>{const t=sxType(f,i),last=i===P.length-1,sg=sgs[i];if(t==='putt')pn++;let tx;
-  const T=sxTour(),cl=T&&t!=='putt'?`, ${sxSlot(on('club',i),!!sxClubOf(f,i),(sxClubOf(f,i)||'').toLowerCase().replace('pw','PW'),'club',`data-act="sxFocus" data-k="club" data-n="${i}" aria-label="Club for shot ${i+1}"`)}`:'',ms=T&&t==='putt'&&!last?`, ${sxSlot(on('miss',i),!!r.miss,`missed ${r.miss}${r.why?` (${r.why})`:''}`,'miss',`data-act="sxFocus" data-k="miss" data-n="${i}" aria-label="How putt ${pn} missed"`)}`:'';
+  const T=sxTour(),cl=T&&t!=='putt'?`, ${sxSlot(on('club',i),!!sxClubOf(f,i),(sxClubOf(f,i)||'').toLowerCase().replace('pw','PW'),'club',`data-act="sxFocus" data-k="club" data-n="${i}" aria-label="Club for shot ${i+1}"`)}`:'',ms=T&&t==='putt'&&!last?`, ${sxSlot(on('miss',i),!!r.miss,{short:'finished short',left:'went past, left',right:'went past, right',long:'went past'}[r.miss],'finished where',`data-act="sxFocus" data-k="miss" data-n="${i}" aria-label="Where putt ${pn} finished"`)}`:'',pc=T&&t==='putt'&&!last&&sxDone(P[i+1])&&r.miss?puttCall({...r,next:P[i+1]}):null;
   if(t==='tee')tx=`Teed off, ${sxSlot(on('dist',0),true,`${r.d} yd`,'',`data-act="sxFocus" data-k="dist" data-n="0" aria-label="Hole length"`)}${cl}.`;
   else if(t==='swing')tx=`${last?'Holed the ':''}${sxOrd(i+1)} from the ${sxSlot(on('lie',i),!!r.lie,lieWord(r),'where',`data-act="sxFocus" data-k="lie" data-n="${i}" aria-label="${sxOrd(i+1)} shot, played from"`)}, ${sxSlot(on('dist',i),r.d>0,`${r.d} yd`,'yards',`data-act="sxFocus" data-k="dist" data-n="${i}" aria-label="${sxOrd(i+1)} shot, yards to the hole"`)}${cl}.`;
   else tx=`${last?'Holed it':pn===1?'Putted':'Then'} from ${sxSlot(on('dist',i),r.d>0,`${r.d} ft`,'feet',`data-act="sxFocus" data-k="dist" data-n="${i}" aria-label="Putt ${pn} length in feet"`)}${ms}.`;
-  tx=tx.replace(/(<button class="sx-bl[^>]*>(?:(?!<button)[\s\S])*?<\/button>)\.$/,'<span class="sx-nw">$1.</span>');const flg=i===0?f.teeFlag:r.flag;L.push(`<p class="sx-st ${sxDone(r)||t==='tee'?'':'later'} ${fi.i===i?'now':''}"><i class="sx-ld" style="background:${r.lie?LIEC[r.lie]:'transparent'}"></i><span>${tx}${r.intent&&r.intent!=='green'?`<span class="sx-int">${INT_L[r.intent]}</span>`:''}${pen(i)?`<span class="sx-pen">+${pen(i)} penalty</span>`:''}</span>${!last&&(sxDone(r)||t==='tee')?`<button class="sx-fl ${flg?'on':''}" data-act="sxFlag" data-n="${i}" aria-pressed="${!!flg}" aria-label="${flg?'Unflag':'Flag'}: didn’t go as planned">${ic('flag',13,2.4)}</button>`:''}${sg!=null&&fi.k==='done'?`<b class="${sxCls(sg)}">${sx2(sg)}</b>`:''}</p>`)});
+  tx=tx.replace(/(<button class="sx-bl[^>]*>(?:(?!<button)[\s\S])*?<\/button>)\.$/,'<span class="sx-nw">$1.</span>');const flg=i===0?f.teeFlag:r.flag;L.push(`<p class="sx-st ${sxDone(r)||t==='tee'?'':'later'} ${fi.i===i?'now':''}"><i class="sx-ld" style="background:${r.lie?LIEC[r.lie]:'transparent'}"></i><span>${tx}${r.intent&&r.intent!=='green'?`<span class="sx-int">${INT_L[r.intent]}</span>`:''}${pc?(puttAsk(r,P[i+1])?`<button class="sx-int pt-tag k-${pc.k} ${on('why',i)?'on':''}" data-act="sxFocus" data-k="why" data-n="${i}" aria-label="What kept putt ${pn} out">${PT_TAG[pc.k]}</button>`:`<span class="sx-int pt-tag k-${pc.k}">${PT_TAG[pc.k]}</span>`):''}${pen(i)?`<span class="sx-pen">+${pen(i)} penalty</span>`:''}</span>${!last&&(sxDone(r)||t==='tee')?`<button class="sx-fl ${flg?'on':''}" data-act="sxFlag" data-n="${i}" aria-pressed="${!!flg}" aria-label="${flg?'Unflag':'Flag'}: didn’t go as planned">${ic('flag',13,2.4)}</button>`:''}${sg!=null&&fi.k==='done'?`<b class="${sxCls(sg)}">${sx2(sg)}</b>`:''}</p>`)});
  return L.join('')}
 /* ---------- entry tray v3 (22 Dec 2026): one layout for every step — title, context, an action, then the controls ---------- */
 const SX_FT=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,25,28,30,35,40,45,50,55,60,70,80,90,100];
@@ -4021,13 +4064,14 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
   return sxHead('Pin position','Tap where the pin was',sxSkipB)+sxCube(f.pin,'sxPin')}
  if(fi.k==='club'){const P0=sxRows(f),pr=sxClubPred(f,fi.i,c,k),cur=sxClubOf(f,fi.i)||pr,p=fi.i===0?{lie:'T',d:f.tee}:P0[fi.i],pd=playsLike(p.d,f.wind,sxWs()),pl=p.lie==='T'&&par>3?`Predicted from your yardages`:`${p.d} yd${pd!==p.d?`, plays ${pd}`:''} · predicted from your yardages`;
   return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,pl,sxSkipB)+sxWheel(CLUBS.map(x=>({v:x,l:x.replace('-wood','W').replace('-iron','i').replace('Driver','Dr'),s:yardOf(x)+' yd'})),cur,'sxClub','')}
- if(fi.k==='miss'){const r0=sxRows(f)[fi.i];return sxHead(`How did the ${r0.d} ft putt miss?`,'Which way it finished, and why if you know',sxSkipB)+sxChips('Which way',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],r0.miss,'sxMiss')+sxChips('Why',[['speed','Speed'],['read','Read'],['stroke','Stroke']],r0.why,'sxWhy')+`<button class="sx-go ${r0.miss?'':'off'}" data-act="sxMissGo">${r0.miss?'Next':'Pick which way it missed'}</button>`}
+ if(fi.k==='miss'){const r0=sxRows(f)[fi.i];return sxHead(`Where did the ${r0.d} ft putt finish?`,'Tap around the hole',sxSkipB)+`<div class="pt-fin">${[['left','Past','on the left'],['right','Past','on the right'],['short','Short','never reached the hole']].map(([v,l,s])=>`<button class="${v} ${r0.miss===v?'on':''}" data-act="sxMiss" data-n="${v}" aria-pressed="${r0.miss===v}"><b>${l}</b><small>${s}</small></button>`).join('')}<i class="cup" aria-hidden="true"></i></div>`}
+ if(fi.k==='why'){const r0=sxRows(f)[fi.i];return sxHead('Good pace. What kept it out?',`Your ${r0.d} ft putt finished a foot past`,sxSkipB)+`<div class="pt-why">${PT_WHY.map(([v,l,s])=>`<button class="${(r0.why==='stroke'?'start':r0.why)===v?'on':''}" data-act="sxWhy" data-n="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}</div><p class="pt-hint">A read or luck miss still counts as a good putt.</p>`}
  const P=sxRows(f),i=fi.i,r=P[i],t=sxType(f,i);
  if(fi.k==='lie'){const pv=P[i-1],same=f.penAt.includes(i-1)&&pv&&sxDone(pv);
   return sxHead(`Where did the ${i===1?'tee shot':sxOrd(i)+' shot'} finish?`,`Your ${sxOrd(i+1)} shot is played from here`)+`${same?`<button class="sx-wide" data-act="sxSame">↺ Same spot · ${pv.lie==='T'?'tee':lieWord(pv)}, ${pv.d} yd</button>`:''}<div class="sx-g g2 lies">${['F','R','S','X'].map(l=>`<button data-act="sxLie" data-n="${l}" class="${r.lie===l?'on':''}"><i style="background:${LIEC[l]}"></i><b>${LIEN[l]}</b></button>`).join('')}</div>`}
  /* distance */
  const u=t==='putt'?'ft':'yd',pr=sxPredict(f,i,c,k),side=t==='swing'&&'RSX'.includes(r.lie||'-'),L=sxVals(t,c,k),have=i===0?f.tee:r.d,cur=have>0?sxNear(L,have):sxNear(L,pr[2]),ask=t==='swing'&&S.se.cond&&(r.lie==='X'||(r.lie==='S'&&cur>40)||(r.lie==='R'&&cur>180)||(par===5&&i===1)),it=r.intent||(ask?intentGuess(r.lie,cur,i,par):null);
- const pn=P.slice(0,i+1).filter((_,j)=>sxType(f,j)==='putt').length,title=t==='tee'?'Hole length':t==='swing'?'How far to the hole?':`How long was the ${sxOrd(pn).toLowerCase()} putt?`,sub=t==='tee'?'From your tee':t==='swing'?`${sxOrd(i+1)} shot, from the ${lieWord(r)}`:'In feet, roughly is fine';
+ const pn=P.slice(0,i+1).filter((_,j)=>sxType(f,j)==='putt').length,title=t==='tee'?'Hole length':t==='swing'?'How far to the hole?':pn>1&&sxTour()&&P[i-1].miss?(P[i-1].miss==='short'?'How far short?':'How far past?'):`How long was the ${sxOrd(pn).toLowerCase()} putt?`,sub=t==='tee'?'From your tee':t==='swing'?`${sxOrd(i+1)} shot, from the ${lieWord(r)}`:pn>1&&sxTour()&&P[i-1].miss?`What the ${P[i-1].d} ft putt left, in feet`:'In feet, roughly is fine';
  const kb=`<button class="sx-ha" data-act="sxKp">${e.kp?'Wheel':'Type'}</button>`;
  if(e.kp)return sxHead(title,sub,kb)+`<div class="sx-typed"><b>${e.buf||'–'}</b> ${u}</div><div class="sx-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="sxKey" data-n="${n}">${n}</button>`).join('')}<button data-act="sxKey" data-n="del" aria-label="Delete">⌫</button><button data-act="sxKey" data-n="0">0</button><button data-act="sxKey" data-n="ok" class="go">${e.buf?'OK':'Next'}</button></div>`;
  return sxHead(title,sub,kb)
@@ -4069,7 +4113,7 @@ Object.assign(ACT,{
  sxSaveCard:a=>{const e=S.se;if(!e)return;S.ar={c:e.c,h:0,d:e.d,ctx:e.ctx,holes:e.c.p.map((p,i)=>({p,s:e.holes[i].f.score,pt:e.holes[i].f.putts,fw:null,pin:e.holes[i].f.pin||undefined}))};S.se=null;a.back();svOpen(a,'ar')},
  scMore:scAct(e=>{e.cf={...e.cf,more:!e.cf.more}}),
  scGo:scAct(e=>{e.phase=null;e.h=0;const f=e.holes[0].f;e.fi=sxNext(f);e.lastKey=null})});
-def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole reads as a sentence and fills in one blank at a time: score, then putts, then (Advanced) the pin if it wasn’t on the card, then where each shot was played from and how far, clubs, and how putts missed and why. Distances and clubs on a snapping wheel centred on the prediction. The sentence scrolls to keep the current blank in view.',
+def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole reads as a sentence and fills in one blank at a time: score, then putts, then (Advanced) the pin if it wasn’t on the card, then where each shot was played from and how far, clubs, and where missed putts finished. Speed or line is worked out from that; only a good-pace miss asks what kept it out. Distances and clubs on a snapping wheel centred on the prediction. The sentence scrolls to keep the current blank in view.',
  render(a){const e=S.se;if(!e)return SB()+H1('Shot by shot')+`<div class="empty" style="margin-top:120px">No round in progress</div>`;if(e.phase==='card')return scScreen(a,e);const c=e.c,k=e.h,f=e.holes[k].f;if(!e.fi)e.fi=sxNext(f);const fi=e.fi,sgs=f?sxRowSG(f,sxH(rbase(a,'sk'))):[];
   const done=e.holes.filter(x=>sxHoled(x.f)),tp=e.holes.reduce((t,x,j)=>t+(sxHoled(x.f)?x.f.score-c.p[j]:0),0);
   return `<div class="sx-wrap">${SB()}${H1(done.length?`Thru ${done.length} · ${tp>0?'+':''}${tp||'E'}`:esc(c.n),`<button class="btn line sm" style="background:var(--paper)" data-act="sxFinish">Finish</button>`)}
@@ -4080,7 +4124,7 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
    const pick=()=>{const cx=w.scrollLeft+w.clientWidth/2;let best=items[0],bd=1e9;items.forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-cx);if(d<bd){bd=d;best=b}});items.forEach(b=>{b.classList.toggle('mid',b===best);b.setAttribute('aria-selected',b===best)});if(go){go.dataset.n=best.dataset.n;const sp=go.querySelector('span');if(sp)sp.textContent=best.querySelector('b').textContent+(go.dataset.unit?' '+go.dataset.unit:'')}};
    w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(pick,70)},{passive:true})});
   const st=L.el.querySelector('.sx-story');if(!st)return;st.scrollTop=L.sy||0;st.onscroll=()=>{L.sy=st.scrollTop};
-  const on=st.querySelector('.sx-bl.on'),key=S.se&&S.se.lastKey;
+  const on=st.querySelector('.sx-bl.on,.pt-tag.on'),key=S.se&&S.se.lastKey;
   if(on){const p=on.closest('p'),y=p.offsetTop-st.offsetTop,want=Math.max(0,y-st.clientHeight*.42);if(Math.abs(want-st.scrollTop)>8){if(L.sk===key)st.scrollTop=want;else st.scrollTo({top:want,behavior:'smooth'});L.sy=want}}
   else if(S.se&&S.se.fi&&S.se.fi.k==='done')st.scrollTo({top:st.scrollHeight,behavior:'smooth'});L.sk=key}});
 function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
@@ -4106,9 +4150,8 @@ Object.assign(ACT,{
  sxPenAt:sxAct((a,d,e)=>{const f=sxF(),i=+d.n;if(!f.penAt.includes(i)){f.penAt.push(i);if(f.penAt.length>f.pens)f.penAt.shift()}e.fi=f.penAt.length>=f.pens?{k:'putts'}:{k:'penat'}}),
  sxLie:sxAct((a,d,e)=>{const r=sxRows(sxF())[e.fi.i];r.lie=d.n;if(!'RSX'.includes(d.n))r.side=null;e.fi={k:'dist',i:e.fi.i}}),
  sxClub:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i;if(i===0)f.teeClub=d.n;else f.rows[i-1].club=d.n;e.fi=sxNext(f,{k:'club',i})}),
- sxMiss:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.miss=d.n;if(r.why)e.fi=sxNext(f,{k:'miss',i})}),
- sxWhy:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.why=r.why===d.n?null:d.n;if(r.miss&&r.why)e.fi=sxNext(f,{k:'miss',i})}),
- sxMissGo:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i;if(f.rows[i-1].miss)e.fi=sxNext(f,{k:'miss',i})}),
+ sxMiss:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.miss=d.n;r.why=null;e.fi=sxNext(f,{k:'miss',i})}),
+ sxWhy:sxAct((a,d,e)=>{const f=sxF(),i=e.fi.i,r=f.rows[i-1];r.why=d.n;e.fi=sxNext(f,{k:'why',i})}),
  sxSkip:sxAct((a,d,e)=>{const f=sxF();if(e.fi.k==='pin'){f.pin=null;e.fi=sxNext(f,{k:'pin'});return}e.skip=e.skip||{};e.skip[e.h+'|'+e.fi.k+e.fi.i]=1;e.fi=sxNext(f,e.fi)}),
  sxPin:sxAct((a,d,e)=>{const f=sxF();f.pin={d:d.n[0],s:d.n[1]};e.fi=sxNext(f,{k:'pin'})}),
 
@@ -4338,7 +4381,7 @@ function inBridge(res,s,bk,me,sid,FA){const exp=s.score+res.total;let run=exp;co
   const shell=inner=>SB()+H1('Round',me?`<button class="cbtn" ${goA('g.shareRound',{id:r.id})} aria-label="Share this round">${ic('share',18,2)}</button>`:'')+SCROLL(`<div class="pad">${inner}</div>`,102,'pb-tab')+reveal;
   if(dep==='ess')return shell(`${top}${worm}<div class="in-focus" style="margin-top:12px"><div class="eyebrow" style="color:inherit;opacity:.75">One thing from this round</div><div class="disp" style="font-size:28px;margin:4px 0">${wo[0][1]}</div><p style="margin:0;font-weight:600">${dr[0]}: ${dr[1]}</p></div><div style="margin-top:14px">${scorecard(r)}</div>${ask}`);
   if(dep==='tour')return shell(`${top}${worm}<div style="margin-top:12px">${inBridge(res,s,bk,me,sid,FA)}</div>${roundTour(r,res,sid)}<div style="margin-top:14px">${scorecard(r)}</div>${ask}${acts}`);
-  return shell(`${top}${worm}<div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Every shot',`${res.shots.length} shots${r.detail==='tour'?', with clubs':''}`,`<span class="in-chv ${f.shots?'up':''}">${CHEV}</span>`,`data-set="shots=${f.shots?'false':'true'}"`)}</div>${f.shots?roundTour(r,res,sid):''}${ask}${acts}`)}})();
+  return shell(`${top}${worm}${saveCard(r,f)}<div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('note',18,2)}</span>`,'Every shot',`${res.shots.length} shots${r.detail==='tour'?', with clubs':''}`,`<span class="in-chv ${f.shots?'up':''}">${CHEV}</span>`,`data-set="shots=${f.shots?'false':'true'}"`)}</div>${f.shots?roundTour(r,res,sid):''}${ask}${acts}`)}})();
 def('g.shots',{code:'NG38',name:'Every shot',note:'L1. Every shot of one round: hole, club, from, result and strokes gained, with the round’s key numbers.',render(a,p){const {r}=findR(p.id);if(!r)return SB()+H1('Every shot');const res=sxRound(r,sxH(rbase(a,p.sid||'sk')));return SB()+H1('Every shot')+SCROLL(`<div class="pad"><div style="margin:0 4px 6px"><div class="eyebrow">${fdate(r.d)}</div><h1 class="disp" style="font-size:30px;margin:2px 0 0">${esc(r.course)}</h1></div>${roundTour(r,res,p.sid||'sk')}</div>`,102,'pb-tab')}});
 /* the reveal plays once, right after a round is saved */
 {const _save=sxSave;sxSave=function(a){S.inRevealNext=true;try{_save(a)}finally{S.inRevealNext=false}}}
@@ -4638,7 +4681,7 @@ const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];re
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
 function sugCause(s,h,r){const g=sugCause0(s,h,r);if(!g||g[0]==='plan')return g;return [g[0],detFit(g[1],shotKind(s,h),g[0])]}
 function sugCause0(s,h,r){const n=s.next;
- if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Start line'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
+ if(s.lie==='G'){const c=puttCall(s);return !c||c.k==='holed'||c.k==='line'?null:c.k==='lag'?['plan','']:{speed:['swing','Speed'],start:['swing','Start line'],read:['decision','Read'],luck:['luck','Lip-out']}[c.k]}
  if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
  if(s.lie==='T'&&h.p>3&&(n.lie==='X'||s.pen)&&(side==='L'||side==='R'))return ['swing',curveOf(side)];
@@ -4665,10 +4708,10 @@ const SIDE_W={L:'left',R:'right',SH:'short',LG:'long'};
 function shotWords(s,r){const h=r.holes[s.hole],n=s.next,w=[];
  const from=s.lie==='T'?(h.p===3?`Tee shot, ${s.d} yd`:`Tee shot, par ${h.p}`):s.lie==='G'?`Putt from ${s.d} ft`:`${LIEN[s.lie]}, ${s.d} yd`;
  if(s.club)w.push(s.club);if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
- let res='';if(s.lie==='G')res=n?(s.miss?`missed ${s.miss}`:'missed'):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
+ let res='';if(s.lie==='G')res=n?PT_END(s):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
  const kind=shotKind(s,h),title=s.lie==='G'?`${s.d} ft putt`:s.lie==='T'&&h.p>3?(s.club?`${s.club} off the tee`:`Tee shot on a par ${h.p}`):`${s.d} yd from the ${{T:'tee',F:'fairway',R:'rough',S:'bunker',X:'trees'}[s.lie]||LIEN[s.lie].toLowerCase()}`,
   ctx2=s.lie==='T'&&h.p>3?'':w.join(' · '),
-  res2=s.lie==='G'?(n?`${s.miss?`Missed ${s.miss}`:'Missed'}, leaving ${n.d} ft`:'Holed'):!n?'Holed':n.lie==='G'?`On the green, ${n.d} ft`:`${{F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'}[n.lie]||LIEN[n.lie]}${n.side?', '+SIDE_W[n.side]:''}${n.lie==='G'?'':`, ${n.d} yd`}${s.pen?' · penalty':''}`;
+  res2=s.lie==='G'?(n?`${PT_END(s).replace(/^./,x=>x.toUpperCase())}, leaving ${n.d} ft`:'Holed'):!n?'Holed':n.lie==='G'?`On the green, ${n.d} ft`:`${{F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'}[n.lie]||LIEN[n.lie]}${n.side?', '+SIDE_W[n.side]:''}${n.lie==='G'?'':`, ${n.d} yd`}${s.pen?' · penalty':''}`;
  return {from,ctx:w.join(' · '),res,kind,title,ctx2,res2}}
 
 /* ---------- POST-ROUND REVIEW ---------- */
@@ -5142,13 +5185,13 @@ function statCells(cells,bk){const odd=cells.length%2===1;
  return `<div class="pf-cells v2">${cells.map(([v,l,id,raw,meta,t,cnt,min,unit],i)=>{let tn=t||'',m=meta||'';const thin=cnt!=null&&min&&cnt<min;
   if(id&&REF[id]){const x=raw!=null?raw:numOf(v),ref=REF[id][0][Math.max(0,BK_ORDER.indexOf(bk))];tn=T3(tone(id,x,bk));
    if(!meta&&x!=null){const gap=x-ref;m=`${BSHORT[bk]} ${refFmt(id,ref)}<em class="t-${tn}">${Math.abs(gap)<(REFU[id]?.5:.05)?'level':refFmt(id,gap,true)+(REFU[id]==='%'?(Math.round(Math.abs(gap))===1?' pt':' pts'):'')}</em>`}}
-  if(thin){tn='';m=cnt?`Early sign · ${cnt} ${unit||''}`:'Not enough yet'}
+  if(thin){tn='';m=cnt?`Early sign · ${cnt} ${cnt===1?(unit||'').replace(/s$/,''):unit||''}`:'Not enough yet'}
   return `<div class="pf-st ${odd&&i===0?'wide':''} ${tn?'t-'+tn:''} ${thin?'thin':''}"><span class="l">${l}</span><b>${v}</b>${m?`<span class="m">${m}</span>`:''}<i></i></div>`}).join('')}</div>`}
 /* am I getting better? the last N rounds against the N before (N up to 10, at least 3 each side) */
 function trendCalc(vals,hi=true){const v=vals.filter(x=>x!=null&&!isNaN(x)),N=Math.min(10,Math.floor(v.length/2));if(N<3)return null;const m=a=>a.reduce((t,x)=>t+x,0)/a.length,last=m(v.slice(-N)),prev=m(v.slice(-2*N,-N)),raw=last-prev;return {raw,d:hi?raw:-raw,N,last,prev}}
 const trendCls=t=>!t?'':t.d>=.1?'up':t.d<=-.1?'down':'flat';
 function trendTag(t,dp=1){if(!t)return '';const c=trendCls(t);return `<span class="pf-tr ${c}" title="vs your previous ${t.N} rounds">${c==='flat'?'≈':c==='up'?'▲':'▼'}${c==='flat'?'':' '+Math.abs(t.raw).toFixed(dp)}</span>`}
-function trendLine(t,fmt,dp=1){if(!t)return '';const c=trendCls(t);return `<p class="ar-trend ${c}"><b>${c==='flat'?'≈ About the same':(c==='up'?'▲ ':'▼ ')+Math.abs(t.raw).toFixed(dp)+(c==='up'?' better':' worse')}</b> than your previous ${t.N} rounds <span>${fmt(t.prev)} → ${fmt(t.last)}</span></p>`}
+function trendLine(t,fmt,dp=1){if(!t)return '';const c=trendCls(t);return `<p class="ar-trend ${c}"><b>${c==='flat'?'≈ About the same':(c==='up'?'▲ ':'▼ ')+Math.abs(t.raw).toFixed(dp)+(c==='up'?' better':' worse')}</b> ${c==='flat'?'as':'than'} your previous ${t.N} rounds <span>${fmt(t.prev)} → ${fmt(t.last)}</span></p>`}
 let PF_TR={};
 function pfCard(title,sg,bk,cells,more,go,extra=''){
  return `<div class="card pf-acard"><button class="pf-ach" ${go} aria-label="${more}"><span class="t1">${title}</span>${trendTag(PF_TR[title])}${sg==null?'':`<b class="pf-sgv t-${T3(sgTone(sg))}">${sg1(sg)}</b>`}<span class="pf-chv">${CHEV}</span></button>
@@ -5170,8 +5213,8 @@ function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),
   pfCard('Off the tee',g&&g.ott,bk,[[pc(sum('fwH'),sum('fwN')),'Fairways hit','fw',null,null,null,sum('fwN'),28,'tee shots'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive','drive',null,null,null,dd.length,20,'drives']],'Tee shot stats',goA('sg',{id:'ott',sid}),debtLine('ott',DB,g.ott)),
   pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir',null,null,null,H.length,36,'holes'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity','prox',null,null,null,on.length,15,'greens']],'Approach stats',goA('sg',{id:'app',sid}),debtLine('app',DB,g.app)),
   pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr',null,null,null,sum('miss'),15,'chances'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand',null,null,null,sand.length,10,'bunker shots']],'Greenside stats',goA('sg',{id:'arg',sid}),debtLine('arg',DB,g.arg)),
-  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}))];
- return `${resume}${sgfBar(a)}${trKey?`<p class="pf-trk">▲▼ Your last ${trKey.N} shot-by-shot rounds against the ${trKey.N} before.</p>`:''}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfMoreList(a,R,D,sid)}`}
+  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}),puttTabLine(D))];
+ return `${resume}${sgfBar(a)}${trKey?`<p class="pf-trk">▲▼ Your last ${trKey.N} shot-by-shot rounds against the ${trKey.N} before.</p>`:''}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfLinkCard(a,R,sid)}${pfMoreList(a,R,D,sid)}`}
 /* rounds and clubs as two plain rows */
 function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),sh=D.n?D.shots.filter(s=>s.club&&s.lie!=='G'):[];
  return `<div class="card tight pf-rows">${row(`<span class="ico g">${ic('flag',18,2)}</span>`,`All ${R.length} rounds`,`Best ${Math.min(...sc)} · worst ${Math.max(...sc)}`,CHEV,goA('game',{sid,seg:'rounds'}))}${sh.length?row(`<span class="ico">${ic('sliders',18,2)}</span>`,'Clubs',`Every club against your yardages`,CHEV,goA('clubs',{sid})):''}</div>`}
@@ -5372,7 +5415,8 @@ function areaPage(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,s
  const n=R.length,RS=R.filter(isSbs),ns=RS.length,g=ns?RS.reduce((t,r)=>t+sgOf(r,bk)[k],0)/ns:null,Rc=RS.slice(-8),DB=debtAvg(RS,bk),D=inData(sid,bk),sh=D.n?D.shots.filter(s=>s.cat===k):[],hOf=s=>D.R[s.ri].holes[s.hole],rOf=s=>D.R[s.ri],ST=R.map(rstat),sum=x=>ST.reduce((t,s)=>t+(s[x]||0),0);
  const hero=`<div class="card ar-hero"><span class="ar-ey">${cat[1]} · ${ns} shot-by-shot round${ns===1?'':'s'}${n>ns?` of ${n}`:''}</span>${g==null?`<p class="ar-lead">No shot-by-shot rounds here yet.</p><p class="ar-n">Strokes gained comes only from rounds logged shot by shot. Scorecard rounds still count for the numbers below.</p>`:`<div class="ar-big"><b class="disp t-${T3(sgTone(g))}">${sg1(g)}</b><span>strokes ${g<0?'lost':'gained'} a round<br>against a ${BASE[bk].n.toLowerCase()}</span></div>${trendLine(trendCalc(RS.map(r=>sgOf(r,bk)[k])),sg1)}${debtLine(k,DB,g)}`}
   ${Rc.length>1?`<div class="ar-ch">${lineChart(Rc.map(r=>sgOf(r,bk)[k]),Rc.map(r=>r.d),sg1,cat[1]+' strokes gained by round')}</div>`:''}</div>`;
- const fd=D.n?areaFindData(D,k):null,find=fd?`<div class="card ar-find"><div class="grow"><span class="ar-ey">What stands out</span><b>${fd[1]}</b><span>${fd[2]}</span></div>${confChip(fd[3])}</div>`:'';
+ const PX=k==='putt'&&D.n?puttData(D):null,hero2=PX?puttHero(D,bk,g,ns,n,trendLine(trendCalc(RS.map(r=>sgOf(r,bk)[k])),sg1)):hero;
+ const fd=D.n&&k!=='putt'?areaFindData(D,k):null,find=fd?`<div class="card ar-find"><div class="grow"><span class="ar-ey">What stands out</span><b>${fd[1]}</b><span>${fd[2]}</span></div>${confChip(fd[3])}</div>`:'';
  let key='',body='';
  if(k==='ott'){const dr=sh,dd=dr.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),pen=dr.filter(s=>s.pen).length,trb=dr.filter(s=>s.pen||(s.next&&(s.next.lie==='X'||s.next.lie==='S'))).length;
   key=statCells([[arPct(sum('fwH'),sum('fwN')),'Fairways hit','fw',null,null,null,sum('fwN'),28,'tee shots'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive','drive',null,null,null,dd.length,20,'drives'],
@@ -5389,7 +5433,7 @@ function areaPage(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,s
   key=statCells([[arPct(sum('gir'),R.reduce((t,r)=>t+r.holes.length,0)),'Greens in regulation','gir',null,null,null,R.reduce((t,r)=>t+r.holes.length,0),36,'holes'],[arPct(on(go).length,go.length),'Greens hit from approaches',null,null,go.length?`${go.length} approaches at the green`:'',null,go.length,20,'approaches'],
    [on(go).length?Math.round(inMean(on(go).map(s=>s.next.d)))+' ft':'–','Proximity','prox',null,null,null,on(go).length,15,'greens'],[pinM.length?arPct(ss2.length,pinM.length):'–','Short-sided',null,null,pinM.length?'Of missed greens with a pin':'Needs pin positions',null,pinM.length,10,'misses']],bk)
    +(oth.length?arNote(`Only shots played at the green count here. ${oth.length} layups and recoveries are left out; together they cost <b>${sg1(oth.reduce((t,s)=>t+s.sg,0)/D.n)}</b> a round.`):'');
-  if(go.length){body+=arCard('By distance',arTbl(['From','Greens',BSHORT[bk]||'Tour','Leave','A round'],'1.25fr .75fr .7fr .7fr .8fr',BAND.app.map(([lo,hi,l])=>{const ss=go.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const gg=on(ss),pct=gg.length/ss.length*100,tr=APP_TOUR[l];
+  if(go.length){body+=leaveCard(go,hOf)+lieCard(go);body+=arCard('By distance',arTbl(['From','Greens',BSHORT[bk]||'Tour','Leave','A round'],'1.25fr .75fr .7fr .7fr .8fr',BAND.app.map(([lo,hi,l])=>{const ss=go.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const gg=on(ss),pct=gg.length/ss.length*100,tr=APP_TOUR[l];
      return [`${l}<small>${ss.length} shots</small>`,`<b class="${tr!=null?(pct>=tr-3?'sgp':pct<tr-12?'sgn':''):''}">${Math.round(pct)}%</b>`,tr!=null?tr+'%':'–',gg.length?Math.round(inMean(gg.map(s=>s.next.d)))+' ft':'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]})));
    if(pinM.length>=4){const after=(list)=>{const nx=list.map(s=>D.shots.find(x=>x.ri===s.ri&&x.hole===s.hole&&x.i===s.i+1)).filter(x=>x&&x.cat==='arg');const ud=nx.filter(x=>{const left=D.shots.filter(y=>y.ri===x.ri&&y.hole===x.hole&&y.i>=x.i).length;return left<=2});return [nx.length,ud.length]};
     const [a1,u1]=after(ss2),[a2,u2]=after(pinM.filter(s=>!shortSided(s,hOf(s))));
@@ -5402,29 +5446,21 @@ function areaPage(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,s
   const sand=ud.filter(u=>u.lie==='S'),easy=R.reduce((t,r)=>t+t5Round(r).c.easy,0),ok=L=>L.filter(u=>u.ok).length;
   key=statCells([[arPct(sum('saved'),sum('miss')),'Scrambling','scr',null,null,null,sum('miss'),15,'chances'],[arPct(ok(ud),ud.length),'Up and down','ud',null,null,null,ud.length,15,'chances'],
    [arPct(ok(sand),sand.length),'Sand saves','sand',null,null,null,sand.length,10,'bunker shots'],[D.n?(easy/D.n).toFixed(1):'–','Easy saves missed a round',null,null,'Fairway or rough, within 30 yd',null,D.n,3,'rounds']],bk);
+  body+=saveAvg(RS);
   if(ud.length){const row=(l,L)=>L.length?[`${l}<small>${L.length} shots</small>`,`<b>${arPct(ok(L),L.length)}</b>`,L.filter(u=>u.leave!=null).length?Math.round(inMean(L.filter(u=>u.leave!=null).map(u=>u.leave)))+' ft':'–',arSG(L.reduce((t,u)=>t+u.s.sg,0)/L.length)]:null;
    body+=arCard('By lie',arTbl(['From','Up and down','Leave','SG a shot'],'1.3fr .9fr .7fr .8fr',[['F','Fairway'],['R','Rough'],['S','Bunker']].map(([L,l])=>row(l,ud.filter(u=>u.lie===L)))));
    body+=arCard('By distance',arTbl(['From','Up and down','Leave','SG a shot'],'1.3fr .9fr .7fr .8fr',[[0,10,'Up to 10 yd'],[10,20,'11–20 yd'],[20,30,'21–30 yd']].map(([lo,hi,l])=>row(l,ud.filter(u=>u.d>lo&&u.d<=hi)))));
    const sd=ud.filter(u=>u.ssd),nd=ud.filter(u=>!u.ssd&&D.R[u.s.ri].holes[u.s.hole].pin);
    if(sd.length>=3)body+=arCard('After a short-sided approach',arRate([['Short-sided',arPct(ok(sd),sd.length),`${sd.length} chances`,'big'],['Other misses',arPct(ok(nd),nd.length),`${nd.length} chances`,'ok']])+arNote('Up and down from each. Losses after a short-sided miss count as shot debt on the approach.'))}}
- if(k==='putt'){const pu=sh,holes=R.flatMap(r=>r.holes),gir=sum('gir'),
-   pg=D.n?(()=>{let p=0,c=0;D.per.forEach(x=>x.r.holes.forEach((h,i)=>{const P=h.pos;if(P&&P.findIndex(y=>y.lie==='G')>=0&&P.findIndex(y=>y.lie==='G')<=h.p-2){p+=h.pt;c++}}));return c?[p/c,c]:null})():null,
-   p46=pu.filter(s=>s.d>=4&&s.d<=6);
-  key=statCells([[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pg?pg[0].toFixed(2):'–','Putts per green hit',null,null,pg?`${pg[1]} greens in regulation`:'',null,pg?pg[1]:0,20,'greens'],
-   [(holes.filter(h=>h.pt>=3).length/n).toFixed(1),'Three-putts a round','three',null,null,null,n,3,'rounds'],[arPct(p46.filter(s=>!s.next).length,p46.length),'Holed 4–6 ft','p46',null,null,null,p46.length,15,'putts']],bk)
-   +arNote('Putts a round rises when you hit more greens; putts per green hit doesn’t.');
-  if(pu.length){
-   body+=arCard('Holed by length',arTbl(['Length','Holed',BSHORT[bk]||'Tour','A round'],'1.3fr .8fr .8fr .8fr',BAND.putt.map(([lo,hi,l])=>{const ss=pu.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const m=ss.filter(s=>!s.next).length,ex=ss.reduce((x,s)=>x+makeRate(s.d,bk),0)/ss.length,pct=m/ss.length*100;
-     return [`${l}<small>${ss.length} putts</small>`,`<b class="${pct>=ex-3?'sgp':pct<ex-12?'sgn':''}">${Math.round(pct)}%</b>`,Math.round(ex)+'%',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]})));
-   const mm=pu.filter(s=>s.next&&s.miss),c=x=>mm.filter(s=>s.miss===x).length;
-   if(mm.length>=6)body+=arCard('How putts miss',arBlocks2([['Short',c('short'),''],['Long',c('long'),''],['Left',c('left'),''],['Right',c('right'),'']]),`${mm.length} missed putts`);
-   const wy=pu.filter(s=>s.next&&s.why),w=x=>wy.filter(s=>s.why===x).length;
-   body+=arCard('Why they missed',wy.length>=5?arBlocks2([['Speed',w('speed'),''],['Read',w('read'),''],['Stroke',w('stroke'),'']]):arNote('Tag why a putt missed (speed, read or stroke) in Advanced rounds to see it here.'),wy.length>=5?`${wy.length} putts you tagged`:'');
-   const t3=[];D.per.forEach((x,ri)=>x.r.holes.forEach((h,hi)=>{if(h.pt>=3){const fp=pu.find(s=>s.ri===ri&&s.hole===hi&&s.lie==='G'&&(s.i===0||!pu.find(y=>y.ri===ri&&y.hole===hi&&y.i===s.i-1)));if(fp)t3.push(fp.d)}}));
-   if(t3.length>=3)body+=arCard('Three-putts by length',arTbl(['First putt','Three-putts','Share'],'1.4fr 1fr .8fr',BAND.putt.map(([lo,hi,l])=>{const c2=t3.filter(d=>d>lo&&d<=hi).length;return c2?[l,c2,arPct(c2,t3.length)]:null})),`${t3.length} three-putts`)}}
+ if(k==='putt'){const holes=R.flatMap(r=>r.holes),G=PX?goodPutts(PX):null,
+   pg=D.n?(()=>{let p=0,c=0;D.per.forEach(x=>x.r.holes.forEach(h=>{const P=h.pos,j=P?P.findIndex(y=>y.lie==='G'):-1;if(j>=0&&h.s-h.pt<=h.p-2){p+=h.pt;c++}}));return c?[p/c,c]:null})():null;
+  key=statCells([[(sum('putts')/n).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[(holes.filter(h=>h.pt>=3).length/n).toFixed(1),'Three-putts a round','three',null,null,null,n,3,'rounds'],
+   [G&&G.n?Math.round(G.rate*100)+'%':'–','Good putts',null,null,G&&G.n?'Good roll, holed or not':'Needs an Advanced round',null,G?G.n:0,30,'putts'],[PX?stressN(PX,D).toFixed(1):'–','Testers left a round',null,null,'Second putts of 3–6 ft',null,ns,3,'rounds']],bk)
+   +arNote(`Putts a round rises when you hit more greens.${pg?` Putts per green hit: <b>${pg[0].toFixed(2)}</b>.`:''}`);
+  if(PX)body+=puttBody(D,bk,PX)}
  const worst=sh.slice().sort((x,y)=>x.sg-y.sg).slice(0,3),cost=worst.length?arCard('Costliest shots',worst.map(s=>{const d=sxDesc(s,rOf(s));return row('',d[0],`${d[1]} · ${fdate(rOf(s).d)}`,`<b class="sgn" style="font-size:15px">${sx2(s.sg)}</b>`,goA('round',{id:rOf(s).id,sid}))}).join('')).replace('card ar-c','card ar-c tight ar-cost'):'';
  const none=!D.n?`<div class="card ar-c">${arNote('Log rounds shot by shot to see where these strokes come from.')}</div>`:'';
- return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero}${find}<div class="ar-key">${key}</div>${body}${none}${cost}${help}</div>`,102,'pb-tab')}
+ return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero2}${find}<div class="ar-key">${key}</div>${body}${none}${cost}${help}</div>`,102,'pb-tab')}
 
 /* ---------- SCORING and UNDER PRESSURE v2: the same layout as the area pages ----------
    Hero (one number and what it means) → key numbers → cards with their title inside. Scores across different courses are
@@ -5456,6 +5492,7 @@ function siOf(r){const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:nul
   let body=arCard('Best, worst and typical',`<div class="ar-rds">${rnd(bi,'Best','ok')}${rnd(wi,'Worst','big')}</div>`+arNote(`Typical round: <b>${tpS(med)}</b> to par. ${n-st.filter(x=>x.score<x.par).length===n?'No rounds under par yet.':`${st.filter(x=>x.score<x.par).length} of ${n} rounds under par.`}`));
   const woW=inMean(R.map(r=>{const w=Math.max(...r.holes.map(h=>h.s-h.p));return r.holes.reduce((t,h)=>t+h.s-h.p,0)-w}));
   body+=arCard('Big numbers',arRate([['Beyond bogey',dblX.toFixed(1),'strokes a round','big'],['Without the worst hole',(woW>0?'+':woW<0?'−':'')+Math.abs(woW).toFixed(1),`to par, vs ${(avgTp>0?'+':'−')+Math.abs(avgTp).toFixed(1)}`,'ok']])+arNote('How much of your scoring comes from one bad hole in a round.'));
+  body+=bigCard(R,bk);
   body+=arCard('By par',arTbl(['Par','To par','Birdie+','Bogey+'],'1.2fr .8fr .8fr .8fr',[3,4,5].map(q=>{const hs=H.filter(h=>h.p===q);return hs.length?[`Par ${q}s<small>${hs.length} holes</small>`,`<b>${pm2(toPar(hs))}</b>`,arPct(hs.filter(h=>h.s<h.p).length,hs.length),arPct(hs.filter(h=>h.s>h.p).length,hs.length)]:null})),'A hole');
   if(thirds.some(t=>t[1].length))body+=arCard('By hole difficulty',arTbl(['Holes','To par','Par or better','Bogey+'],'1.2fr .8fr 1fr .8fr',thirds.map(([l,hs])=>hs.length?[`${l}<small>${hs.length} holes</small>`,`<b>${pm2(toPar(hs))}</b>`,arPct(hs.filter(h=>h.s<=h.p).length,hs.length),arPct(hs.filter(h=>h.s>h.p).length,hs.length)]:null))+arNote('From each course’s stroke index. A hole’s average.'));
   const girH=H.filter(h=>h.s-h.pt<=h.p-2),bG=girH.filter(h=>h.s<h.p).length,p5b=p5.filter(h=>h.s<5).length;
@@ -5499,9 +5536,184 @@ function siOf(r){const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:nul
  else body+=arCard('Events against practice',`<p class="ar-n" style="margin:0 0 10px">Opens after ${need} tournament or qualifier rounds and ${need} practice or casual rounds.</p><div class="pf-prog"><span>Competitive</span><i><u style="width:${Math.min(100,comp/need*100)}%"></u></i><b>${Math.min(comp,need)}/${need}</b></div><div class="pf-prog"><span>Practice</span><i><u style="width:${Math.min(100,prac/need*100)}%"></u></i><b>${Math.min(prac,need)}/${need}</b></div>`);
  return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}<div class="ar-key">${key}</div>${body}</div>`,102,'pb-tab')}}
 
+/* ---------- PUTTING, PATTERNS AND THE NEW VIEWS (27 Dec 2026) ----------
+   Pace first: the golfer taps where a missed putt finished (short, or past on the left or right) and how far it left.
+   The reason follows from that, so it is never asked:
+     short of the hole, or 2 ft or more past   → speed (pace was off, so line is secondary)
+     within a foot past                         → line; one tap says start line, read or luck
+     from over 20 ft, finished within 3 ft      → a good long putt, not a miss
+   Good putt = holed, a good long putt, or good pace on the golfer's line (read or luck kept it out).
+   miss is stored as short / left / right (left and right = past the hole on that side); long is from older rounds. */
+const LAG_FT=20,LAG_OK=3;
+const PUTT_B=BAND.putt.filter(b=>b[0]>=2);
+const ftS=l=>l.replace(' ft','');
+function puttCall(s,rev){if(!s.next)return {k:'holed'};const n=s.next,L=n.d,off=n.lie!=='G';
+ if(!off&&s.d>LAG_FT&&L<=LAG_OK)return {k:'lag'};if(!s.miss)return null;
+ if(s.miss==='short')return {k:'speed',dir:'short'};if(off||L>=2||s.why==='speed')return {k:'speed',dir:'long'};
+ const dir=s.miss==='left'||s.miss==='right'?s.miss:null,w=s.why==='stroke'?'start':s.why||({'Start line':'start',Read:'read','Lip-out':'luck','Bumpy green':'luck'})[rev&&rev.d];
+ return {k:w||'line',dir}}
+/* does this missed putt need the one question about line? */
+const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<=LAG_FT&&(p.miss==='left'||p.miss==='right'));
+const PT_WHY=[['start','Start line','It didn’t start where you aimed'],['read','Read','It started on line but broke differently'],['luck','Luck','Lipped out or hit a bump']];
+const PT_TAG={speed:'Speed',start:'Start line',read:'Good putt · read',luck:'Good putt · luck',lag:'Good putt',line:'Line'};
+const PT_DIR={short:'come up short',long:'run 2 ft or more past',left:'finish left',right:'finish right'};
+/* every putt with its call, the hole's first putt and the shot before it */
+function puttData(D){const g={};D.shots.forEach(s=>{const k=s.ri+'-'+s.hole;(g[k]=g[k]||[]).push(s)});const P=[],H=[];
+ Object.values(g).forEach(ss=>{const j=ss.findIndex(s=>s.lie==='G');if(j<0)return;const r=D.R[ss[0].ri],h=r.holes[ss[0].hole],L=ss.slice(j).filter(s=>s.lie==='G').map((s,n)=>({...s,n,tour:r.detail==='tour',call:puttCall(s,((r.rev||{}).s||{})[s.hole+'-'+s.i])}));
+  L.forEach(s=>P.push(s));H.push({ri:ss[0].ri,hole:ss[0].hole,h,p:L,from:ss[j-1]})});return {P,H}}
+const PT_END=s=>({short:'finished short',left:'went past on the left',right:'went past on the right',long:'went past'})[s.miss]||'missed';
+const isMiss=c=>c&&c.k!=='holed'&&c.k!=='lag';
+const topOf=(L,f)=>{const m={};L.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||null};
+const perRound=(D,ss)=>D.per.map((_,ri)=>ss.filter(s=>s.ri===ri).reduce((t,s)=>t+s.sg,0));
+/* the one-sentence diagnosis: the length that costs most, and the miss behind it */
+function puttDx(D){if(!D.n)return null;const X=puttData(D),B=PUTT_B.map(([lo,hi,l])=>{const ss=X.P.filter(s=>s.d>lo&&s.d<=hi);return {l,lo,ss,sg:ss.reduce((t,s)=>t+s.sg,0)/D.n}}),w=B.filter(b=>b.ss.length>=8).sort((a,b)=>a.sg-b.sg)[0];
+ if((!w||w.sg>-.05)&&B.some(b=>b.ss.length<8&&b.sg<=-.1))return {X,B,w:null,t:'Too few putts to say which length costs you most.',s:'Each length needs 8 putts before it’s compared.'};
+ if(!w||w.sg>-.05)return {X,B,w:null,t:'No length stands out: putting holds up from everywhere.',s:'No length costs you more than 0.05 strokes a round.'};
+ const ms=w.ss.filter(s=>isMiss(s.call)&&s.call.dir),t=topOf(ms,s=>s.call.dir),one=ms.length>=5&&t&&t[1]/ms.length>=.4;
+ return {X,B,w,dir:one?t[0]:null,t:`You lose most from ${w.l}${one?`, and ${t[1]/ms.length>=.6?'most of ':''}those misses ${t[1]/ms.length>=.6?'':'mainly '}${PT_DIR[t[0]]}`:''}.`,s:`${w.ss.length} putts, ${Math.abs(w.sg).toFixed(1)} strokes lost a round${ms.length>=5&&!one?'. The misses go every way':''}.`,c:inConf(perRound(D,w.ss))}}
+function puttStrip(B,w){const M=Math.max(.2,...B.map(b=>Math.abs(b.sg))),L=B.filter(b=>b.ss.length);
+ return `<div class="pt-strip" style="grid-template-columns:repeat(${L.length},1fr)" role="img" aria-label="Strokes gained a round by putt length: ${L.map(b=>b.l+' '+sg1(b.sg)).join(', ')}">${L.map(b=>{const v=b.sg,h=Math.max(2,Math.abs(v)/M*34);return `<div class="${w&&b.l===w.l?'on':''} ${b.ss.length<8?'thin':''}"><span class="u">${v>=.05?`<b>${sg1(v)}</b>`:''}<i style="height:${v>0?h:0}px"></i></span><span class="d"><i style="height:${v<0?h:0}px"></i>${v<.05?`<b>${sg1(v)}</b>`:''}</span><em>${ftS(b.l).replace('Over ','')+(b.l.startsWith('Over')?'+':'')}</em></div>`}).join('')}</div><p class="pt-cap">Strokes a round by length, in feet</p>`}
+function puttHero(D,bk,g,ns,n,trend){const x=puttDx(D);
+ return `<div class="card ar-hero"><div class="pt-top"><span class="ar-ey">Putting · ${ns} shot-by-shot round${ns===1?'':'s'}${n>ns?` of ${n}`:''}</span>${x&&x.c?confChip(x.c):''}</div>
+  <p class="ar-lead">${x.t}</p><p class="ar-n" style="margin-top:4px">${x.s}</p>${puttStrip(x.B,x.w)}
+  <div class="pt-sg"><span>Strokes gained vs ${BASE[bk].n.toLowerCase()}</span><b class="disp t-${T3(sgTone(g))}">${sg1(g)}</b></div>${trend}</div>`}
+/* good putts: only Advanced rounds record where a miss finished */
+function goodPutts(X){const L=X.P.filter(s=>s.tour&&s.d>2),k=L.filter(s=>s.call&&s.call.k!=='line'),c=x=>k.filter(s=>s.call.k===x),G={holed:c('holed'),lag:c('lag'),read:c('read'),luck:c('luck'),speed:c('speed'),start:c('start')},n=k.length,good=G.holed.length+G.lag.length+G.read.length+G.luck.length;
+ return {...G,n,good,line:L.filter(s=>s.call&&s.call.k==='line').length,rate:n?good/n:null}}
+function goodCard(G){if(!G.n)return arCard('Good putts',arNote('Log a round in Advanced and tap where each missed putt finished. Fore! works out whether it was speed or line.'));
+ const near=G.lag.length,kept=G.read.length+G.luck.length,sg=[['h',G.holed.length],['l',near],['k',kept],['s',G.speed.length],['t',G.start.length]],d=(L,x)=>L.filter(s=>s.call.dir===x).length,
+  row=(c,l,v,sub)=>v?`<div class="pt-r"><i class="${c}"></i><span class="grow"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><b>${arPct(v,G.n)}</b></div>`:'';
+ return arCard('Good putts',`<div class="pt-gh"><b class="disp">${arPct(G.good,G.n)}</b><span>rolled the way you meant, whether or not they dropped</span></div>
+  <div class="pt-bar">${sg.filter(x=>x[1]).map(([c,v])=>`<i class="${c}" style="flex:${v}"></i>`).join('')}</div>
+  ${row('h','Holed',G.holed.length)}${row('l','Long putt, finished within 3 ft',near)}${row('k','Good roll, stayed out',kept,`${G.read.length} read · ${G.luck.length} luck`)}
+  <div class="pt-div">What cost you</div>${row('s','Speed',G.speed.length,`${d(G.speed,'short')} short · ${d(G.speed,'long')} two feet or more past`)}${row('t','Start line',G.start.length,`${d(G.start,'left')} left · ${d(G.start,'right')} right`)}`
+  +arNote(`The target is about a foot past. Short, or 2 ft past, is speed. Line only counts when the pace was right.${G.line?` ${G.line} line miss${G.line===1?'':'es'} not tagged and left out.`:''}`),`${G.n} putts from 3 ft or more`)}
+/* one habit or scattered */
+function usualMiss(X,D){const L=X.P.filter(s=>s.tour&&s.d>2&&isMiss(s.call)&&s.call.dir),n=L.length;if(n<6)return '';const c=k=>L.filter(s=>s.call.dir===k).length,T=topOf(L,s=>s.call.dir),sh=T[1]/n,by=D.per.map((_,ri)=>L.filter(s=>s.ri===ri)).filter(q=>q.length>=3),same=by.filter(q=>q.filter(s=>s.call.dir===T[0]).length===Math.max(...['short','long','left','right'].map(k=>q.filter(s=>s.call.dir===k).length))).length,
+  W={short:'short',long:'two feet or more past',left:'left',right:'right'},a=L.filter(s=>s.d<=LAG_FT),b=L.filter(s=>s.d>LAG_FT),ta=a.length>=6&&topOf(a,s=>s.call.dir),tb=b.length>=6&&topOf(b,s=>s.call.dir);
+ const thin=n<15,hab=sh>=.45&&!thin,lead=thin?`Mostly ${W[T[0]]} so far.`:hab?`One habit: ${Math.round(sh*100)}% of your misses finish ${W[T[0]]}.`:sh<.36?'Scattered: your misses go every way.':`Leaning ${W[T[0]]}, but not one clear habit.`;
+ return arCard('Same miss or scattered',`<p class="pt-v">${lead}</p>`+arBlocks2([['Short',c('short'),''],['Past',c('long'),''],['Left',c('left'),''],['Right',c('right'),'']])
+  +arNote(`${by.length>=3?`${W[T[0]].charAt(0).toUpperCase()+W[T[0]].slice(1)} was the biggest miss in ${same} of ${by.length} rounds. `:''}${ta&&tb&&ta[0]!==tb[0]?`Up to 20 ft it’s mostly ${W[ta[0]]}; over 20 ft, mostly ${W[tb[0]]}. `:''}Left and right are misses with good pace.`),`${n} misses${thin?' · early sign':''}`)}
+function lengthCards(X,D,bk){const cell=(l,n)=>`${l}<small>${n} putt${n===1?'':'s'}</small>`,DW={short:'Short',long:'Past',left:'Left',right:'Right'};
+ const near=PUTT_B.filter(b=>b[1]<=LAG_FT).map(([lo,hi,l])=>{const ss=X.P.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const pct=ss.filter(s=>!s.next).length/ss.length*100,ex=ss.reduce((x,s)=>x+makeRate(s.d,bk),0)/ss.length,ms=ss.filter(s=>isMiss(s.call)&&s.call.dir),t=topOf(ms,s=>s.call.dir);
+  return [cell(l,ss.length),`<b class="${ss.length<8?'':pct>=ex-3?'sgp':pct<ex-12?'sgn':''}">${Math.round(pct)}%</b>`,Math.round(ex)+'%',ms.length>=4&&t?`${DW[t[0]]}<small>${arPct(t[1],ms.length)}</small>`:'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]});
+ const far=PUTT_B.filter(b=>b[0]>=LAG_FT).map(([lo,hi,l])=>{const ss=X.P.filter(s=>s.d>lo&&s.d<=hi);if(!ss.length)return null;const ms=ss.filter(s=>s.next),f=X.H.filter(h=>h.p[0].d>lo&&h.p[0].d<=hi);
+  return [cell(l,ss.length),`<b>${arPct(ss.filter(s=>!s.next||s.next.d<=LAG_OK).length,ss.length)}</b>`,ms.length?inMean(ms.map(s=>s.next.d)).toFixed(1)+' ft':'–',f.length?arPct(f.filter(h=>h.p.length>=3).length,f.length):'–',arSG(ss.reduce((t,s)=>t+s.sg,0)/D.n)]});
+ return (near.some(Boolean)?arCard('Holing putts',arTbl(['Length','Holed',BSHORT[bk]||'Tour','Main miss','A round'],'1.25fr .75fr .7fr .9fr .8fr',near),'Up to 20 ft'):'')
+  +(far.some(Boolean)?arCard('Long putts',arTbl(['Length','In 3 ft','Leave','3-putt','A round'],'1.25fr .75fr .75fr .8fr .8fr',far)+arNote('In 3 ft: holed, or finished within 3 ft of the hole.'),'Over 20 ft'):'')}
+/* second putts: what the first one left behind */
+const stressN=(X,D)=>X.P.filter(s=>s.n===1&&s.d>=3&&s.d<=6).length/D.n;
+function stressCard(X,D){const S=X.P.filter(s=>s.n===1);if(S.length<6)return '';const t=S.filter(s=>s.d<=2),m=S.filter(s=>s.d>=3&&s.d<=6),f=S.filter(s=>s.d>6),r=L=>(L.length/D.n).toFixed(1),hd=m.filter(s=>!s.next).length,sh=X.H.filter(h=>h.p[1]&&h.p[1].d>=3&&h.p[1].d<=6&&h.p[0].miss),short=sh.filter(h=>h.p[0].miss==='short').length;
+ return arCard('Stress left behind',arRate([['Tap-ins',r(t),'up to 2 ft','ok'],['Testers',r(m),'3–6 ft','big'],['Long again',r(f),'over 6 ft','']])
+  +arNote(m.length?`You holed ${hd} of ${m.length} testers (${arPct(hd,m.length)}).${sh.length>=5?` ${short} of ${sh.length} came from a first putt left short.`:''}`:'Nothing left between 3 and 6 ft.'),'Second putts a round')}
+/* why three-putts happened: a missed short one, a first putt that finished too far away, or a first putt that was too long to begin with */
+const T3_FAR=40;
+const t3Why=h=>h.p[1].d<=LAG_OK?'short':h.p[0].d>T3_FAR?'far':'lag';
+function t3Card(X){const L=X.H.filter(h=>h.p.length>=3);if(!L.length)return arCard('Why you three-putt',arNote('No three-putts in these rounds.'));const c=k=>L.filter(h=>t3Why(h)===k),lag=c('lag'),far=c('far'),sh=c('short'),ls=lag.filter(h=>h.p[0].miss==='short').length,lk=lag.filter(h=>h.p[0].miss).length,ap=far.filter(h=>h.from&&h.from.cat==='app').length;
+ return arCard('Why you three-putt',arBlocks2([['First putt',lag.length,'finished over 3&nbsp;ft away'],['Short one',sh.length,'missed from 3 ft or less'],['Too far away',far.length,`first putt over ${T3_FAR}&nbsp;ft`]])
+  +arNote([lk?`First putts: ${ls} of ${lk} came up short.`:'',far.length?`Too far away belongs to the shot before: ${ap} approach${ap===1?'':'es'}${far.length>ap?`, ${far.length-ap} from around the green`:''}.`:'','Longest first putt: '+Math.max(...L.map(h=>h.p[0].d))+' ft.'].filter(Boolean).join(' ')),`${L.length} three-putt${L.length===1?'':'s'}${L.length<8?' · early sign':''}`)}
+/* pace on the first three greens against the rest, allowing for the length of the putts */
+function earlyCard(X){const F=X.H.filter(h=>h.p[0].d>10).map(h=>({e:h.hole<3,d:h.p[0].d,L:h.p[1]?h.p[1].d:0,t:h.p.length>=3})),A=F.filter(x=>x.e),B=F.filter(x=>!x.e);if(A.length<8||B.length<20)return '';
+ const mx=inMean(B.map(x=>x.d)),my=inMean(B.map(x=>x.L)),b=B.reduce((t,x)=>t+(x.d-mx)*(x.L-my),0)/Math.max(1,B.reduce((t,x)=>t+(x.d-mx)**2,0)),res=x=>x.L-(my+b*(x.d-mx)),ra=A.map(res),rb=B.map(res),df=inMean(ra),cf=inWelch(rb,ra);
+ const row=(l,L)=>[`${l}<small>${L.length} first putts</small>`,`<b>${arPct(L.filter(x=>x.L<=LAG_OK).length,L.length)}</b>`,inMean(L.map(x=>x.L)).toFixed(1)+' ft',arPct(L.filter(x=>x.t).length,L.length)];
+ return arCard('Finding the pace',`<p class="pt-v">${df>=.4?`Your first three greens finish ${df.toFixed(1)} ft further away than the rest.`:df<=-.4?`You start well: the first three greens finish ${(-df).toFixed(1)} ft closer than the rest.`:'You find the pace from the first green.'}</p>`
+  +arTbl(['Greens','In 3 ft','Leave','3-putt'],'1.4fr .8fr .8fr .8fr',[row('Holes 1–3',A),row('Holes 4–18',B)])+arNote('First putts from over 10 ft. The comparison allows for how long the putts were.'),Math.abs(df)>=.4?cf[0]:'')}
+function puttBody(D,bk,X){return goodCard(goodPutts(X))+usualMiss(X,D)+lengthCards(X,D,bk)+stressCard(X,D)+t3Card(X)+earlyCard(X)}
+/* the line on the tab's Putting card */
+function puttTabLine(D){const x=puttDx(D);return x&&x.w?`<div class="pf-debt"><p>${x.t}</p></div>`:''}
+
+/* ---------- approach: what each one left, and from which lie ---------- */
+function leaveCard(go,hOf){const n=go.length,on=go.filter(s=>s.next&&s.next.lie==='G'),avg=L=>L.length?L.reduce((t,s)=>t+s.sg,0)/L.length:0,pt=L=>L.length?inMean(L.map(s=>hOf(s).pt)).toFixed(2):'–',
+  R=[['Inside 10 ft',go.filter(s=>!s.next||(s.next.lie==='G'&&s.next.d<=10))],['11–30 ft',on.filter(s=>s.next.d>10&&s.next.d<=30)],['Over 30 ft',on.filter(s=>s.next.d>30)],['Missed the green',go.filter(s=>s.next&&s.next.lie!=='G')]];
+ return arCard('What you leave',arTbl(['Finish','Share','Your putts','SG a shot'],'1.4fr .7fr .9fr .9fr',R.map(([l,L],i)=>L.length?[`${l}<small>${L.length} shots</small>`,`<b>${arPct(L.length,n)}</b>`,i===3?'–':pt(L),arSG(avg(L))]:null))+arNote('Your putts: how many you take, on average, once you finish there.'),`${n} approaches`)}
+function lieCard(go){const R=[['T','Tee, par 3s'],['F','Fairway'],['R','Rough'],['S','Bunker']].map(([k,l])=>{const L=go.filter(s=>s.lie===k),on=L.filter(s=>s.next&&s.next.lie==='G');return L.length?[`${l}<small>${L.length} shots · avg ${Math.round(inMean(L.map(s=>s.d)))} yd</small>`,`<b>${arPct(on.length,L.length)}</b>`,on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–',arSG(L.reduce((t,s)=>t+s.sg,0)/L.length)]:null});
+ return arCard('By lie',arTbl(['From','Greens','Leave','SG a shot'],'1.6fr .75fr .7fr .9fr',R)+arNote('Strokes gained allows for the lie and the distance, so it’s the fair comparison.'))}
+
+/* ---------- missed greens to saved pars ----------
+   One round: a lane for each missed green, running down until the par is lost. Many rounds: the same three steps, averaged. */
+function saveHoles(r){return r.holes.map((h,i)=>{const P=h.pos;if(!P||h.s-h.pt<=h.p-2)return null;const j=P.findIndex(x=>x.lie==='G'),k=j<0?h.s:j+P.slice(0,j).reduce((t,x)=>t+(x.pen||0),0),d=j<0?0:P[j].d,par=h.s<=h.p,late=j>=0?k+1>h.p:h.s>h.p,near=!late&&(j<0||d<=10),
+   g=P.findIndex((x,q)=>q>0&&x.lie!=='G'&&x.d<=30),g0=g<0?99:g+P.slice(0,g).reduce((t,x)=>t+(x.pen||0),0);
+  return {i,h,near,par,d,why:par?null:late?(g0+2<=h.p?'chip':'before'):near?'putt':'chip'}}).filter(Boolean)}
+const SV_1={before:'No putt for par',chip:'The chip didn’t leave a short par putt',putt:'Missed the par putt from inside 10 ft'};
+function saveCard(r,f){if(!isSbs(r))return '';const L=saveHoles(r),n=L.length;if(!n)return '';const nr=L.filter(x=>x.near).length,sv=L.filter(x=>x.par).length,ls=L.filter(x=>!x.par),c=k=>ls.filter(x=>x.why===k).length,sel=f&&f.fh!=null&&f.fh!==''?L.find(x=>x.i===+f.fh):null,t=topOf(ls,x=>x.why),
+  lead=!ls.length?`Every missed green saved.`:`${ls.length} par${ls.length===1?'':'s'} lost after missing the green${ls.length>1&&t[1]>ls.length/2?`, mostly on ${t[0]==='putt'?'the par putt':t[0]==='chip'?'the chip':'shots before the green'}`:''}.`,
+  col=(on,x,last)=>`<i class="${on?'on':''} ${last?'last':''}"></i>`;
+ return `<div class="card ar-c sv"><div class="ar-h"><span>Saving par</span><em>${sv} of ${n} saved</em></div><p class="pt-v">${lead}</p>
+  <div class="sv-g" style="grid-template-columns:104px repeat(${n},minmax(0,1fr))"><span class="sv-l">Hole</span>${L.map(x=>`<button class="sv-h ${sel===x?'sel':''}" data-set="fh=${sel===x?'':x.i}" aria-label="Hole ${x.i+1}: ${x.par?'par saved':SV_1[x.why]}">${x.i+1}</button>`).join('')}
+   <span class="sv-l">Missed green<b>${n}</b></span>${L.map(x=>`<span class="sv-c on ${x.near?'dn':''}"><i></i></span>`).join('')}
+   <span class="sv-l">Short par putt<b>${nr}</b></span>${L.map(x=>`<span class="sv-c ${x.near?'on':''} ${x.near&&x.par?'dn':''}"><i></i></span>`).join('')}
+   <span class="sv-l">Par saved<b>${sv}</b></span>${L.map(x=>`<span class="sv-c ${x.par?'on win':''}"><i></i></span>`).join('')}</div>
+  <p class="ar-n">${sel?`<b>Hole ${sel.i+1}</b> · ${SCN(sel.h.s-sel.h.p)} ${sel.h.s}. ${sel.par?(sel.h.pt===0?'Chipped in.':sel.near?`Par or better from ${sel.d} ft.`:`Holed a long one from ${sel.d} ft.`):`${SV_1[sel.why]}${sel.d?` (first putt ${sel.d} ft)`:''}.`}`:'Short par putt: inside 10 ft, or holed from off the green. Tap a hole to see what happened.'}</p></div>`}
+function saveAvg(R){const L=R.flatMap(saveHoles),n=R.length;if(L.length<5)return '';const a=L.length/n,b=L.filter(x=>x.near).length/n,c=L.filter(x=>x.par).length/n,ls=L.filter(x=>!x.par),t=topOf(ls,x=>x.why),row=(l,v,cl,s)=>`<div class="sv-a"><span>${l}</span><i class="${cl}" style="width:${Math.max(4,v/a*100).toFixed(1)}%"></i><b class="disp">${v.toFixed(1)}</b><small>${s}</small></div>`,N=k=>(ls.filter(x=>x.why===k).length/n).toFixed(1);
+ return arCard('Saving par',`<div class="sv-w">${row('Missed greens',a,'','')}${row('Short par putt',b,'m',arPct(b,a))}${row('Saved par',c,'w',arPct(c,a))}</div>`
+  +(ls.length?`<p class="pt-v" style="margin:14px 0 8px">${t[0]==='putt'?'The par putt costs':t[0]==='chip'?'The chip costs':'Shots before the green cost'} you the most pars.</p>`+arRate([['Before the green',N('before'),'no putt for par',t[0]==='before'?'big':''],['The chip',N('chip'),'no short par putt',t[0]==='chip'?'big':''],['The putt',N('putt'),'missed inside 10 ft',t[0]==='putt'?'big':'']]):'')
+  +arNote('Pars lost a round, by where they went. A short par putt is inside 10 ft, or holed from off the green. Open a round to see it hole by hole.'),'An average round')}
+
+/* ---------- what big scores come from ---------- */
+const BIG_K=[['pen','A penalty'],['ott','The tee shot'],['app','The approach'],['arg','Around the green'],['three','A three-putt'],['many','Several shots']];
+function bigCauses(R,bk){const out=[],h0=sxH(bk);let all=0;R.forEach(r=>{all+=r.holes.filter(h=>h.s>=h.p+2).length;if(!isSbs(r)||!r.holes.some(h=>h.s>=h.p+2))return;const res=sxRound(r,h0),dp=debtPairs(r,res);
+  r.holes.forEach((h,i)=>{if(h.s<h.p+2)return;const b={};let T=0;res.shots.filter(s=>s.hole===i&&s.sg<0).forEach(s=>{const p=dp.find(x=>x.from.hole===i&&x.from.i===s.i),k=s.pen?'pen':p?(p.to.pen?'pen':p.to.cat):s.cat==='putt'?(h.pt>=3?'three':'putt'):s.cat;b[k]=(b[k]||0)-s.sg;T-=s.sg});
+   const t=Object.entries(b).sort((x,y)=>y[1]-x[1])[0];out.push({k:t&&t[0]!=='putt'&&t[1]>=T*.5?t[0]:'many',lost:-res.holes[i].sg,r,i})})});return {L:out,all}}
+function bigCard(R,bk){const {L,all}=bigCauses(R,bk);if(!L.length)return '';const n=R.filter(isSbs).length,rows=BIG_K.map(([k,l])=>{const x=L.filter(y=>y.k===k);return [l,x.length,x.reduce((t,y)=>t+y.lost,0)/n,x]}).filter(x=>x[1]).sort((a,b)=>b[2]-a[2]),t=rows[0];
+ return arCard('What causes big scores',`<p class="pt-v">${L.length<5?`Too few to call: ${L.length} double${L.length===1?'':'s'} or worse in ${n} rounds.`:t[0]==='Several shots'?'Most often, no single shot: several add up on one hole.':`${t[0]} costs the most: ${t[1]} of your ${L.length} doubles or worse.`}</p>`
+  +arTbl(['Main cause','Holes','Share','A round'],'1.5fr .6fr .7fr .8fr',rows.map(([l,c,v])=>[l,c,`<b>${arPct(c,L.length)}</b>`,arSG(-v)]))
+  +arNote(`The cause is the one that lost at least half the strokes on the hole. A punch-out counts against the shot that made it necessary.${all>L.length?` ${all-L.length} on scorecard rounds aren’t included.`:''}`),`${L.length} hole${L.length===1?'':'s'}${L.length<10?' · early sign':''}`)}
+
+/* ---------- WHAT GOES TOGETHER: links across rounds ----------
+   Compares how often something happens after an event with how often it happens otherwise. Links, not causes.
+   Several links are checked at once, so the bar is higher than elsewhere: z of 1.96 for Likely, 2.8 for Clear pattern. */
+const LK_MIN=12;
+function linkTests(R){const T=[],H=[];R.forEach((r,ri)=>{r.holes.forEach((h,i)=>{const P=h.pos,q={r,i,h,nx:r.holes[i+1],bog:h.s>h.p,brd:h.s<h.p,three:h.pt>=3,gm:h.s-h.pt>h.p-2};
+   if(P){q.fw=h.p>3?(!P[0].pen&&P[1]&&(P[1].lie==='F'||P[1].lie==='G')):null;q.pen=P.some(x=>x.pen);q.ms=P.some((x,j)=>x.lie==='G'&&x.d<=6&&P[j+1])}else{q.fw=h.p>3&&h.fw?h.fw==='hit':null}
+   H.push(q)})});
+ const at=(q)=>H.find(x=>x.r===q.r&&x.i===q.i+1),N=H.map(q=>[q,at(q)]).filter(x=>x[1]);
+ const add=(t,a,b,o,L)=>{const A=L.filter(x=>x[0]),B=L.filter(x=>!x[0]),ka=A.filter(x=>x[1]).length,kb=B.filter(x=>x[1]).length;if(A.length<LK_MIN||B.length<LK_MIN||ka+kb<5){T.push({t:t[0],a,b,o,na:A.length,few:true});return}
+  const pa=ka/A.length,pb=kb/B.length,p=(ka+kb)/(A.length+B.length),se=Math.sqrt(p*(1-p)*(1/A.length+1/B.length)),z=se?(pa-pb)/se:0;T.push({t:z>=0?t[0]:t[1],q:t[2],a,b,o,pa,pb,na:A.length,nb:B.length,z})};
+ const fwH=H.filter(q=>q.fw!=null);
+ add(['More three-putts after a missed fairway','Fewer three-putts after a missed fairway','Missed fairway and three-putts'],'Missed fairway','Fairway hit','three-putts',fwH.map(q=>[!q.fw,q.three]));
+ add(['A bogey is often followed by a missed fairway','You find more fairways after a bogey','Bogey, then the next tee shot'],'After a bogey','After par or better','fairways missed',N.filter(x=>x[1].fw!=null).map(([q,n])=>[q.bog,!n.fw]));
+ add(['A missed short putt follows you to the next hole','You respond well to a missed short putt','Missed putt inside 6 ft, then the next hole'],'After a short miss','After other holes','bogeys or worse',N.filter(x=>x[0].h.pos).map(([q,n])=>[q.ms,n.bog]));
+ add(['More bogeys after a three-putt','Fewer bogeys after a three-putt','Three-putt, then the next hole'],'After a three-putt','After other holes','bogeys or worse',N.map(([q,n])=>[q.three,n.bog]));
+ add(['A penalty often costs the next hole too','You reset well after a penalty','Penalty, then the next hole'],'After a penalty','After other holes','bogeys or worse',N.filter(x=>x[0].h.pos).map(([q,n])=>[q.pen,n.bog]));
+ add(['Birdies are often given back','Birdies carry over to the next hole','Birdie, then the next hole'],'After a birdie','After other holes','bogeys or worse',N.map(([q,n])=>[q.brd,n.bog]));
+ add(['Missed greens come in runs','A missed green rarely leads to another','Missed green, then the next green'],'After a missed green','After a green hit','greens missed',N.map(([q,n])=>[q.gm,n.gm]));
+ return T}
+const lkConf=z=>{const a=Math.abs(z);return a>=2.8?['Clear pattern','c']:a>=1.96?['Likely','l']:a>=1.5?['Early sign','e']:null};
+/* whole rounds: does one thing about a round go with how the rest of it scores */
+function roundLinks(R){const F=R.filter(r=>r.holes.length===18),tp=h=>h.reduce((t,x)=>t+x.s-x.p,0),out=[],cmp=(t,a,b,A,B,u)=>{if(A.length<4||B.length<4){out.push({q:t,few:true});return}const se=Math.sqrt(inSd(A)**2/A.length+inSd(B)**2/B.length)||1;out.push({q:t,a,b,ma:inMean(A),mb:inMean(B),na:A.length,nb:B.length,z:(inMean(A)-inMean(B))/se,u})};
+ cmp('How you start, and the rest of the round','Opening three level or better','Opening three over par',F.filter(r=>tp(r.holes.slice(0,3))<=0).map(r=>tp(r.holes.slice(3))),F.filter(r=>tp(r.holes.slice(0,3))>0).map(r=>tp(r.holes.slice(3))),'to par on holes 4–18');
+ const S=F.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')),G=S.map((r,i)=>i?[(pdate(r.d)-pdate(S[i-1].d))/864e5,tp(r.holes)]:null).filter(Boolean);
+ cmp('Time between rounds, and your score','Within a week of the last','After a longer gap',G.filter(x=>x[0]<=7).map(x=>x[1]),G.filter(x=>x[0]>7).map(x=>x[1]),'to par');
+ const fw=F.map(r=>{const s=rstat(r);return s.fwN?[s.fwH/s.fwN,tp(r.holes)]:null}).filter(Boolean),m=inMean(fw.map(x=>x[0]));
+ cmp('Fairways hit, and your score','More fairways than usual','Fewer than usual',fw.filter(x=>x[0]>=m).map(x=>x[1]),fw.filter(x=>x[0]<m).map(x=>x[1]),'to par');return out}
+const RL_T={'How you start, and the rest of the round':['A good start carries on','You play better after a slow start'],'Time between rounds, and your score':['You score better playing often','You score better after a break'],'Fairways hit, and your score':['You score better when you find fairways','You score better in rounds with fewer fairways']};
+const tpS1=v=>Math.abs(v)<.05?'E':(v>0?'+':'−')+Math.abs(v).toFixed(1);
+function linkCard(x){const c=lkConf(x.z),M=Math.max(x.pa,x.pb,.01),bar=(l,p,n,on)=>`<div class="lk-r ${on?'on':''}"><span>${l}<small>${n} holes</small></span><i><u style="width:${(p/M*100).toFixed(1)}%"></u></i><b>${Math.round(p*100)}%</b></div>`;
+ return `<div class="card ar-c lk"><div class="lk-h"><b>${x.t}</b>${confChip(c)}</div>${bar(x.a,x.pa,x.na,true)}${bar(x.b,x.pb,x.nb)}<p class="ar-n">Share of holes with ${x.o}.</p></div>`}
+function thruCard(D){const n=D.n;if(n<3)return '';const L=[[0,3],[3,6],[6,9],[9,12],[12,15],[15,18]].map(([a,b])=>{const v=D.per.filter(p=>p.res.holes.length===18).map(p=>p.res.holes.slice(a,b).reduce((t,h)=>t+h.sg,0));return {l:`${a+1}–${b}`,v:inMean(v),n:v.length}});if(!L[0].n)return '';const M=Math.max(.3,...L.map(x=>Math.abs(x.v))),s=L.slice().sort((x,y)=>x.v-y.v),w=s[0],be=s[5];
+ return arCard('Through the round',`<p class="pt-v">${be.v-w.v>=.4?`Strongest on holes ${be.l}, weakest on ${w.l}.`:'Steady from first hole to last.'}</p><div class="pt-strip six" style="grid-template-columns:repeat(6,1fr)" role="img" aria-label="Strokes gained by holes: ${L.map(x=>x.l+' '+sg1(x.v)).join(', ')}">${L.map(x=>{const h=Math.max(2,Math.abs(x.v)/M*34);return `<div class="${x===w&&be.v-w.v>=.4?'on':''}"><span class="u">${x.v>=.05?`<b>${sg1(x.v)}</b>`:''}<i style="height:${x.v>0?h:0}px"></i></span><span class="d"><i style="height:${x.v<0?h:0}px"></i>${x.v<.05?`<b>${sg1(x.v)}</b>`:''}</span><em>${x.l}</em></div>`}).join('')}</div>`+arNote('Strokes gained on each set of three holes, which allows for their length.'),`${L[0].n} rounds`)}
+const LK_ROUNDS=5;
+function linkSum(R){const T=linkTests(R).filter(x=>!x.few&&lkConf(x.z)).sort((x,y)=>Math.abs(y.z)-Math.abs(x.z)),RL=roundLinks(R).filter(x=>!x.few&&lkConf(x.z)).sort((x,y)=>Math.abs(y.z)-Math.abs(x.z));return {T,RL}}
+function pfLinkCard(a,R,sid){if(R.length<LK_ROUNDS)return '';const {T,RL}=linkSum(R),t=T.filter(x=>Math.abs(x.z)>=1.96)[0],rl=RL.filter(x=>Math.abs(x.z)>=1.96)[0],b=t?[t.t,`${Math.round(t.pa*100)}% of holes, against ${Math.round(t.pb*100)}% otherwise`]:rl?[RL_T[rl.q][rl.z<0?0:1],`${tpS1(rl.ma)} against ${tpS1(rl.mb)} ${rl.u}`]:['No strong links yet','What tends to happen together in your rounds'];
+ return `<button class="card ar-link" ${goA('g.links',{sid})}><span class="grow"><em class="ar-ey" style="font-style:normal">What goes together</em><b>${b[0]}</b><small>${b[1]}</small></span>${CHEV}</button>`}
+def('g.links',{code:'NG50g',name:'What goes together',note:'L1. Links across the filtered rounds: what happens more often after a missed fairway, a bogey, a three-putt, a penalty or a birdie; what kind of round goes with better scoring; and strokes gained through the round. Links, not causes.',
+ render(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid),D=inData(sid,bk),top=a.role==='golfer'?sgfBar(a):'';
+  if(R.length<LK_ROUNDS)return SB()+H1('What goes together')+SCROLL(`<div class="pad">${top}<div class="empty" style="margin-top:80px">Links need at least ${LK_ROUNDS} rounds. ${R.length} match${R.length===1?'es':''} these filters.</div></div>`,102,'pb-tab');
+  const A=linkTests(R),B=roundLinks(R),{T,RL}=linkSum(R),none=[...A,...B].filter(x=>!x.few&&!lkConf(x.z)),few=[...A,...B].filter(x=>x.few),all=[...T,...RL],k=all.filter(x=>Math.abs(x.z)>=1.96).length,es=all.length-k;
+  const hero=`<div class="card ar-hero"><span class="ar-ey">${R.length} rounds</span><p class="ar-lead">${k?`${k} thing${k===1?'':'s'} in your game tend${k===1?'s':''} to go together${es?`, and ${es} more ${es===1?'is an early sign':'are early signs'}`:''}.`:es?`Only early signs so far: ${es} possible link${es===1?'':'s'}.`:'No link stands out in these rounds.'}</p><p class="ar-n" style="margin-top:6px">Links show what happens together. They don’t prove that one causes the other.</p></div>`;
+  const rc=RL.map(x=>`<div class="card ar-c lk"><div class="lk-h"><b>${RL_T[x.q][x.z<0?0:1]}</b>${confChip(lkConf(x.z))}</div>${arRate([[x.a,tpS1(x.ma),`${x.na} rounds`,x.z<0?'ok':'big'],[x.b,tpS1(x.mb),`${x.nb} rounds`,x.z<0?'big':'ok']])}<p class="ar-n">Average ${x.u}.</p></div>`).join('');
+  return SB()+H1('What goes together')+SCROLL(`<div class="pad">${top}${hero}${T.map(linkCard).join('')}${rc}${D.n?thruCard(D):''}${none.length?arCard('Checked, no link',`<ul class="lk-n">${none.map(x=>`<li>${x.q}${x.pa!=null?`<span>${Math.round(x.pa*100)}% vs ${Math.round(x.pb*100)}%</span>`:`<span>${tpS1(x.ma)} vs ${tpS1(x.mb)}</span>`}</li>`).join('')}</ul>`):''}${few.length?`<p class="ar-n" style="margin:12px 4px 0">${few.length} more need more rounds before they can be checked.</p>`:''}</div>`,102,'pb-tab')}});
+
+/* ---------- sample rounds: where each missed putt finished, in line with what it left ---------- */
+function puttSample(r,seed){r.holes.forEach((h,k)=>h.pos&&h.pos.forEach((p,i)=>{const n=h.pos[i+1];if(p.lie!=='G'||!n)return;const q=sxRng(5000+seed*97+k*13+i)(),q2=sxRng(9000+seed*89+k*17+i)();
+  p.miss=q<(p.d>20?.56:p.d>10?.5:p.d>6?.3:.16)?'short':q2<.32?'left':'right';delete p.why;if(puttAsk(p,n)){const q3=sxRng(12000+seed*83+k*19+i)();p.why=q3<.42?'start':q3<.76?'read':'luck'}}))}
+/* sample rounds saved on a phone before this version had random misses: refresh those once, leave the golfer's own rounds alone */
+function puttMigrate(S0){if(!S0||S0.puttV===2)return;S0.puttV=2;if(!S0.rds||!S0.rds.sk)return;SEASON.forEach(([c,d,ctx],i)=>{if(i<6)return;const r=S0.rds.sk.find(x=>x.d===d&&x.course===COURSES[c].n&&x.sbs&&(x.ctx||{}).event===ctx.event&&!x.holes.some(h=>(h.pos||[]).some(p=>p.why)));if(r)puttSample(r,i)})}
+/* keep the selected area pill in view on narrow phones */
+{const s=SCREENS.sg,_m=s.mount;s.mount=function(a,L){if(_m)_m.apply(this,arguments);const e=L.el.querySelector('.pf-areas'),o=e&&e.querySelector('.on');if(o)e.scrollLeft=Math.max(0,o.offsetLeft-e.offsetLeft-(e.clientWidth-o.offsetWidth)/2)}}
+
 /* ---------- EDIT ONE SHOT (from the round report's hole story) ----------
-   Tap a shot: fix where it was played from, the distance, the club, where it finished, a penalty, and for putts how it missed
-   and why. Saving rebuilds that hole's score and putts from its shots; strokes gained, reviews and every analysis follow. */
+   Tap a shot: fix where it was played from, the distance, the club, where it finished, a penalty, and for putts where it finished. Saving rebuilds that hole's score and putts from its shots; strokes gained, reviews and every analysis follow. */
 const SE_LIES=[['F','Fairway'],['R','Rough'],['S','Bunker'],['X','Trees'],['G','Green']];
 const SE_SIDES=[['L','Left'],['R','Right'],['SH','Short'],['LG','Long']];
 ACT.shotEd=(a,arg)=>{if(a.role!=='golfer'){a.toast('Only the player can edit their shots');return}const [id,h,i]=arg.split('|');a.open('g.shotEdit',{id,h:+h,i:+i})};
@@ -5516,14 +5728,14 @@ def('g.shotEdit',{lvl:'sheet',code:'NG24e',name:'Edit a shot',note:'L2 sheet. Fi
   else body+=`<p class="t3" style="margin:6px 2px 0">From the tee, ${P[0].d} yd.</p>`;
   if(!putt)body+=lab('Club')+`<div class="se-chips scroll">${['',...CLUBS].map(c=>`<button class="${f.club===c?'on':''}" data-set="club=${c}">${c||'Not set'}</button>`).join('')}</div>`;
   if(!putt&&nx&&nx.lie!=='G')body+=lab('Where it finished')+chips('side',SE_SIDES,f.side);
-  if(putt&&!last)body+=lab('How it missed')+chips('miss',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],f.miss)+lab('Why')+chips('why',[['speed','Speed'],['read','Read'],['stroke','Stroke']],f.why);
+  if(putt&&!last){const c={lie:'G',d:+f.d,miss:f.miss,why:f.why,next:nx},k=f.miss?puttCall(c):null;body+=lab('Where it finished')+chips('miss',[['short','Short'],['left','Past, left'],['right','Past, right']],f.miss)+(puttAsk(c,nx)?lab('Good pace. What kept it out?')+chips('why',PT_WHY.map(x=>[x[0],x[1]]),f.why==='stroke'?'start':f.why):k&&k.k!=='line'?`<p class="t3" style="margin:12px 2px 0">${k.k==='speed'?`Counts as <b>speed</b>: ${k.dir==='short'?'it never reached the hole':`it finished ${nx.d} ft past`}.`:`Counts as a <b>good putt</b>: a long one that finished within 3 ft.`}</p>`:'')}
   if(!putt)body+=lab('Penalty')+chips('pen',[['0','None'],['1','1 stroke'],['2','2 strokes']],f.pen);
   return SHEET('Edit a shot',body,`<button class="btn w" data-act="shotSave">Save</button>`)},
  mount(a,L){const c=L.el.querySelector('.se-chips.scroll .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}});
 ACT.shotSave=(a,_,L)=>{const p=L.p,f=L.f,{r}=findR(p.id);if(!r)return;const h=r.holes[p.h],P=h.pos.map(x=>({...x})),x=P[p.i],d=Math.round(+f.d);
  if(p.i>0){if(!(d>0)||d>700){a.toast('Enter a distance');return}x.lie=f.lie;x.d=d}
  if(x.lie!=='G'){x.club=f.club||undefined;x.pen=+f.pen||0;delete x.miss;delete x.why;if(P[p.i+1]&&P[p.i+1].lie!=='G'){if(f.side)P[p.i+1].side=f.side;else delete P[p.i+1].side}}
- else{delete x.club;x.pen=0;if(p.i<P.length-1){x.miss=f.miss||undefined;x.why=f.why||undefined}}
+ else{delete x.club;x.pen=0;if(p.i<P.length-1){x.miss=f.miss||undefined;x.why=puttAsk({lie:'G',d,miss:f.miss},P[p.i+1])&&f.why||undefined}}
  commit(()=>{Object.assign(h,sxHoleFromPos(P,h.p))});a.back();a.toast('Shot updated')};
 
 /* ================= BOOT ================= */

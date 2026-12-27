@@ -1,6 +1,5 @@
 /* ---------- EDIT ONE SHOT (from the round report's hole story) ----------
-   Tap a shot: fix where it was played from, the distance, the club, where it finished, a penalty, and for putts how it missed
-   and why. Saving rebuilds that hole's score and putts from its shots; strokes gained, reviews and every analysis follow. */
+   Tap a shot: fix where it was played from, the distance, the club, where it finished, a penalty, and for putts where it finished. Saving rebuilds that hole's score and putts from its shots; strokes gained, reviews and every analysis follow. */
 const SE_LIES=[['F','Fairway'],['R','Rough'],['S','Bunker'],['X','Trees'],['G','Green']];
 const SE_SIDES=[['L','Left'],['R','Right'],['SH','Short'],['LG','Long']];
 ACT.shotEd=(a,arg)=>{if(a.role!=='golfer'){a.toast('Only the player can edit their shots');return}const [id,h,i]=arg.split('|');a.open('g.shotEdit',{id,h:+h,i:+i})};
@@ -15,12 +14,12 @@ def('g.shotEdit',{lvl:'sheet',code:'NG24e',name:'Edit a shot',note:'L2 sheet. Fi
   else body+=`<p class="t3" style="margin:6px 2px 0">From the tee, ${P[0].d} yd.</p>`;
   if(!putt)body+=lab('Club')+`<div class="se-chips scroll">${['',...CLUBS].map(c=>`<button class="${f.club===c?'on':''}" data-set="club=${c}">${c||'Not set'}</button>`).join('')}</div>`;
   if(!putt&&nx&&nx.lie!=='G')body+=lab('Where it finished')+chips('side',SE_SIDES,f.side);
-  if(putt&&!last)body+=lab('How it missed')+chips('miss',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],f.miss)+lab('Why')+chips('why',[['speed','Speed'],['read','Read'],['stroke','Stroke']],f.why);
+  if(putt&&!last){const c={lie:'G',d:+f.d,miss:f.miss,why:f.why,next:nx},k=f.miss?puttCall(c):null;body+=lab('Where it finished')+chips('miss',[['short','Short'],['left','Past, left'],['right','Past, right']],f.miss)+(puttAsk(c,nx)?lab('Good pace. What kept it out?')+chips('why',PT_WHY.map(x=>[x[0],x[1]]),f.why==='stroke'?'start':f.why):k&&k.k!=='line'?`<p class="t3" style="margin:12px 2px 0">${k.k==='speed'?`Counts as <b>speed</b>: ${k.dir==='short'?'it never reached the hole':`it finished ${nx.d} ft past`}.`:`Counts as a <b>good putt</b>: a long one that finished within 3 ft.`}</p>`:'')}
   if(!putt)body+=lab('Penalty')+chips('pen',[['0','None'],['1','1 stroke'],['2','2 strokes']],f.pen);
   return SHEET('Edit a shot',body,`<button class="btn w" data-act="shotSave">Save</button>`)},
  mount(a,L){const c=L.el.querySelector('.se-chips.scroll .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}});
 ACT.shotSave=(a,_,L)=>{const p=L.p,f=L.f,{r}=findR(p.id);if(!r)return;const h=r.holes[p.h],P=h.pos.map(x=>({...x})),x=P[p.i],d=Math.round(+f.d);
  if(p.i>0){if(!(d>0)||d>700){a.toast('Enter a distance');return}x.lie=f.lie;x.d=d}
  if(x.lie!=='G'){x.club=f.club||undefined;x.pen=+f.pen||0;delete x.miss;delete x.why;if(P[p.i+1]&&P[p.i+1].lie!=='G'){if(f.side)P[p.i+1].side=f.side;else delete P[p.i+1].side}}
- else{delete x.club;x.pen=0;if(p.i<P.length-1){x.miss=f.miss||undefined;x.why=f.why||undefined}}
+ else{delete x.club;x.pen=0;if(p.i<P.length-1){x.miss=f.miss||undefined;x.why=puttAsk({lie:'G',d,miss:f.miss},P[p.i+1])&&f.why||undefined}}
  commit(()=>{Object.assign(h,sxHoleFromPos(P,h.p))});a.back();a.toast('Shot updated')};

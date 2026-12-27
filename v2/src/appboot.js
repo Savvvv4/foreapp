@@ -81,7 +81,7 @@ function loadSample(quiet){clearState();FRESH=false;seed();clearSeen();document.
 const DATA_V='1',SKEY='forev2.state';let lastSaved='';
 function saveState(){try{const base=COURSES.length,extra=COURSES.filter(c=>c._user);const j=JSON.stringify({v:DATA_V,S,courses:extra});if(j===lastSaved)return;localStorage.setItem(SKEY,j);lastSaved=j}catch(e){}}
 function loadState(){try{const raw=localStorage.getItem(SKEY);if(!raw)return false;const o=JSON.parse(raw);if(!o||o.v!==DATA_V||!o.S)return false;
- const fresh=S;S=Object.assign({},fresh,o.S);(o.courses||[]).forEach(c=>{if(!COURSES.find(x=>x.n===c.n))COURSES.push(c)});lastSaved=raw;return true}catch(e){return false}}
+ const fresh=S;S=Object.assign({},fresh,o.S);try{puttMigrate(S)}catch(e){}(o.courses||[]).forEach(c=>{if(!COURSES.find(x=>x.n===c.n))COURSES.push(c)});lastSaved=raw;return true}catch(e){return false}}
 function clearState(){try{localStorage.removeItem(SKEY)}catch(e){}lastSaved=''}
 function boot(){
  const restored=store.get('mode')!=='fresh'&&loadState();

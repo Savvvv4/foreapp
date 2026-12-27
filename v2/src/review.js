@@ -67,7 +67,7 @@ const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];re
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
 function sugCause(s,h,r){const g=sugCause0(s,h,r);if(!g||g[0]==='plan')return g;return [g[0],detFit(g[1],shotKind(s,h),g[0])]}
 function sugCause0(s,h,r){const n=s.next;
- if(s.lie==='G'){if(!n)return null;if(s.why==='speed')return ['swing','Speed'];if(s.why==='read')return ['decision','Read'];if(s.why==='stroke')return ['swing','Start line'];if(!s.miss)return null;if(s.miss==='short'&&s.d>=10)return ['swing','Speed'];if((s.miss==='left'||s.miss==='right')&&s.d<10)return ['swing','Start line'];return null}
+ if(s.lie==='G'){const c=puttCall(s);return !c||c.k==='holed'||c.k==='line'?null:c.k==='lag'?['plan','']:{speed:['swing','Speed'],start:['swing','Start line'],read:['decision','Read'],luck:['luck','Lip-out']}[c.k]}
  if(!n)return null;const m=clubMatch(s,h,r),ws=holeWs(h,r),side=n.side;
  if(n.lie==='G'||(n.lie==='F'&&s.lie==='T'))return ['plan',''];
  if(s.lie==='T'&&h.p>3&&(n.lie==='X'||s.pen)&&(side==='L'||side==='R'))return ['swing',curveOf(side)];
@@ -94,10 +94,10 @@ const SIDE_W={L:'left',R:'right',SH:'short',LG:'long'};
 function shotWords(s,r){const h=r.holes[s.hole],n=s.next,w=[];
  const from=s.lie==='T'?(h.p===3?`Tee shot, ${s.d} yd`:`Tee shot, par ${h.p}`):s.lie==='G'?`Putt from ${s.d} ft`:`${LIEN[s.lie]}, ${s.d} yd`;
  if(s.club)w.push(s.club);if(h.pin&&s.lie!=='G'&&s.lie!=='T')w.push('pin '+(h.pin.d==='F'?'front':h.pin.d==='B'?'back':'middle')+(h.pin.s==='C'?'':' '+(h.pin.s==='L'?'left':'right')));
- let res='';if(s.lie==='G')res=n?(s.miss?`missed ${s.miss}`:'missed'):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
+ let res='';if(s.lie==='G')res=n?PT_END(s):'holed';else if(!n)res='holed';else if(n.lie==='G')res=`on the green, ${n.d} ft`;else res=`${LIEN[n.lie].toLowerCase()}${n.side?', '+SIDE_W[n.side]:''}${s.pen?', penalty':''}`;
  const kind=shotKind(s,h),title=s.lie==='G'?`${s.d} ft putt`:s.lie==='T'&&h.p>3?(s.club?`${s.club} off the tee`:`Tee shot on a par ${h.p}`):`${s.d} yd from the ${{T:'tee',F:'fairway',R:'rough',S:'bunker',X:'trees'}[s.lie]||LIEN[s.lie].toLowerCase()}`,
   ctx2=s.lie==='T'&&h.p>3?'':w.join(' · '),
-  res2=s.lie==='G'?(n?`${s.miss?`Missed ${s.miss}`:'Missed'}, leaving ${n.d} ft`:'Holed'):!n?'Holed':n.lie==='G'?`On the green, ${n.d} ft`:`${{F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'}[n.lie]||LIEN[n.lie]}${n.side?', '+SIDE_W[n.side]:''}${n.lie==='G'?'':`, ${n.d} yd`}${s.pen?' · penalty':''}`;
+  res2=s.lie==='G'?(n?`${PT_END(s).replace(/^./,x=>x.toUpperCase())}, leaving ${n.d} ft`:'Holed'):!n?'Holed':n.lie==='G'?`On the green, ${n.d} ft`:`${{F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'}[n.lie]||LIEN[n.lie]}${n.side?', '+SIDE_W[n.side]:''}${n.lie==='G'?'':`, ${n.d} yd`}${s.pen?' · penalty':''}`;
  return {from,ctx:w.join(' · '),res,kind,title,ctx2,res2}}
 
 /* ---------- POST-ROUND REVIEW ---------- */
