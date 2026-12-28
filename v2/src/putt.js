@@ -12,21 +12,23 @@ const lagOk=(d,L)=>d>=LAG_FT&&L<=d*LAG_PC+1e-9;
 const closeOk=(d,L)=>L<=Math.max(2,d*LAG_PC)+1e-9;
 const PUTT_B=BAND.putt.filter(b=>b[0]>=2);
 const ftS=l=>l.replace(' ft','');
+/* pace, from where a missed putt stopped. With a direction, only how far it ran past counts; without one, how far away it was */
+const puttPace=n=>{if(n.an==null)return n.d>=2?'long':'ok';const f=n.d*Math.cos(n.an*Math.PI/180);return f<-.5?'short':f>=1.5?'long':'ok'};
 function puttCall(s,rev){if(!s.next)return {k:'holed'};const n=s.next,L=n.d,off=n.lie!=='G';
  if(!off&&lagOk(s.d,L))return {k:'lag'};if(!s.miss)return null;
- if(s.miss==='short')return {k:'speed',dir:'short'};if(off||L>=2||s.why==='speed')return {k:'speed',dir:'long'};
+ if(s.miss==='short')return {k:'speed',dir:'short'};if(off||puttPace(n)==='long'||s.why==='speed')return {k:'speed',dir:'long'};
  const dir=s.miss==='left'||s.miss==='right'?s.miss:null,w=s.why==='stroke'?'start':s.why||({'Start line':'start',Read:'read','Lip-out':'luck','Bumpy green':'luck'})[rev&&rev.d];
  return {k:w||'line',dir}}
 /* does this missed putt need the one question about line? */
-const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&n.d===1&&p.d<LAG_FT&&p.miss&&p.miss!=='short');
+const puttAsk=(p,n)=>!!(p&&n&&p.lie==='G'&&n.lie==='G'&&(n.an!=null?puttPace(n)==='ok':n.d===1)&&p.d<LAG_FT&&p.miss&&p.miss!=='short');
 const PT_WHY=[['start','Start line','It didn’t start where you aimed'],['read','Read','It started on line but broke differently'],['luck','Luck','Lipped out or hit a bump']];
 const PT_TAG={speed:'Speed',start:'Start line',read:'Good putt · read',luck:'Good putt · luck',lag:'Good putt',line:'Line'};
 const PT_DIR={short:'come up short',long:'run 2 ft or more past',left:'finish left',right:'finish right'};
 /* every putt with its call, the hole's first putt and the shot before it */
 function puttData(D){const g={};D.shots.forEach(s=>{const k=s.ri+'-'+s.hole;(g[k]=g[k]||[]).push(s)});const P=[],H=[];
- Object.values(g).forEach(ss=>{const j=ss.findIndex(s=>s.lie==='G');if(j<0)return;const r=D.R[ss[0].ri],h=r.holes[ss[0].hole],L=ss.slice(j).filter(s=>s.lie==='G').map((s,n)=>({...s,n,tour:r.detail==='tour',call:puttCall(s,((r.rev||{}).s||{})[s.hole+'-'+s.i])}));
+ Object.values(g).forEach(ss=>{const j=ss.findIndex(s=>s.lie==='G');if(j<0)return;const r=D.R[ss[0].ri],h=r.holes[ss[0].hole],L=ss.slice(j).filter(s=>s.lie==='G').map((s,n)=>({...s,n,tour:r.detail==='tour'||r.holes.some(y=>(y.pos||[]).some(p=>p.miss)),call:puttCall(s,((r.rev||{}).s||{})[s.hole+'-'+s.i])}));
   L.forEach(s=>P.push(s));H.push({ri:ss[0].ri,hole:ss[0].hole,h,p:L,from:ss[j-1]})});return {P,H}}
-const PT_END=s=>({short:'finished short',left:'went past on the left',right:'went past on the right',long:'went past'})[s.miss]||'missed';
+const PT_END=s=>s.miss&&s.miss!=='short'&&s.next&&s.next.an!=null?`finished ${e5Dir(s.next.an).replace(',',' and')}`:({short:'finished short',left:'went past on the left',right:'went past on the right',long:'went past'})[s.miss]||'missed';
 const isMiss=c=>c&&c.k!=='holed'&&c.k!=='lag';
 const topOf=(L,f)=>{const m={};L.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||null};
 const perRound=(D,ss)=>D.per.map((_,ri)=>ss.filter(s=>s.ri===ri).reduce((t,s)=>t+s.sg,0));
@@ -42,10 +44,10 @@ function puttHero(D,bk,g,ns,n,trend){const x=puttDx(D);
  return `<div class="card ar-hero"><div class="pt-top"><span class="ar-ey">Putting · ${ns} shot-by-shot round${ns===1?'':'s'}${n>ns?` of ${n}`:''}</span>${x&&x.c?confChip(x.c):''}</div>
   <p class="ar-lead">${x.t}</p><p class="ar-n" style="margin-top:4px">${x.s}</p>${puttStrip(x.B,x.w)}
   <div class="pt-sg"><span>Strokes gained vs ${BASE[bk].n.toLowerCase()}</span><b class="disp t-${T3(sgTone(g))}">${sg1(g)}</b></div>${trend}</div>`}
-/* good putts: only Advanced rounds record where a miss finished */
+/* good putts: rounds that recorded where each miss finished */
 function goodPutts(X){const L=X.P.filter(s=>s.tour&&s.d>2),k=L.filter(s=>s.call&&s.call.k!=='line'),c=x=>k.filter(s=>s.call.k===x),G={holed:c('holed'),lag:c('lag'),read:c('read'),luck:c('luck'),speed:c('speed'),start:c('start')},n=k.length,good=G.holed.length+G.lag.length+G.read.length+G.luck.length;
  return {...G,n,good,line:L.filter(s=>s.call&&s.call.k==='line').length,rate:n?good/n:null}}
-function goodCard(G){if(!G.n)return arCard('Good putts',arNote('Log a round in Advanced and tap where each missed putt finished. Fore! works out whether it was speed or line.'));
+function goodCard(G){if(!G.n)return arCard('Good putts',arNote('Log a round shot by shot and show where each missed putt finished. Fore! works out whether it was speed or line.'));
  const near=G.lag.length,kept=G.read.length+G.luck.length,sg=[['h',G.holed.length],['l',near],['k',kept],['s',G.speed.length],['t',G.start.length]],d=(L,x)=>L.filter(s=>s.call.dir===x).length,
   row=(c,l,v,sub)=>v?`<div class="pt-r"><i class="${c}"></i><span class="grow"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><b>${arPct(v,G.n)}</b></div>`:'';
  return arCard('Good putts',`<div class="pt-gh"><b class="disp">${arPct(G.good,G.n)}</b><span>rolled the way you meant, whether or not they dropped</span></div>
