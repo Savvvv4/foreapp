@@ -62,6 +62,7 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
   +arNote(`Bogey runs (two or more in a row): <b>${P.runs.toFixed(1)}</b> a round.`));
  body+=arCard('Protecting a good round',arTbl(['','Back nine','Rounds'],'1.5fr .9fr .7fr',[[`After a front nine at par or better${thinTag(P.good,5)}`,P.goodBack==null?'–':relC(P.goodBack,P.allBack),P.good],['Every round of 18',`<b>${pmh(P.allBack)}</b>`,RH.filter(h=>h.length===18).length]]));
  if(P.spN)body+=arCard('Short putts',arRate([['Every hole',pct(P.sp),`${P.spN} putts from 4–6 ft`,''],['Holes 16–18',pct(P.spClose),`${P.spCloseN} putts${P.spCloseN<10?' · early sign':''}`,P.spClose!=null&&P.sp!=null&&P.spClose<P.sp-.05?'big':'']]));
+ body+=procSeason(R,bk);
  /* mental tags from the review: where they happen */
  const mt=[];R.forEach(r=>{if(!r.rev||!r.rev.s)return;Object.entries(r.rev.s).forEach(([k,v])=>{if(v.c==='mental'){const h=+k.split('-')[0];mt.push({h,ev:isComp(r),d:v.d})}})});
  if(mt.length>=3){const cl=mt.filter(x=>x.h>=15).length,ev=mt.filter(x=>x.ev).length,dd={};mt.forEach(x=>{if(x.d)dd[x.d]=(dd[x.d]||0)+1});const top=Object.entries(dd).sort((x,y)=>y[1]-x[1])[0];

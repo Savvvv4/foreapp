@@ -10,11 +10,14 @@
      a shot at the green     → the pin (once a hole), then drop the ball around it for distance and direction. No edge of the green is
                                drawn, because it can't fit every green; if it missed, the lie is picked
      each missed putt        → drop the ball where it stopped: pace and direction together
+   Every shot except a tap-in (2 ft or less) also answers "Did you stick to your process?". The answer is the button that moves on, so it
+   costs no extra tap; No asks what slipped. A last putt over 2 ft and a holed shot have nothing else to log, so they ask just that.
    Changing the score later asks where the extra stroke went (a penalty or a shot), or which one to take out.
    A shot that missed offers a cause (swing, decision, luck, mental; on putts speed, start line, read, luck, mental). It never blocks,
    and it goes into the round's review as the golfer's own answer. Rare things sit behind "Other".
-   A hole is {sc, pt, P:[positions], pin, in}. P[j+1] is where shot j finished, the same shape a saved round uses. P[j].cz is its cause. */
-const E5V=6;
+   A hole is {sc, pt, P:[positions], pin, in}. P[j+1] is where shot j finished, the same shape a saved round uses. P[j].cz is its cause,
+   P[j].pr whether the process was kept (1 or 0) and P[j].prw what slipped. */
+const E5V=7,TAP_FT=2;
 const e5=()=>S.se,e5H=()=>S.se.holes[S.se.h],e5Tour=()=>!!(S.se&&S.se.detail==='tour');
 const sxScore5=x=>x.P.length+x.P.reduce((t,p)=>t+(p.pen||0),0),sxPutts5=x=>x.P.filter(p=>p.lie==='G').length;
 const sxHoled=x=>!!(x&&x.in);
@@ -29,14 +32,16 @@ function sxStart(c,edit){const holes=c.p.map((p,k)=>({P:[{lie:'T',d:c.y[k]||null
 const e5Green=(x,j,par)=>{const p=x.P[j];if(p.far)return false;if(p.intent)return p.intent==='green';if(j===0&&par>3)return false;return p.d<=40||intentGuess(p.lie,p.d,j,par)==='green'};
 const e5G0=x=>x.P.findIndex(p=>p.lie==='G'),e5Pens=(x,n)=>x.P.slice(0,n).reduce((t,p)=>t+(p.pen||0),0);
 /* a finished hole from a saved or older round knows its score */
-function e5Norm(x){delete x.as;delete x.np;if(x.in&&x.sc==null){x.sc=sxScore5(x);x.pt=sxPutts5(x);x.fin=1}}
+function e5Norm(x){delete x.as;delete x.np;if(x.in&&x.sc==null){x.sc=sxScore5(x);x.pt=sxPutts5(x);x.fin=1;x.lg=1}}
+/* a shot that should answer for its process. Holes logged before this was asked (lg) are left alone */
+const e5PrAsk=(x,p)=>!x.lg&&p.pr==null&&!(p.lie==='G'&&p.d<=TAP_FT);
 /* strokes left before the green once shot j is played. None left: shot j found the green, or went in */
 const e5Rem=(x,j)=>x.sc-x.pt-(j+1)-e5Pens(x,j+1);
 function e5Next(){const e=S.se,x=e5H(),P=x.P,par=e.c.p[e.h];if(x.sc==null||x.pt==null)return {k:'card'};if(P.length===1&&!x.tee&&(par===3||!(P[0].d>0)))return {k:'len'};
  if(x.pt===0&&e5G0(x)>0)P.length=e5G0(x);const g=e5G0(x),sw=x.sc-x.pt,left=sw-(g>=0?g:P.length)-e5Pens(x),last=P[P.length-1];
  if(left<0||(left>0&&(g>=0||x.in))){x.in=false;return {k:'fix',n:left}}
- if(g>=0){if(P.length-g>=x.pt){P.length=g+x.pt;['miss','why','cz'].forEach(k=>delete P[P.length-1][k]);x.in=true;return {k:'done'}}x.in=false;return e5Ask(P.length-1)}
- if(left===0&&x.pt===0){if(x.pin===undefined)return {k:'pin',j:P.length-1};if(e5Tour()&&!last.club)return {k:'club',j:P.length-1,from:'holed'};if(!last.intent)last.intent='green';delete last.far;x.in=true;return {k:'done'}}
+ if(g>=0){if(P.length-g>=x.pt){P.length=g+x.pt;const L=P[P.length-1];['miss','why','cz'].forEach(k=>delete L[k]);if(e5PrAsk(x,L)){x.in=false;return {k:'proc',j:P.length-1}}x.in=true;return {k:'done'}}x.in=false;return e5Ask(P.length-1)}
+ if(left===0&&x.pt===0){if(x.pin===undefined)return {k:'pin',j:P.length-1};if(e5Tour()&&!last.club)return {k:'club',j:P.length-1,from:'holed'};if(!last.intent)last.intent='green';delete last.far;if(e5PrAsk(x,last)){x.in=false;return {k:'proc',j:P.length-1}}x.in=true;return {k:'done'}}
  x.in=false;return e5Ask(P.length-1)}
 /* the step for shot j: a putt, the pin if this is the first look at the green, or where it finished */
 function e5Ask(j,o){const e=S.se,x=e5H(),p=x.P[j];if(p.lie==='G')return {k:'putt',j,...o};const last=!(o&&o.ins)&&e5Rem(x,j)<=0;if(last){delete p.far;if(p.lie==='X'||p.intent==='lay')p.intent='green'}
@@ -47,14 +52,15 @@ function e5Put(q){const e=S.se,x=e5H(),s=e.s,j=s.j,p=x.P[j],old=x.P[j+1];if(e5To
  if(s.ins)x.P.splice(j+1,0,{...q,...s.mv});else if(old)x.P[j+1]={...old,side:undefined,an:undefined,...q};else x.P.push(q);
  e.hd=null;e.buf='';e.s=e5Next()}
 /* a missing shot goes in before shot j: what belonged to shot j moves with it, and comes back if this is cancelled */
-const E5MV=['club','ca','cz','intent','far','flag','pen'];
+const E5MV=['club','ca','cz','intent','far','flag','pen','pr','prw'];
 function e5Undo(e){const s=e.s;if(s&&s.ins&&s.mv){const p=e5H().P[s.j];E5MV.forEach(k=>delete p[k]);Object.assign(p,s.mv)}}
 /* a missed putt: pace first, then side. Good pace is level with the hole to about a foot past */
 function e5PuttSet(b){const j=S.se.s.j,p=e5H().P[j],k=puttPace({d:b.ft,an:b.an}),sn=Math.sin(b.an*Math.PI/180);p.miss=k==='short'?'short':k==='long'?'long':Math.abs(sn)<.2?'long':sn<0?'left':'right';e5Put({lie:'G',d:b.ft,an:b.an})}
 /* causes. Putts keep theirs in why as well, which the putting pages read */
-const CZ=[['swing','Swing'],['decision','Decision'],['luck','Luck'],['mental','Mental']],PZ=[['speed','Speed','swing','Speed'],['start','Start line','swing','Start line'],['read','Read','decision','Read'],['luck','Luck','luck','Lip-out'],['mental','Mental','mental','']];
-const czPutt=p=>p.cz?(PZ.find(z=>z[2]===p.cz.c&&(z[3]===p.cz.d||z[2]==='luck'||z[2]==='mental'))||[])[0]||null:p.why==='stroke'?'start':p.why||null;
-const czW=p=>p.lie==='G'?((PZ.find(z=>z[0]===czPutt(p))||[])[1]||''):p.cz&&p.cz.c!=='plan'?CAUSE[p.cz.c][0]:'';
+const CZ=[['swing','Swing'],['decision','Decision'],['luck','Luck']],PZ=[['speed','Speed','swing','Speed'],['start','Start line','swing','Start line'],['read','Read','decision','Read'],['luck','Luck','luck','Lip-out']];
+const czPutt=p=>p.cz?(PZ.find(z=>z[2]===p.cz.c&&(z[3]===p.cz.d||z[2]==='luck'))||[])[0]||null:p.why==='stroke'?'start':p.why||null;
+const czW=p=>{const m=p.cz&&p.cz.c==='mental';if(p.pr===0)return [m?'':czW1(p),p.prw||'Off process'].filter(Boolean).join(' · ');return m?'Mental':czW1(p)};
+const czW1=p=>p.lie==='G'?((PZ.find(z=>z[0]===czPutt(p))||[])[1]||''):p.cz&&p.cz.c!=='plan'?CAUSE[p.cz.c][0]:'';
 /* is this shot worth a cause? Off the green or fairway, a penalty, or left further away than a tenth of where it came from */
 function e5Bad(x,j,b,k){const p=x.P[j];if(p.pen)return true;if(!b)return false;if(k==='putt')return !lagOk(p.d,b.ft);if(!b.lie)return false;if(k==='hole')return b.lie!=='F'||p.far;return b.lie!=='G'||b.ft>Math.max(10,p.d*.3)}
 
@@ -110,8 +116,11 @@ function e5Slot(e,x,s){const k=s.k,b=e.hd,p=x.P[s.j],set=hdSet(b,k);
  if(k==='putt'){if(!set)return '<p>Drag the ball to where it stopped</p>';if(!e5Bad(x,s.j,b,k))return `<p><b>${b.ft} ft ${e5Dir(b.an)}</b> · good pace</p>`;const auto=puttPace({d:b.ft,an:b.an})!=='ok',c=czPutt(p)||(auto?'speed':null);return `<div class="e5-cz p">${PZ.map(z=>`<button data-act="e5Cz" data-n="${z[0]}" class="${c===z[0]?'on':''}" aria-pressed="${c===z[0]}">${z[1]}</button>`).join('')}</div>`}
  if(e5Bad(x,s.j,b,k))return `<div class="e5-cz"><span>Why?</span>${CZ.map(z=>`<button data-act="e5Cz" data-n="${z[0]}" class="${p.cz&&p.cz.c===z[0]?'on':''}" aria-pressed="${!!(p.cz&&p.cz.c===z[0])}">${z[1]}</button>`).join('')}</div>`;
  return !set?`<p>${b&&b.lie&&!s.last?'Now drag':'Drag'} the ball to where it finished</p>`:k==='green'?`<p>${b.lie?`<b>${hdN(b,k)}</b>, ${({past:'long',short:'short'})[e5Dir(b.an)]||e5Dir(b.an).replace('past','long')} of the pin`:'Now pick the lie'}</p>`.replace(', long of',' past').replace(', short of',' short of'):`<p>${e5Where(b)}, <b>${b.d} yd</b> left</p>`}
-function e5GoIn(b,k){const set=hdSet(b,k),ok=set&&(k==='putt'||b.lie);return `<div class="e5-n"><button data-act="e5N" data-n="-1" aria-label="Closer" ${set?'':'disabled'}>−</button><button class="v" data-act="e5Type" aria-label="Distance to the hole. Type it" ${set||k==='hole'?'':'disabled'}><small>${k==='hole'?'To the hole':k==='putt'?'Left you':'Proximity'}</small>${set?hdN(b,k):k==='hole'?'Type':'–'}</button><button data-act="e5N" data-n="1" aria-label="Further" ${set?'':'disabled'}>+</button></div><button class="go" data-act="e5Ok" ${ok?'':'disabled'}>${set&&!ok?'Pick the lie':'Next'}</button>`}
-const e5Go=(b,k)=>`<div class="e5-go">${e5GoIn(b,k)}</div>`;
+function e5GoIn(b,k){const set=hdSet(b,k),ok=set&&(k==='putt'||b.lie);return `<div class="e5-n"><button data-act="e5N" data-n="-1" aria-label="Closer" ${set?'':'disabled'}>−</button><button class="v" data-act="e5Type" aria-label="Distance to the hole. Type it" ${set||k==='hole'?'':'disabled'}><small>${k==='hole'?'To the hole':k==='putt'?'Left you':'Proximity'}</small>${set?hdN(b,k):k==='hole'?'Type':'–'}</button><button data-act="e5N" data-n="1" aria-label="Further" ${set?'':'disabled'}>+</button></div>${e5TapIn()?`<button class="go" data-act="e5Ok" ${ok?'':'disabled'}>Next</button>`:e5Proc(e5H().P[S.se.s.j],ok)}`}
+const e5TapIn=()=>{const p=e5H().P[S.se.s.j];return p.lie==='G'&&p.d<=TAP_FT};
+/* the process check: two equal buttons, so neither is the easy answer. The first one of a round says what it means */
+function e5Proc(p,ok){const first=!S.se.holes.some(h=>h.P.some(q=>q.pr!=null));return `<div class="e5-pq">${first?'<small>Clear target, committed, unhurried. Forget the result.</small>':''}<b>Stuck to your process?</b><button class="n ${p.pr===0?'on':''}" data-act="e5Pr" data-n="0" ${ok?'':'disabled'}>${ic('x',17,2.8)}No</button><button class="y ${p.pr===1?'on':''}" data-act="e5Pr" data-n="1" ${ok?'':'disabled'}>${ic('check',18,2.8)}Yes</button></div>`}
+const e5Go=(b,k)=>`<div class="e5-go ${e5TapIn()?'':'p'}">${e5GoIn(b,k)}</div>`;
 /* yards on a ruler, 5 at a time: rounding is at most 2.5 yd out, under 0.01 strokes on most par 3s and 0.025 at 240 to 260 yd. Opens on the card's own number */
 const RU=18,ruMx=par=>[Math.min(50,YOK[par][0]),Math.max(YOK[par][1],par===3?300:0)],e5LenV=(e,x,par)=>e.ln&&e.ln.h===e.h?e.ln.v:x.P[0].d||PAR_Y[par-3];
 function e5Ruler(v,par){const [lo,hi]=ruMx(par),n=(hi-lo)/5;return `<div class="e5-rv"><button data-act="e5LenN" data-n="-5" aria-label="5 yards shorter">−</button><div><b class="disp">${v}</b> yd</div><button data-act="e5LenN" data-n="5" aria-label="5 yards longer">+</button></div><div class="e5-ru" data-noswipe data-lo="${lo}" data-hi="${hi}" role="slider" tabindex="0" aria-label="Yards" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}"><svg width="${n*RU+40}" height="64" style="transform:translateX(${-(v-lo)/5*RU-20}px)">${Array.from({length:n+1},(_,i)=>{const q=lo+i*5,big=q%10===0;return `<line x1="${20+i*RU}" x2="${20+i*RU}" y1="0" y2="${big?22:12}"/>${big?`<text x="${20+i*RU}" y="44">${q}</text>`:''}`}).join('')}</svg><i></i></div>`}
@@ -127,7 +136,8 @@ function e5Panel(e,x,s){const par=e.c.p[e.h],k=e.h,j=s.j,p=j!=null?x.P[j]:null,c
  if(s.k==='type'){const u=s.from==='hole'||(s.from==='green'&&!s.last)?'yd':'ft';return e5Hd(s.from==='putt'?'How far did it leave you?':s.last?'How far from the pin?':'How far to the hole?',u==='ft'?'In feet':'In yards')+e5Pad(u,e.buf)}
  if(s.k==='hole'||s.k==='green'){const b=e.hd;
   return e5Hd(s.ins?'Where did that one finish?':p.pen&&!hdSet(b,s.k)?'Where did you drop it?':s.last?'On the green. How close?':'Where did it finish?',sub(),s.ed||s.ins?keep:s.last&&!p.pen?'':more)+(s.last?'':e5LieRow(b))+(s.k==='green'?e5PinPic(b,g5M(p.d,'green'),'green'):e5HolePic(e5Mid(e,x,j),b))+`<div class="e5-sl">${e5Slot(e,x,s)}</div>`+e5Go(b,s.k)}
- if(s.k==='cause')return e5Hd('What caused it?',`${e5Nm(j)}, lost or out of bounds`,'<button class="e5-x" data-act="e5Cancel">Skip</button>')+`<div class="e5-c4">${CZ.map(z=>`<button data-act="e5CzGo" data-n="${z[0]}">${z[1]}</button>`).join('')}</div>`;
+ if(s.k==='proc'){const g=p.lie==='G',ob=!!s.ob;return e5Hd(ob?e5Nm(j):g?`The ${p.d} ft putt`:`${e5Nm(j)}, ${p.d} yd`,ob?'Lost or out of bounds':'It went in')+(ob?`<div class="e5-sl">${e5Slot(e,x,{k:'hole',j})}</div>`:'')+`<div class="e5-go p">${e5Proc(p,true)}</div>`}
+ if(s.k==='slip')return e5Hd('What slipped?',p.lie==='G'?`${e5PtW(j)}, ${p.d} ft`:e5Nm(j),'<button class="e5-x" data-act="e5Slip" data-n="">Skip</button>')+`<div class="e5-c4">${MENTAL_D.map(z=>`<button data-act="e5Slip" data-n="${z}" class="${p.prw===z?'on':''}">${z}</button>`).join('')}</div>`;
  if(s.k==='menu'){const g=e5Green(x,j,par),o=[];
   if(p.pen)o.push(['nopen','Remove the penalty','']);else if(e5Rem(x,j)>=2)o.push(['drop','Penalty, then a drop','Water or an unplayable lie'],['same','Lost or out of bounds','Played again from the same spot']);else o.push(['card','It was a penalty',`A ${x.sc} has no stroke to spare. Change the score`]);
   if(g&&!s.last&&(p.d>60||p.lie==='X'))o.push(['lay',p.lie==='X'?'I chipped out':'I laid up','I wasn’t going for the green']);
@@ -144,7 +154,7 @@ function e5Panel(e,x,s){const par=e.c.p[e.h],k=e.h,j=s.j,p=j!=null?x.P[j]:null,c
  return `<div class="e5-dn"><b class="disp ${e5Vc(sc-par)}">${sc}</b><span><b>${sc===1?'Hole in one':SCN(sc-par)}</b><small>${rpPl(pt,'putt')}${pn?` · ${rpPl(pn,'penalty').replace('penaltys','penalties')}`:''}</small></span></div><button class="e5-nx" data-act="e5NextH">${e.edit?(lst?'Save changes':`Hole ${k+2}`):all||lst?'See your round':`Hole ${k+2}`}</button><button class="e5-m" data-act="e5Go" data-k="card">Not right? Change the score</button>`}
 
 /* ---------- the screen ---------- */
-def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole, its par and yards, and the arrows sit in the header; tapping the hole opens the card, to jump to a hole, finish early or discard. The cross leaves and keeps the round. Replay the hole in order, one question at a time, until the score is accounted for; then the next hole opens by itself. Score and putts come first on every hole, so the app knows how many shots to ask for, which one found the green and when a penalty fits. The golfer picks the lie; the picture gives distance and direction, on approaches and on putts. A miss offers a cause that never blocks. Above the panel, only shots already logged; tap one to change it.',
+def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The hole, its par and yards, and the arrows sit in the header; tapping the hole opens the card, to jump to a hole, finish early or discard. The cross leaves and keeps the round. Replay the hole in order, one question at a time, until the score is accounted for; then the next hole opens by itself. Score and putts come first on every hole, so the app knows how many shots to ask for, which one found the green and when a penalty fits. The golfer picks the lie; the picture gives distance and direction, on approaches and on putts. Every shot but a tap-in answers whether the process was kept, with the button that moves on. A miss offers a cause that never blocks. Above the panel, only shots already logged; tap one to change it.',
  render(a){const e=S.se;if(!e)return SB()+H1('Shot by shot')+`<div class="empty" style="margin-top:120px">No round in progress</div>`;const c=e.c,k=e.h,x=e5H();if(!e.s)e.s=e5Next();const s=e.s,y0=e.hd;if(s.k==='green'&&(s.last?!y0||y0.lie!=='G':y0&&y0.lie==='G'))e.hd={...(y0||{}),lie:s.last?'G':null};const y=x.P[0].d,key=[k,s.k,s.j,s.ed].join(),en=e.lastKey!==key;e.lastKey=key;
   return `<div class="sx-wrap e5 k-${s.k}">${SB()}<div class="h1 e5-hd"><button class="cbtn" data-back aria-label="Leave. Your round is kept">${ic('x',22,2.4)}</button><div class="t"><button class="disp" data-go="g.seCard" aria-label="Hole ${k+1}. Open your card">Hole ${k+1}${ic('chev',15,3)}</button><span>Par ${c.p[k]}${y?` · <button data-go="g.teeOne" aria-label="Hole played ${y} yards. Change">${y} yd${ic('edit',12,2.4)}</button>`:''}</span></div><div class="ar"><button data-act="e5Hole" data-n="${k-1}" ${k===0?'disabled':''} aria-label="Previous hole">${ic('back',22,2.5)}</button><button class="r" data-act="e5Hole" data-n="${k+1}" ${k===c.p.length-1?'disabled':''} aria-label="Next hole">${ic('back',22,2.5)}</button></div></div>
   <div class="e5-st">${e5Line(e,x,s)}${e5Story(x,s)}</div><div class="sx-tray e5-tray ${en?'enter':''}">${e5Panel(e,x,s)}</div></div>`},
@@ -170,9 +180,14 @@ function e5RuMount(r,e){const lo=+r.dataset.lo,hi=+r.dataset.hi,g=r.querySelecto
 function e5Drag(g,at,pt,mv){let on=false,o=[0,0];['mousedown','selectstart','dragstart'].forEach(t=>g.addEventListener(t,ev=>ev.preventDefault()));g.addEventListener('pointerdown',ev=>{on=true;ev.stopPropagation();try{g.setPointerCapture(ev.pointerId)}catch(x){}const p=pt(ev),b=at();g.classList.add('drag');if(b&&Math.hypot(b[0]-p[0],b[1]-p[1])<30)o=[b[0]-p[0],b[1]-p[1]];else{o=[0,0];mv(...p)}});g.addEventListener('pointermove',ev=>{if(on){ev.stopPropagation();const p=pt(ev);mv(p[0]+o[0],p[1]+o[1],p[2])}});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>{on=false;g.classList.remove('drag')}));
  ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}))}
 function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
+/* store the ball in hand as where this shot finished */
+function e5Commit(e,x){const b=e.hd,s=e.s,p=x.P[s.j];if(!hdSet(b,s.k))return;if(!e5Bad(x,s.j,b,s.k)){delete p.cz;if(p.lie==='G')delete p.why}
+  if(s.k==='putt'){e5PuttSet(b);return}if(!b.lie)return;
+  if(s.k==='hole')e5Put({lie:b.lie,d:b.d,pen:0,...(b.side?{side:b.side}:{})});
+  else{if(p.lie==='X'&&!p.intent)p.intent='green';e5Put(b.lie==='G'?{lie:'G',d:b.ft,pen:0,an:b.an}:{lie:b.lie,d:Math.max(1,Math.round(b.ft/3)),pen:0,an:b.an,side:g5Side(b.an)})}}
 const e5Act=fn=>(a,_,L,t)=>{const e=S.se;if(!e)return;fn(e,t.dataset,e5H(),a);e5Fin(e,a);seRedraw(a)};
 /* the first time a hole adds up, the next one opens */
-function e5Fin(e,a){const x=e.holes[e.h];if(S.se===e&&x.in&&!x.fin){x.fin=1;if(!e.edit)e5In(e,a)}}
+function e5Fin(e,a){const x=e.holes[e.h];if(S.se===e&&x.in&&!x.fin&&!(e.s&&e.s.k==='slip')){x.fin=1;if(!e.edit)e5In(e,a)}}
 /* the ball is in: on to the next hole. Holes being corrected stay put, and the last one opens Save */
 function e5In(e,a){const was=e.h;e.hd=null;e.s=e5Next();if(e.edit)return;const nx=e.holes.findIndex((x,i)=>i>was&&!sxHoled(x));if(nx>=0)e5SetHole(e,nx);else if(e.holes.every(sxHoled))setTimeout(()=>svOpen(a,'se'),260)}
 function e5SetHole(e,i){e5Undo(e);e.more=0;e.h=i;e.hd=null;e.buf='';e.s=null;e.s=e5Next()}
@@ -185,18 +200,18 @@ Object.assign(ACT,{
  e5Cancel:e5Act(e=>{const s=e.s;if(s.from&&s.from!=='holed'){e.s={...s,k:s.from,from:null};return}e5Undo(e);e.hd=null;e.s=e5Next()}),
  e5Lie:e5Act((e,d,x)=>{const s=e.s,b=e.hd||{};if(s.k==='hole'){e.hd={...b,lie:d.n,pick:1,side:d.n==='F'?null:b.side||(b.x!=null&&b.x<0?'L':'R')}}else e.hd={...b,lie:d.n}}),
  e5Cz:e5Act((e,d,x)=>{const p=x.P[e.s.j],n=d.n;if(p.lie==='G'){const z=PZ.find(q=>q[0]===n);if(czPutt(p)===n){delete p.cz;delete p.why}else{p.cz={c:z[2],d:z[3],src:'player'};if(n==='mental')delete p.why;else p.why=n}}else if(p.cz&&p.cz.c===n)delete p.cz;else p.cz={c:n,d:'',src:'player'}}),
- e5CzGo:e5Act((e,d,x)=>{x.P[e.s.j].cz={c:d.n,d:'',src:'player'};e.s=e5Next()}),
+ e5Pr:e5Act((e,d,x)=>{const s=e.s,p=x.P[s.j],n=+d.n,j=s.j;let bad;p.pr=n;if(n){delete p.prw;if(p.cz&&p.cz.c==='mental')delete p.cz}
+  if(s.k==='proc'){bad=!!s.ob;e.s=e5Next()}else{if(!hdSet(e.hd,s.k)||(s.k!=='putt'&&!e.hd.lie)){delete p.pr;return}bad=e5Bad(x,j,e.hd,s.k);e5Commit(e,x)}
+  if(!n)e.s={k:'slip',j,bad}}),
+ e5Slip:e5Act((e,d,x)=>{const s=e.s,p=x.P[s.j],n=d.n;if(n){p.prw=n;if(s.bad&&!p.cz||p.cz&&p.cz.c==='mental')p.cz={c:'mental',d:n,src:'player'}}else delete p.prw;e.s=e5Next()}),
  e5N:e5Act((e,d)=>{const b=e.hd,n=+d.n,k=e.s.k;if(!hdSet(b,k))return;if(k==='hole')e.hd={...b,d:Math.max(5,b.d+5*n)};else e.hd={...b,ft:hdOn(b,k)?Math.max(1,b.ft+n):Math.max(3,(Math.round(b.ft/3)+n)*3)}}),
  e5Type:e5Act(e=>{e.buf='';e.s={...e.s,k:'type',from:e.s.k}}),
- e5Ok:e5Act((e,d,x,a)=>{const b=e.hd,s=e.s,p=x.P[s.j];if(!hdSet(b,s.k))return;if(!e5Bad(x,s.j,b,s.k)){delete p.cz;if(p.lie==='G')delete p.why}
-  if(s.k==='putt'){e5PuttSet(b);return}if(!b.lie)return;
-  if(s.k==='hole')e5Put({lie:b.lie,d:b.d,pen:0,...(b.side?{side:b.side}:{})});
-  else{if(p.lie==='X'&&!p.intent)p.intent='green';e5Put(b.lie==='G'?{lie:'G',d:b.ft,pen:0,an:b.an}:{lie:b.lie,d:Math.max(1,Math.round(b.ft/3)),pen:0,an:b.an,side:g5Side(b.an)})}}),
+ e5Ok:e5Act((e,d,x)=>e5Commit(e,x)),
  e5Key:e5Act((e,d,x,a)=>{const s=e.s,n=d.n;if(/^\d$/.test(n)){if(e.buf.length<3)e.buf=(e.buf==='0'?'':e.buf)+n;return}if(n==='del'){e.buf=e.buf.slice(0,-1);return}const v=+e.buf;
   if(!(v>0)){a.toast('Enter a distance');return}const b=e.hd||{},k=s.from;e.hd=k==='hole'?{...b,d:v}:{an:180,...b,ft:hdOn(b,k)?v:v*3};e.buf='';e.s={...s,k,from:null}}),
  e5Menu:e5Act((e,d,x,a)=>{const s=e.s,j=s.j,p=x.P[j],n=d.n,back={...s,k:s.from,from:null};
   if(n==='drop'){p.pen=1;e.s=back;return}if(n==='nopen'){p.pen=0;e.s=back;return}
-  if(n==='same'){p.pen=1;e.s=back;const q={lie:p.lie,d:p.d,pen:0};if(p.side)q.side=p.side;e5Put(q);if(!s.ed&&!s.ins)e.s={k:'cause',j};return}
+  if(n==='same'){p.pen=1;e.s=back;const q={lie:p.lie,d:p.d,pen:0};if(p.side)q.side=p.side;e5Put(q);if(!s.ed&&!s.ins)e.s={k:'proc',j,ob:1};return}
   if(n==='card'){e.hd=null;e.s={k:'card',ed:1};return}
   if(n==='far'){p.far=1;p.intent='green';e.hd=null;e.s=e5Ask(j,{ed:s.ed,ins:s.ins,mv:s.mv});return}
   p.intent=n==='aim'?'green':p.lie==='X'?'rec':'lay';e.hd=null;e.s=e5Ask(j,{ed:s.ed,ins:s.ins,mv:s.mv})}),
@@ -218,7 +233,7 @@ Object.assign(ACT,{
 });
 
 /* ---------- save: the same record as before, so every analysis reads it ---------- */
-function e5Pos(x){return x.P.map((p,i)=>{const o={lie:p.lie,d:p.d,pen:p.pen||0};['side','club','an','miss','intent','ts'].forEach(k=>{if(p[k]!=null)o[k]=p[k]});if(p.ca)o.ca=1;if(p.flag)o.flag=true;if(p.why&&(p.why==='speed'||puttAsk(p,x.P[i+1])))o.why=p.why;return o})}
+function e5Pos(x){return x.P.map((p,i)=>{const o={lie:p.lie,d:p.d,pen:p.pen||0};['side','club','an','miss','intent','ts','pr','prw'].forEach(k=>{if(p[k]!=null)o[k]=p[k]});if(p.ca)o.ca=1;if(p.flag)o.flag=true;if(p.why&&(p.why==='speed'||puttAsk(p,x.P[i+1])))o.why=p.why;return o})}
 function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x))return null;const h=sxHoleFromPos(e5Pos(x),c.p[i]);if(x.pin)h.pin=x.pin;return [h,x.P]}).filter(Boolean),cz={};hs.forEach(([h,P],i)=>P.forEach((p,k)=>{if(p.cz)cz[i+'-'+k]=p.cz}));const hs1=hs.map(q=>q[0]);if(!hs.length){a.toast('Finish at least one hole first');return}
  let r;const coach=S.golfer.joined&&stu('sk')&&stu('sk').status==='active';
  commit(()=>{if(e.edit){r=findR(e.edit).r;r.holes=hs1;r.rev={...(r.rev||{}),s:cz};r.detail=e.detail;r.cond=e.cond;if(r.play)r.play={...r.play,y:c.y};if(e.ctx)r.ctx=e.ctx;if(e.d)r.d=e.d}else{r={id:nid('rd'),course:c.n,d:e.d,sbs:true,detail:e.detail,cond:e.cond,ctx:e.ctx||{type:'prac'},play:playOf(c),holes:hs1,...(Object.keys(cz).length?{rev:{s:cz}}:{})};rds('sk').push(r)}S.se=null},
@@ -230,7 +245,7 @@ function sxSave(a){const e=S.se,c=e.c,hs=e.holes.map((x,i)=>{if(!sxHoled(x))retu
 def('g.seCard',{lvl:'sheet',code:'NG24c',name:'Your card',note:'L2. Scores so far, counted from the shots. Tap a hole to go to it. Finish early or discard from here.',render(){const e=S.se;if(!e)return SHEET('Your card','');const c=e.c,n=e.holes.filter(sxHoled).length,N=c.p.length,sc=e.holes.reduce((t,x)=>t+(sxHoled(x)?sxScore5(x):0),0),pt=e.holes.reduce((t,x)=>t+(sxHoled(x)?sxPutts5(x):0),0);
  return SHEET('Your card',`<div class="sx-card">${c.p.map((p,i)=>{const x=e.holes[i],s=x.sc!=null?x.sc:null,d=s!=null?s-p:null;return `<button data-act="sxGoH" data-arg="${i}" class="${i===e.h?'cur':''} ${d!=null?e5Vc(d):''}"><small>${i+1}</small><b ${s!=null&&!sxHoled(x)?'style="opacity:.45"':''}>${s!=null?s:'·'}</b><small>par ${p}</small></button>`}).join('')}</div><p class="t2" style="margin:14px 4px 0;text-align:center;font-size:14.5px">${n?`${n} of ${N} holes · ${sc} strokes · ${pt} putts`:'Tap a hole to go to it'}</p>`,`${n?`<button class="btn ${n===N?'':'line'} w" data-act="sxSaveGo">${e.edit?'Save changes':n===N?'Save the round':`Finish with ${rpPl(n,'hole')}`}</button>`:''}${e.edit?'':'<button class="t3" style="display:block;margin:12px auto 0;min-height:36px" data-act="sxDiscard">Discard this round</button>'}`)}});
 /* a round left unfinished in the old entry carries on: every shot already logged is kept, up to the first gap on each hole */
-function e5Fix(){const e=S.se;if(!e)return;if(e.v>=5){e.v=E5V;e.holes.forEach(e5Norm);e.s=null;e.hd=null;return}try{const holes=e.holes.map((h,k)=>{const f=h.f,P=[{lie:'T',d:(f&&f.tee)||e.c.y[k]||null}];if(!f)return {P,pin:undefined,in:false};
+function e5Fix(){const e=S.se;if(!e)return;if(e.v>=5){e.holes.forEach(x=>{e5Norm(x);if(e.v<7&&x.in)x.lg=1});e.v=E5V;e.s=null;e.hd=null;return}try{const holes=e.holes.map((h,k)=>{const f=h.f,P=[{lie:'T',d:(f&&f.tee)||e.c.y[k]||null}];if(!f)return {P,pin:undefined,in:false};
   if(f.teeClub)P[0].club=f.teeClub;if(f.teeInt)P[0].intent=f.teeInt;if(f.teeFlag)P[0].flag=true;let all=!!f.ok;
   for(const r of f.rows||[]){if(!r.lie||!(r.d>0)){all=false;break}const q={lie:r.lie,d:r.d};['side','club','an','miss','why','intent','flag'].forEach(n=>{if(r[n]!=null)q[n]=r[n]});P.push(q)}
   (f.penAt||[]).forEach(i=>{if(P[i])P[i].pen=(P[i].pen||0)+1});return {P,pin:f.pin,in:all&&P.length>0&&!f._new,...(f._new?{}:{sc:f.score,pt:f.putts}),...(all&&!f._new?{fin:1}:{}),tee:f.ts==='set'||P.length>1?1:undefined}});
