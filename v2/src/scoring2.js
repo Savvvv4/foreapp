@@ -5,7 +5,7 @@ const pmh=v=>v==null||isNaN(v)?'–':pm2(v);
 const relC=(v,b)=>v==null?'–':`<span class="${v-b<=-.03?'sgp':v-b>=.03?'sgn':''}">${pm2(v)}</span>`;
 const relD=(v,b)=>v==null?'–':`<span class="${v-b<=-.03?'sgp':v-b>=.03?'sgn':''}">${Math.abs(v-b)<.03?'level':(v>b?'+':'−')+Math.abs(v-b).toFixed(2)}</span>`;
 const thinTag=(n,min)=>n<min?`<small class="ar-thin">Early sign · ${n}</small>`:'';
-function siOf(r){const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:null}
+function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:null}
 {const SS=SCREENS['g.scoring'];SS.note='L1. Scoring across the filtered rounds: average against the benchmark, best, worst and typical round, big numbers, par 3/4/5, hardest and easiest holes, birdie chances, front and back nine, how holes end, Tiger 5 and event rounds. Everything to par so different courses compare fairly.';
  SS.render=function(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid);
   if(!R.length)return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
