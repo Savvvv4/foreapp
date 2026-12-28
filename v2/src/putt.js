@@ -85,7 +85,17 @@ function earlyCard(X){const F=X.H.filter(h=>h.p[0].d>10).map(h=>({e:h.hole<3,d:h
  const row=(l,L)=>[`${l}<small>${L.length} first putts</small>`,`<b>${arPct(L.filter(x=>closeOk(x.d,x.L)).length,L.length)}</b>`,inMean(L.map(x=>x.L)).toFixed(1)+' ft',arPct(L.filter(x=>x.t).length,L.length)];
  return arCard('Finding the pace',`<p class="pt-v">${df>=.4?`Your first three greens finish ${df.toFixed(1)} ft further away than the rest.`:df<=-.4?`You start well: the first three greens finish ${(-df).toFixed(1)} ft closer than the rest.`:'You find the pace from the first green.'}</p>`
   +arTbl(['Greens','Close','Leave','3-putt'],'1.4fr .8fr .8fr .8fr',[row('Holes 1–3',A),row('Holes 4–18',B)])+arNote('First putts from over 10 ft. Close is within 2 ft, or 10% of the length from 20 ft. The comparison allows for how long the putts were.'),Math.abs(df)>=.4?cf[0]:'')}
-function puttBody(D,bk,X){return goodCard(goodPutts(X))+usualMiss(X,D)+lengthCards(X,D,bk)+stressCard(X,D)+t3Card(X)+earlyCard(X)}
+/* break: which way you hole them, and which side the misses finish. Slope: what it does to your pace.
+   Read separately; all nine squares together would need far too many putts */
+function brkCards(X){const L=X.P.filter(s=>s.br&&s.d>2);if(L.length<8)return '';const av=q=>q.reduce((t,s)=>t+s.sg,0)/q.length,nr=L.filter(s=>s.d<=LAG_FT),tag=q=>thinTag(q.length,20);
+ const ms=L.filter(s=>s.next&&s.d<=LAG_FT&&s.br!=='S'&&s.next.an!=null),lo=ms.filter(s=>brSide(s.br,s.next)==='low').length,hi=ms.filter(s=>brSide(s.br,s.next)==='high').length,n=lo+hi;
+ const lead=n<8?`Too few breaking misses to call a side yet: ${n}.`:lo/n>=.6?'You miss breaking putts on the low side.':hi/n>=.6?'You miss breaking putts on the high side.':'Your breaking misses finish on both sides, so it isn’t the read alone.';
+ const B=[['L','Right to left'],['S','Straight'],['R','Left to right']].map(([k,l])=>{const q=nr.filter(s=>s.br===k);return q.length?[l+tag(q),`<b>${arPct(q.filter(s=>!s.next).length,q.length)}</b>`,Math.round(inMean(q.map(s=>s.d)))+' ft',`<span class="${sxCls(av(q))}">${sx2(av(q))}</span>`,q.length]:null});
+ let o=arCard('Break',`<p class="pt-v">${lead}</p>${n?arBlocks2([['Low side',lo,'fell below the hole'],['High side',hi,'stayed above the hole']]):''}<div style="height:8px"></div>${arTbl(['','Holed','From','SG a putt','Putts'],'1.5fr .75fr .7fr .95fr .6fr',B)}`,'Up to 20 ft');
+ const S3=[['U','Uphill'],['F','Flat'],['D','Downhill']].map(([k,l])=>{const q=L.filter(s=>s.sl===k),m=q.filter(s=>isMiss(s.call)&&s.call.dir),c=x=>m.filter(s=>s.call.dir===x).length;return {k,l,q,m,sh:m.length?c('short')/m.length:0,lg:m.length?c('long')/m.length:0}}).filter(x=>x.q.length);
+ const U=S3.find(x=>x.k==='U'),Dn=S3.find(x=>x.k==='D'),t=[];if(U&&U.m.length>=8&&U.sh>=.5)t.push('leave uphill putts short');if(Dn&&Dn.m.length>=8&&Dn.lg>=.5)t.push('run downhill putts past');
+ return o+arCard('Slope',`<p class="pt-v">${t.length?`You ${t.join(' and ')}.`:'Slope doesn’t change your pace much.'}</p>${arTbl(['','Short','Past','SG a putt','Putts'],'1.3fr .75fr .75fr .95fr .6fr',S3.map(x=>[x.l+tag(x.q),x.m.length?`<b>${Math.round(x.sh*100)}%</b>`:'–',x.m.length?`<b>${Math.round(x.lg*100)}%</b>`:'–',`<span class="${sxCls(av(x.q))}">${sx2(av(x.q))}</span>`,x.q.length]))}${arNote('Short and past are shares of your missed putts, leaving out good long ones. Past means 1.5 ft or more beyond the hole.')}`,'Over 2 ft')}
+function puttBody(D,bk,X){return goodCard(goodPutts(X))+usualMiss(X,D)+brkCards(X)+lengthCards(X,D,bk)+stressCard(X,D)+t3Card(X)+earlyCard(X)}
 /* the line on the tab's Putting card */
 function puttTabLine(D){const x=puttDx(D);return x&&x.w?`<div class="pf-debt"><p>${x.t}</p></div>`:''}
 

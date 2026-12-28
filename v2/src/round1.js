@@ -72,14 +72,14 @@ function rpArg(r,N,U,bk,D,f){const ud=N.ud,ok=L=>L.filter(u=>u.ok).length;
  const sd=ud.filter(u=>u.ssd);if(sd.length)o+=arCard('After a short-sided approach',`<p class="pt-v">${ok(sd)} of ${sd.length} up and down.</p>`+arNote(`${sd.length===1?'Hole':'Holes'} ${sd.map(u=>u.s.hole+1).join(', ')}. Losses here count as shot debt on the approach.`));
  return o}
 const RP_MW={short:'Short',long:'Two feet or more past',left:'Left',right:'Right'};
-function rpPutt(r,N,U,bk,D){const X=N.X,G=N.G,adv=r.detail==='tour',P=X.P;
- let o=`<div class="ar-key">${rpCells([[N.putts,'Putts',U&&U.putts.toFixed(1)],[N.three,'Three-putts',U&&U.three.toFixed(1)],[rpOf(...N.good),'Good putts',U&&rpRate(U.good,30),G.n?'':'Needs an Advanced round'],[N.test,'Testers left',U&&U.test.toFixed(1)]],bk)}${arNote(`Testers are second putts of 3–6 ft. One-putts: <b>${N.one}</b>${U?`, usual ${U.one.toFixed(1)}`:''}.`)}</div>`;
+function rpPutt(r,N,U,bk,D){const X=N.X,G=N.G,adv=G.n>0,P=X.P;
+ let o=`<div class="ar-key">${rpCells([[N.putts,'Putts',U&&U.putts.toFixed(1)],[N.three,'Three-putts',U&&U.three.toFixed(1)],[rpOf(...N.good),'Good putts',U&&rpRate(U.good,30),G.n?'':'Not logged'],[N.test,'Testers left',U&&U.test.toFixed(1)]],bk)}${arNote(`Testers are second putts of 3–6 ft. One-putts: <b>${N.one}</b>${U?`, usual ${U.one.toFixed(1)}`:''}.`)}</div>`;
  if(!P.length)return o;
  const B=PUTT_B.map(([lo,hi,l])=>{const ss=P.filter(s=>s.d>lo&&s.d<=hi);return {l,ss,sg:rpSum(ss)}}),w=B.filter(b=>b.ss.length).sort((x,y)=>x.sg-y.sg)[0];
  o+=arCard('By length',puttStrip(B,w&&w.sg<=-.05?w:null).replace(/ thin"/g,'"').replace('Strokes a round by length, in feet','Strokes gained by length, in feet').replace('gained a round by','gained by'));
- o+=adv?goodCard(G):arCard('Good putts',arNote('Needs an Advanced round, where you log where each missed putt finished.'));
+ o+=adv?goodCard(G):arCard('Good putts',arNote('Needs a round that logged where each missed putt stopped.'));
  const ms=P.filter(s=>s.next&&s.d>2&&isMiss(s.call));
- if(ms.length)o+=arCard('Every missed putt',arTbl(['Hole','From','Finished','Why'],'.5fr .7fr 1.5fr 1.1fr',ms.map(s=>[s.hole+1,s.d+' ft',`${s.next.d} ft ${s.call.dir==='short'?'short':s.call.dir==='long'?'past':s.call.dir?s.call.dir:'away'}`,({speed:'Speed',start:'Start line',read:'Read',luck:'Luck',line:'Line'})[s.call.k]])),'Good long putts left out');
+ if(ms.length)o+=arCard('Every missed putt',arTbl(['Hole','From','Finished','Why'],'.42fr .5fr 1.75fr .85fr',ms.map(s=>[s.hole+1,s.d+' ft',`${s.next.d} ft ${s.call.dir==='short'?'short':s.call.dir==='long'?'past':s.call.dir?s.call.dir:'away'}${brSide(s.br,s.next)?`, ${brSide(s.br,s.next)} side`:''}`,({speed:'Speed',start:'Start line',read:'Read',luck:'Luck',line:'Line'})[s.call.k]])),'Good long putts left out');
  const lens=PUTT_B.filter(b=>b[1]<=LAG_FT),far=PUTT_B.filter(b=>b[0]>=LAG_FT),inB=(L,[lo,hi])=>L.filter(s=>s.d>lo&&s.d<=hi),made=L=>L.filter(s=>!s.next).length;
  const n1=lens.map(b=>{const ss=inB(P,b);return ss.length?[b[2],`<b>${rpOf(made(ss),ss.length)}</b>`,rpUse(U,u=>{const q=inB(u.X.P,b);return rpRate([made(q),q.length],8)}),Math.round(inMean(ss.map(s=>makeRate(s.d,bk))))+'%',arSG(rpSum(ss))]:null});
  if(n1.some(Boolean))o+=arCard('Holing putts',arTbl(['Length','Holed','Usual',BSHORT[bk]||'Tour','Strokes'],'1.1fr .9fr .7fr .7fr .8fr',n1),'Up to 20 ft');

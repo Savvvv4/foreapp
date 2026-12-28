@@ -18,5 +18,11 @@ function procSeason(R,bk){const L=procShots(R,bk);if(L.length<20)return '';const
 function procSample(R){R.forEach((r,ri)=>{if(!isSbs(r)||r.play||r.d>=iso(NOW)||r.holes.some(h=>h.pos.some(p=>p.pr!=null)))return;const rnd=sxRng(9100+ri*17);
  r.holes.forEach((h,k)=>sxShots(h,0).forEach(s=>{const p=h.pos[s.i];if(p.lie==='G'&&p.d<=TAP_FT)return;const v=r.rev&&r.rev.s&&r.rev.s[k+'-'+s.i],u=rnd(),w=rnd();let q=.9;if(k>=15&&isComp(r))q-=.13;if(k&&r.holes[k-1].s>r.holes[k-1].p)q-=.08;if(s.sg<-.4)q-=.14;
   p.pr=v&&v.c==='mental'?0:u<q?1:0;if(!p.pr){if(v&&v.c==='mental'&&MENTAL_D.includes(v.d))p.prw=v.d;else if(w<.85)p.prw=MENTAL_D[Math.floor(w/.85*4)]}}))})}
-{const _e=enrichSample;enrichSample=function(R){_e(R);procSample(R)}}
+/* sample breaks and slopes, with the side each miss finished on, in step with the pace already recorded */
+function brkSample(R){R.forEach((r,ri)=>{if(!isSbs(r)||r.play||r.d>=iso(NOW)||r.holes.some(h=>h.pos.some(p=>p.br)))return;const rnd=sxRng(5200+ri*19);
+ r.holes.forEach(h=>h.pos.forEach((p,i)=>{if(p.lie!=='G'||p.d<=TAP_FT)return;const n=h.pos[i+1],u=rnd(),v=rnd(),w=rnd(),low=rnd()<.68;p.sl=p.miss==='short'?(u<.5?'U':u<.8?'F':'D'):p.miss==='long'?(u<.52?'D':u<.8?'F':'U'):(u<.33?'U':u<.67?'F':'D');p.br=v<.22?'S':v<.62?'L':'R';
+  if(!n||!p.miss)return;const sd=p.miss==='left'||p.miss==='right'?p.miss:p.br==='S'?(w<.5?'left':'right'):(p.br==='L')===low?'left':'right',o=(p.miss==='left'||p.miss==='right')&&n.d===1?60:12+Math.round(w*22);
+  if((p.miss==='left'||p.miss==='right')&&p.br!=='S')p.br=(sd==='left')===low?'L':'R';n.an=p.miss==='short'?(sd==='left'?180+o:180-o):(sd==='left'?360-o:o)}))})}
+const extraSample=R=>{procSample(R);brkSample(R)};
+{const _e=enrichSample;enrichSample=function(R){_e(R);extraSample(R)}}
 {const RS=SCREENS.round,_r=RS.render;RS.render=function(a,p,f){const html=_r.apply(this,arguments),{r}=findR(p.id);if(!r||!isSbs(r))return html;const c=procCard(r,rbase(a,'sk')),i=html.indexOf('<div class="card" style="margin-top:12px"><div class="rcardh"><span class="t1">The worm</span>');return c&&i>0?html.slice(0,i)+c+html.slice(i):html}}
