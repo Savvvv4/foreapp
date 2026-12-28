@@ -42,12 +42,15 @@ const rpUse=(U,fn)=>{const v=U?fn(U):null;return v==null?'–':v};
 const RP_SIDE={L:'Left',R:'Right',SH:'Short',LG:'Long'};
 const rpCt=L=>arRate(L.map(([l,v,s,c])=>[l,String(v),s,c]));
 
+/* left, centre and right, for what the entry grid records: hazards found, and where on the fairway */
+const zCt=(ss,k)=>{const n=z=>ss.filter(s=>k(s)===z).length,t=['L','C','R'].map(n);return t.some(Boolean)?`left <b>${t[0]}</b>, centre <b>${t[1]}</b>, right <b>${t[2]}</b>`:''};
+const zNote=sh=>{const h=zCt(sh.filter(s=>s.hz),s=>s.hz),f=zCt(sh.filter(s=>s.cat==='ott'&&!s.pen&&s.next&&s.next.lie==='F'),s=>s.next.z);return h||f?arNote([h&&`Hazards: ${h}`,f&&`On the fairway: ${f}`].filter(Boolean).join('<br>')):''};
 function rpOtt(r,N,U,bk){const dr=N.dr,avg=N.drive;let o=`<div class="ar-key">${rpCells([[rpOf(...N.fw),'Fairways hit',U&&rpRate(U.fw)],[rpMean(avg,'yd'),'Average drive',U&&rpAvg(U.drive,' yd')],[avg.length?Math.max(...avg)+' yd':'–','Longest',null,'Par 4s and 5s'],[rpOf(...N.trb),'Into trouble',U&&rpRate(U.trb)]],bk)}${arNote('Trouble: trees, a fairway bunker or a penalty.')}</div>`;
  if(!dr.length)return o;
  const fin=[['F','Fairway'],['R','Rough'],['S','Fairway bunker'],['X','Trees'],['G','Green']].map(([L,l])=>[l,dr.filter(s=>!s.pen&&s.next&&s.next.lie===L)]).concat([['Penalty',dr.filter(s=>s.pen)]]).filter(x=>x[1].length);
- o+=arCard('Where drives finished',arTbl(['Finish','Drives','Holes','Strokes'],'1.4fr .7fr 1.5fr .8fr',fin.map(([l,ss])=>[l,`<b>${ss.length}</b>`,ss.map(s=>s.hole+1).join(', '),arSG(rpSum(ss))])));
- const ms=dr.filter(s=>!s.pen&&s.next&&s.next.lie!=='F'&&(s.next.side==='L'||s.next.side==='R')),shp=stockShape();
- if(ms.length)o+=arCard('How drives missed',arTbl(shp==='straight'?['Miss','Drives','Holes','Strokes']:['Miss','Drives','With your '+shp,'Strokes'],'1fr .7fr 1.5fr .8fr',[['L','Left'],['R','Right']].map(([k,l])=>{const ss=ms.filter(s=>s.next.side===k);return ss.length?[l,`<b>${ss.length}</b>`,shp==='straight'?ss.map(s=>s.hole+1).join(', '):curveOf(k),arSG(rpSum(ss))]:null})),`${ms.length} miss${ms.length===1?'':'es'}`);
+ o+=arCard('Where drives finished',arTbl(['Finish','Drives','Holes','Strokes'],'1.4fr .7fr 1.5fr .8fr',fin.map(([l,ss])=>[l,`<b>${ss.length}</b>`,ss.map(s=>s.hole+1).join(', '),arSG(rpSum(ss))]))+zNote(dr));
+ const ms=dr.filter(s=>!s.pen&&s.next&&s.next.lie!=='F'&&s.next.lie!=='G'),sdOf=s=>s.next.side==='L'||s.next.side==='R'?s.next.side:'C',shp=stockShape();
+ if(ms.length)o+=arCard('How drives missed',arTbl(shp==='straight'?['Miss','Drives','Holes','Strokes']:['Miss','Drives','With your '+shp,'Strokes'],'1fr .7fr 1.5fr .8fr',[['L','Left'],['R','Right'],['C','Middle']].map(([k,l])=>{const ss=ms.filter(s=>sdOf(s)===k);return ss.length?[l,`<b>${ss.length}</b>`,shp==='straight'?ss.map(s=>s.hole+1).join(', '):curveOf(k)||'–',arSG(rpSum(ss))]:null})),`${ms.length} miss${ms.length===1?'':'es'}`);
  const G={};dr.filter(s=>s.club).forEach(s=>(G[s.club]=G[s.club]||[]).push(s));const C=Object.entries(G);
  if(C.length)o+=arCard('Club off the tee',arTbl(['Club','Drives','Fairway','Distance','Strokes'],'1fr .7fr .9fr .9fr .8fr',C.sort((x,y)=>y[1].length-x[1].length).map(([c,ss])=>[c,ss.length,rpOf(ss.filter(s=>!s.pen&&s.next&&s.next.lie==='F').length,ss.length),rpMean(ss.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),'yd'),arSG(rpSum(ss))])));
  return o}

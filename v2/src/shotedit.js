@@ -20,6 +20,6 @@ def('g.shotEdit',{lvl:'sheet',code:'NG24e',name:'Edit a shot',note:'L2 sheet. Fi
  mount(a,L){const c=L.el.querySelector('.se-chips.scroll .on');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}});
 ACT.shotSave=(a,_,L)=>{const p=L.p,f=L.f,{r}=findR(p.id);if(!r)return;const h=r.holes[p.h],P=h.pos.map(x=>({...x})),x=P[p.i],d=Math.round(+f.d);
  if(p.i>0){if(!(d>0)||d>700){a.toast('Enter a distance');return}x.lie=f.lie;x.d=d}
- if(x.lie!=='G'){if((f.club||undefined)!==x.club)delete x.ca;x.club=f.club||undefined;x.pen=+f.pen||0;delete x.miss;delete x.why;if(P[p.i+1]&&P[p.i+1].lie!=='G'){if(f.side)P[p.i+1].side=f.side;else delete P[p.i+1].side}}
+ if(x.lie!=='G'){if((f.club||undefined)!==x.club)delete x.ca;x.club=f.club||undefined;x.pen=+f.pen||0;if(!x.pen)delete x.hz;delete x.miss;delete x.why;if(P[p.i+1]&&P[p.i+1].lie!=='G'){if((P[p.i+1].side||'')!==(f.side||''))delete P[p.i+1].z;if(f.side)P[p.i+1].side=f.side;else delete P[p.i+1].side}}
  else{delete x.club;x.pen=0;if(p.i<P.length-1){x.miss=f.miss||undefined;x.why=puttAsk({lie:'G',d,miss:f.miss},P[p.i+1])&&f.why||undefined}}
  commit(()=>{Object.assign(h,sxHoleFromPos(P,h.p))});a.back();a.toast('Shot updated')};
