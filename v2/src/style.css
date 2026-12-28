@@ -2040,3 +2040,15 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @media (max-height:760px){.e5-lg{gap:6px}.e5-lg button{height:36px;border-radius:12px}.e5-lg em{font-size:13px}.e5-lg+.e5-sl:not(.o){margin-top:-11px}}
 @media (max-width:380px){.e5-dl{gap:5px}.e5-dl span{font-size:14px}.e5-dl button{padding:0 8px;font-size:13px}}
 .e5-st.q .e5-r b{flex:none}.e5-st.q .e5-r small{min-width:0}
+
+/* quieter panels: instructions go once answered, one line says which shot, and orange marks a club the app guessed */
+.e5-hp:empty{min-height:0;margin:-16px 0 0}.e5-hp:empty+.e5-pw{margin-top:0}
+.e5-eb .dy{gap:7px;min-width:0;max-width:100%}.e5-eb .dy u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e5-eb .dy svg{flex:none;transform:rotate(90deg);opacity:.6}.e5-eb span{min-width:0}
+.e5-eb .chp.gs{background:#ee7a2f2e;color:#8a3a0a;box-shadow:inset 0 0 0 1.5px #ee7a2f}
+.e5-rv{justify-content:center;align-items:baseline;gap:8px;font-size:18px;font-weight:600;color:var(--muted)}.e5-rv b{font-size:64px}
+.e5-cq{display:flex;flex-direction:column;gap:12px}.e5-cq>b{padding:0 2px;font-size:20px;font-weight:800;letter-spacing:-.01em}.e5-cr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.e5-cr button{display:grid;place-items:center;height:54px;border-radius:15px;background:var(--fill);font-size:16px;font-weight:700;transition:transform .12s var(--ios)}.e5-cr button:active{transform:scale(.95)}.e5-cr .gs{background:#ee7a2f2e;color:#8a3a0a;box-shadow:inset 0 0 0 1.5px #ee7a2f}.e5-cr .on{background:var(--ink);color:#fff}.e5-cr .all{background:none;color:var(--muted);font-weight:600}
+.e5-ds .v{min-width:0;white-space:normal;text-align:left;line-height:1.2}.e5-ds .v b{white-space:nowrap}.e5-ds .v svg,.e5-ds .lie{flex:none}
+.e5-pw{position:relative}.e5-pw .zm{position:absolute;right:10px;top:10px;display:grid;place-items:center;height:36px;padding:0 13px;border-radius:12px;background:#ffffffb8;font-size:13.5px;font-weight:700;color:#14523b}.e5-pic.drag+.zm{opacity:0}
+.e5-pic.zo .rgs{animation:e5Zo .34s var(--ios)}.e5-pic.zi .rgs{animation:e5Zi .34s var(--ios)}@keyframes e5Zo{from{transform:scale(1.5)}}@keyframes e5Zi{from{transform:scale(.65)}}@media (prefers-reduced-motion:reduce){.e5-pic .rgs{animation:none!important}}
+@media (max-height:760px){.e5-rv b{font-size:52px}.e5-cr button{height:46px}.e5-cq{gap:9px}.e5-hp:empty{margin-top:-11px}}
+@media (max-width:380px){.e5-cr{gap:5px}.e5-cr button{font-size:14.5px}.e5-ds .v svg{display:none}}

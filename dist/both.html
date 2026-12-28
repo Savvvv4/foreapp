@@ -2045,6 +2045,18 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @media (max-height:760px){.e5-lg{gap:6px}.e5-lg button{height:36px;border-radius:12px}.e5-lg em{font-size:13px}.e5-lg+.e5-sl:not(.o){margin-top:-11px}}
 @media (max-width:380px){.e5-dl{gap:5px}.e5-dl span{font-size:14px}.e5-dl button{padding:0 8px;font-size:13px}}
 .e5-st.q .e5-r b{flex:none}.e5-st.q .e5-r small{min-width:0}
+
+/* quieter panels: instructions go once answered, one line says which shot, and orange marks a club the app guessed */
+.e5-hp:empty{min-height:0;margin:-16px 0 0}.e5-hp:empty+.e5-pw{margin-top:0}
+.e5-eb .dy{gap:7px;min-width:0;max-width:100%}.e5-eb .dy u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e5-eb .dy svg{flex:none;transform:rotate(90deg);opacity:.6}.e5-eb span{min-width:0}
+.e5-eb .chp.gs{background:#ee7a2f2e;color:#8a3a0a;box-shadow:inset 0 0 0 1.5px #ee7a2f}
+.e5-rv{justify-content:center;align-items:baseline;gap:8px;font-size:18px;font-weight:600;color:var(--muted)}.e5-rv b{font-size:64px}
+.e5-cq{display:flex;flex-direction:column;gap:12px}.e5-cq>b{padding:0 2px;font-size:20px;font-weight:800;letter-spacing:-.01em}.e5-cr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.e5-cr button{display:grid;place-items:center;height:54px;border-radius:15px;background:var(--fill);font-size:16px;font-weight:700;transition:transform .12s var(--ios)}.e5-cr button:active{transform:scale(.95)}.e5-cr .gs{background:#ee7a2f2e;color:#8a3a0a;box-shadow:inset 0 0 0 1.5px #ee7a2f}.e5-cr .on{background:var(--ink);color:#fff}.e5-cr .all{background:none;color:var(--muted);font-weight:600}
+.e5-ds .v{min-width:0;white-space:normal;text-align:left;line-height:1.2}.e5-ds .v b{white-space:nowrap}.e5-ds .v svg,.e5-ds .lie{flex:none}
+.e5-pw{position:relative}.e5-pw .zm{position:absolute;right:10px;top:10px;display:grid;place-items:center;height:36px;padding:0 13px;border-radius:12px;background:#ffffffb8;font-size:13.5px;font-weight:700;color:#14523b}.e5-pic.drag+.zm{opacity:0}
+.e5-pic.zo .rgs{animation:e5Zo .34s var(--ios)}.e5-pic.zi .rgs{animation:e5Zi .34s var(--ios)}@keyframes e5Zo{from{transform:scale(1.5)}}@keyframes e5Zi{from{transform:scale(.65)}}@media (prefers-reduced-motion:reduce){.e5-pic .rgs{animation:none!important}}
+@media (max-height:760px){.e5-rv b{font-size:52px}.e5-cr button{height:46px}.e5-cq{gap:9px}.e5-hp:empty{margin-top:-11px}}
+@media (max-width:380px){.e5-cr{gap:5px}.e5-cr button{font-size:14.5px}.e5-ds .v svg{display:none}}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -6056,9 +6068,13 @@ function e5Bad(x,j,b,k){const p=x.P[j];if(p.pen)return true;if(!b)return false;i
 const e5Lie={G:'Green',F:'Fairway',R:'Rough',S:'Bunker',X:'Trees'},E5S={L:'Left',R:'Right',SH:'Short',LG:'Long'};
 const e5Where=q=>q.lie==='T'?'Back on the tee':q.lie==='G'?'Green':q.lie==='F'&&!q.side?'Fairway':q.side==='L'||q.side==='R'?`${E5S[q.side]} ${e5Lie[q.lie].toLowerCase()}`:q.side?`${E5S[q.side]}, ${e5Lie[q.lie].toLowerCase()}`:q.z==='C'?`Centre ${e5Lie[q.lie].toLowerCase()}`:e5Lie[q.lie];
 const HZ_W={L:'Left hazard',C:'Centre hazard',R:'Right hazard'};
+/* feet up to 60, yards past that */
+const ftW=n=>n>60?`${Math.round(n/3)} yd`:`${n} ft`;
 const e5Nm=j=>j===0?'Tee shot':sxOrd(j+1)+' shot';
 const e5PinW=p=>p?`${{F:'Front',M:'Middle',B:'Back'}[p.d]}${p.s==='C'?'':p.s==='L'?' left':' right'}`:'';
 const e5Dir=an=>['past','past, right','right','short, right','short','short, left','left','past, left'][Math.round(((an%360)+360)%360/45)%8];
+/* the same eight directions, to read straight after a distance: "16 ft short and left" */
+const e5DirW=(an,at)=>{const w=e5Dir(an).replace('past',at==='pin'?'long':'past');return w.includes(', ')?w.replace(', ',' and '):w==='past'?`past the ${at}`:`${w} of the ${at}`};
 const e5Miss=(p,n)=>`${n.d} ft ${n.an!=null?e5Dir(n.an):p.miss==='short'?'short':p.miss==='left'||p.miss==='right'?'past, '+p.miss:'past'}`;
 /* break and slope */
 const BR_W={L:'Right to left',S:'Straight',R:'Left to right'},SL_W={U:'Uphill',F:'Flat',D:'Downhill'};
@@ -6072,8 +6088,8 @@ const e5PtW=j=>{const i=j-e5H().P.findIndex(q=>q.lie==='G');return i===0?'First 
 /* ---------- the hole so far: only what's been logged ---------- */
 function e5Story(x,s){const P=x.P,T=e5Tour(),sel=s.ed?s.j:-1,L=[];
  P.forEach((p,j)=>{const q=P[j+1],g=p.lie==='G';if(!q&&!x.in)return;
-  const t=!q?'In the hole':g?e5Miss(p,q).replace(/^\d+ ft /,'').replace(/^./,c=>c.toUpperCase()):p.hz?HZ_W[p.hz]:e5Where(q),w=g?`${e5PtW(j)}, ${p.d} ft${brSide(p.br,q)?`, ${brSide(p.br,q)} side`:''}`:T&&p.club?esc(p.club):e5Nm(j);
-  L.push(`<div class="e5-r ${sel===j?'on':''}"><button class="m" data-act="e5Ed" data-j="${j}" aria-label="Change the ${g?e5PtW(j).toLowerCase():e5Nm(j).toLowerCase()}"><em>${j+1}</em><span><b>${t}</b><small>${w}${p.intent==='lay'?', laid up':''}${czW(p)?` · ${czW(p)}`:''}${p.pen?`<i>+${p.pen} penalty</i>`:''}</small></span><u>${q&&q.d?`${q.d} ${q.lie==='G'?'ft':'yd'}`:''}</u></button></div>`)});
+  const t=!q?'In the hole':g?e5Miss(p,q).replace(/^\d+ ft /,'').replace(/^./,c=>c.toUpperCase()):p.hz?HZ_W[p.hz]:e5Where(q),w=g?`${e5PtW(j)}, ${ftW(p.d)}${brSide(p.br,q)?`, ${brSide(p.br,q)} side`:''}`:T&&p.club?esc(p.club):e5Nm(j);
+  L.push(`<div class="e5-r ${sel===j?'on':''}"><button class="m" data-act="e5Ed" data-j="${j}" aria-label="Change the ${g?e5PtW(j).toLowerCase():e5Nm(j).toLowerCase()}"><em>${j+1}</em><span><b>${t}</b><small>${w}${p.intent==='lay'?', laid up':''}${czW(p)?` · ${czW(p)}`:''}${p.pen?`<i>+${p.pen} penalty</i>`:''}</small></span><u>${q&&q.d?(q.lie==='G'?ftW(q.d):q.d+' yd'):''}</u></button></div>`)});
  return L.join('')}
 /* this hole's score, once it's in: the one thing the shots below have to add up to */
 /* a score's colour, always next to its name: greens under par, plain for par, warmer the further over */
@@ -6084,16 +6100,19 @@ const e5Line=(e,x,s)=>x.sc==null||x.pt==null||s.k==='card'||s.k==='done'?'':`<bu
 /* ---------- pictures: both in one coordinate system, ball moved live ---------- */
 /* around the pin: distance and direction only. No edge of the green is drawn, because it would be wrong on most greens. Rings widen
    with distance, so short ones get the room, and the picture's reach follows how far the shot was */
-const g5M=(D,k)=>k==='putt'?(D<=12?6:D<=30?10:16):D<=40?Math.max(36,Math.min(90,Math.round(D*2.4))):150;
-const g5R=(ft,M)=>Math.sqrt(ft/M)*108;
+const GR=95,g5M=(D,k,last)=>k==='putt'?(D<=12?6:D<=30?10:16):D<=40?Math.max(36,Math.min(60,Math.round(D*2.4))):last?60:90;
+const g5Z=(M,k)=>k==='putt'?(M<16?24:40):M<60?90:150;
+/* how much of the green is shown: the close view, unless it was zoomed out or the ball is further than that */
+const g5Out=(b,s,D)=>!!(s.zm||(b&&b.ft>g5M(D,s.k,s.last))),g5V=(b,s,D)=>{const M=g5M(D,s.k,s.last);return g5Out(b,s,D)?g5Z(M,s.k):M};
+const g5R=(ft,M)=>Math.sqrt(ft/M)*GR;
 const g5Side=an=>{const a=an*Math.PI/180;return Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)<0?'L':'R'):Math.cos(a)>0?'LG':'SH'};
 /* the distance rides well clear of the thumb: high above the ball, and off to the open side when there's no room above */
 const e5Tip=(X,Y)=>{const y=Math.max(-90,Y-66),up=Y-y>=48;return [up?Math.max(-108-X,Math.min(108-X,0)):X>0?-82:82,y-Y]};
 const BALL=(at,t,rest)=>`<g class="ball ${rest?'rest':''}" ${at?`transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})"`:'style="display:none"'}><circle r="18" fill="#1b191724" class="hl"/><circle r="10.5"/><g class="tip" transform="translate(${at?e5Tip(at[0],at[1]).join(' '):'0 -66'})"><rect x="-47" y="-20" width="94" height="40" rx="20"/><text y="7.5">${t||''}</text></g></g>`;
-const g5At=(b,M)=>{const r=g5R(b.ft,M),a=b.an*Math.PI/180;return [Math.max(-150,Math.min(150,Math.sin(a)*r)),Math.max(-103,Math.min(103,-Math.cos(a)*r))]};
+const g5At=(b,M)=>{const r=g5R(b.ft,M),a=b.an*Math.PI/180;const q=Math.min(r,GR);return [Math.sin(a)*q,-Math.cos(a)*q]};
 const PTINT={G:['#a9dcc3','#8fd0b1','#7cc5a3'],F:['#c3e2c9','#b0d8b9','#9ecdaa'],R:['#b9d3bd','#a3c5a9','#8fb798'],S:['#eee2c6','#e6d6b2','#dcc99e'],X:['#ddd2c4','#d1c3b1','#c4b39e']};
-function e5PinPic(b,M,k,br){const put=k==='putt',yd=!put&&!(b&&b.lie==='G'),rs=(put?[1,3,6,10]:yd?[15,30,60,120]:M<=90?[5,15,30,60]:[10,30,60,120]).filter(r=>r<=M*.92),t=PTINT[put?'G':(b&&b.lie)||'F'],mx=rs.length-1;
- return `<svg class="e5-pic" data-pic="${k}" data-m="${M}" data-noswipe viewBox="-164 -115 328 230" role="img" aria-label="${put?'The hole':'The pin'} in the middle. Up is ${put?'past':'long'}"><rect x="-400" y="-200" width="800" height="400" fill="${t[1]}"/>${rs.slice().reverse().map((r,i)=>`<circle r="${g5R(r,M).toFixed(1)}" fill="#fff" fill-opacity=".17" stroke="#fff" stroke-opacity=".55"/>`).join('')}${put?`<path d="M0 125Q${br==='L'?44:br==='R'?-44:0} 62 0 8" class="ln"/>`:''}${rs.map((r,i)=>`<text class="e" x="${g5R(r,M)*.7071}" y="${g5R(r,M)*.7071+4}">${yd?r/3+(i===mx?' yd':''):r+(i===mx?' ft':'')}</text>`).join('')}<text class="e w" y="-99">${put?'Past':'Long'}</text><text class="e w" x="${put?26:0}" y="107">Short</text><text class="e w" x="-144" y="4">Left</text><text class="e w" x="142" y="4">Right</text>${put?'<ellipse rx="7" ry="5.5" class="cu"/>':'<ellipse cx="4" cy="1" rx="7" ry="2.6" fill="#1b191730"/><circle r="2.6" class="cu"/><line y2="-30" class="pl"/><path d="M0 -30l17 6 -17 6.5z" class="fg"/>'}${b&&b.ft?BALL(g5At(b,M),hdN(b,k)):BALL([0,52],'',1)}</svg>`}
+function e5PinPic(b,M,k,br){const put=k==='putt',yd=!put&&!(b&&b.lie==='G'),rs=(put?(M>16?[3,10,20,40]:M>10?[2,6,15]:[1,3,6,10]):M>90?[30,75,150]:yd?[15,30,60,90]:M>60?[15,30,60,90]:[5,15,30,60]).filter(r=>r<=M),t=PTINT[put?'G':(b&&b.lie)||'F'],mx=rs.length-1;
+ return `<svg class="e5-pic" data-pic="${k}" data-m="${M}" data-noswipe viewBox="-164 -115 328 230" role="img" aria-label="${put?'The hole':'The pin'} in the middle. Up is ${put?'past':'long'}"><rect x="-400" y="-200" width="800" height="400" fill="${t[1]}"/><g class="rgs">${rs.slice().reverse().map((r,i)=>`<circle r="${g5R(r,M).toFixed(1)}" fill="#fff" fill-opacity=".17" stroke="#fff" stroke-opacity=".55"/>`).join('')}</g>${put?`<path d="M0 125Q${br==='L'?44:br==='R'?-44:0} 62 0 8" class="ln"/>`:''}${rs.map((r,i)=>`<text class="e" x="${g5R(r,M)*.7071}" y="${g5R(r,M)*.7071+4}">${yd?r/3+(i===mx?' yd':''):r>60||(i===mx||rs[i+1]>60)?ftW(r):r}</text>`).join('')}<text class="e w" y="-99">${put?'Past':'Long'}</text><text class="e w" x="${put?26:0}" y="107">Short</text><text class="e w" x="-144" y="4">Left</text><text class="e w" x="142" y="4">Right</text>${put?'<ellipse rx="7" ry="5.5" class="cu"/>':'<ellipse cx="4" cy="1" rx="7" ry="2.6" fill="#1b191730"/><circle r="2.6" class="cu"/><line y2="-30" class="pl"/><path d="M0 -30l17 6 -17 6.5z" class="fg"/>'}${b&&b.ft?BALL(g5At(b,M),hdN(b,k)):BALL([0,52],'',1)}</svg>`}
 /* where a shot short of the green finished: what it was in down the side, which side across. One tap says both, so anything can be in the middle.
    Hazard adds the penalty; it's dimmed when the score has no stroke to spare for one */
 const E5G=[['F','Fairway'],['R','Rough'],['S','Bunker'],['X','Trees'],['H','Hazard']],E5C=[['L','Left'],['C','Centre'],['R','Right']];
@@ -6103,7 +6122,7 @@ function e5Spots(x,j,b){const p=x.P[j],drop=p.pen&&!p.hz;return `<div class="e5-
 function e5Mid(e,x,j){const p=x.P[j],par=e.c.p[e.h],h=j===0&&par>3?sxHist(e.c,e.h,p.d):null,v=h||(p.lie==='T'?p.d-sxAvgDrive():p.d>235?p.d-180:Math.max(40,p.d-120));return Math.max(65,Math.round(v/10)*10)}
 /* the ball in hand, as numbers: feet on the green, yards off it */
 const hdOn=(b,k)=>k==='putt'||(k==='green'&&b.lie==='G');
-const hdN=(b,k)=>!b.ft?'':hdOn(b,k)?`${b.ft} ft`:`${Math.max(1,Math.round(b.ft/3))} yd`;
+const hdN=(b,k)=>!b.ft?'':hdOn(b,k)?ftW(b.ft):`${Math.max(1,Math.round(b.ft/3))} yd`;
 const hdSet=(b,k)=>!!(b&&(k==='hole'?b.lie:b.ft));
 /* opening a logged shot puts its ball back on the picture */
 function e5Load(x,j,k){const p=x.P[j],q=x.P[j+1];if(!q)return null;if(k==='putt')return {ft:q.d,an:q.an!=null?q.an:({short:180,left:315,right:45})[p.miss]||0};if(k==='green')return {ft:q.lie==='G'?q.d:q.d*3,an:q.an!=null?q.an:({L:270,R:90,SH:180,LG:0})[q.side]!=null?({L:270,R:90,SH:180,LG:0})[q.side]:200,lie:q.lie};return x.P[j].hz?{lie:'H',z:x.P[j].hz}:q.lie==='G'||q.lie==='T'?null:{lie:q.lie,z:q.side==='L'||q.side==='R'?q.side:q.z||'C'}}
@@ -6122,12 +6141,13 @@ const e5Rdy=(b,s)=>hdSet(b,s.k)&&(s.k==='putt'||!!b.lie)&&!s.op;
 /* the question while placing; the result once placed. Tap the distance to type it, the lie to change it */
 function e5Tt(e,x,s){const k=s.k,b=e.hd,p=x.P[s.j];
  if(!e5Rdy(b,s))return `<b class="q">${hdSet(b,k)?'What was it in?':k==='putt'?'Where did it stop?':s.last?'On the green. How close?':s.ins?'Where did that one finish?':p.pen?'Where did you drop it?':'Where did it finish?'}</b>`;
- const t=k==='putt'?'from the hole':'to the pin',w=k==='putt'?e5Dir(b.an)+(brSide(p.br,b)?`, ${brSide(p.br,b)} side`:''):s.last?e5Dir(b.an).replace('past','long'):'',lw=w?'':e5Where({lie:b.lie,side:g5Side(b.an)});
- return `<div class="e5-ds"><button class="v" data-act="e5Type" aria-label="${hdN(b,k)} ${t}. Type it instead"><b>${hdN(b,k)}</b> ${t}${ic('edit',15,2.3)}</button>${w?`<span>${w}</span>`:`<button class="lie" data-act="e5Op" aria-label="Lie: ${lw}. Change"><i style="background:${LIEC[b.lie]}"></i>${lw}${ic('chev',11,3)}</button>`}</div>`}
+ const at=k==='putt'?'hole':'pin',sd=k==='putt'&&brSide(p.br,b),w=e5DirW(b.an,at)+(sd?`, ${sd} side`:''),lw=k==='putt'||s.last?'':e5Lie[b.lie];
+ return `<div class="e5-ds"><button class="v" data-act="e5Type" aria-label="${hdN(b,k)} ${w}. Type the distance instead"><b>${hdN(b,k)}</b> ${w}${ic('edit',14,2.3)}</button>${lw?`<button class="lie" data-act="e5Op" aria-label="Lie: ${lw}. Change"><i style="background:${LIEC[b.lie]}"></i>${lw}${ic('chev',11,3)}</button>`:''}</div>`}
 const e5Fold=(c,on,h)=>`<div class="e5-fd ${c} ${on?'o':''}"><div>${h}</div></div>`;
-/* how to answer, right above the picture. Once the ball is down it says that this isn't final */
-function e5How(e,x,s){const k=s.k,b=e.hd;if(hdSet(b,k))return !e5Rdy(b,s)?`${hdN(b,k)} to the pin`:'Not quite right? Drag again';return k==='putt'?'Drag the ball to where it stopped':'Drag the ball to where it finished'}
-function e5Land(e,x,s,eye,right,pic){const b=e.hd,on=e5Rdy(b,s),k=s.k;return `${e5Eb(eye,right)}<div class="e5-tt">${e5Tt(e,x,s)}</div>${k==='putt'||s.last?'':e5Fold('l',hdSet(b,k)&&!on,e5LieRow(b))}<p class="e5-hp">${e5How(e,x,s)}</p><div class="e5-pw">${pic}</div>${on?e5SlW(e,x,s):'<div class="e5-sl"></div>'}${e5Fold('g',on,e5Go(b,k))}`}
+/* how to answer, right above the picture. Once it's answered it goes */
+function e5How(e,x,s){const k=s.k,b=e.hd;if(hdSet(b,k))return e5Rdy(b,s)?'':`${hdN(b,k)} ${e5DirW(b.an,'pin')}`;return k==='putt'?'Drag the ball to where it stopped':'Drag the ball to where it finished'}
+const e5Zm=(e,x,s)=>{const D=x.P[s.j].d,o=g5Out(e.hd,s,D),far=e.hd&&e.hd.ft>g5M(D,s.k,s.last);return far?'':`<button class="zm" data-act="e5Zoom">${o?'Zoom in':'Zoom out'}</button>`};
+function e5Land(e,x,s,eye,right,pic){const b=e.hd,on=e5Rdy(b,s),k=s.k;return `${e5Eb(eye,right)}<div class="e5-tt">${e5Tt(e,x,s)}</div>${k==='putt'||s.last?'':e5Fold('l',hdSet(b,k)&&!on,e5LieRow(b))}<p class="e5-hp">${e5How(e,x,s)}</p><div class="e5-pw">${pic}${e5Zm(e,x,s)}</div>${on?e5SlW(e,x,s):'<div class="e5-sl"></div>'}${e5Fold('g',on,e5Go(b,k))}`}
 /* why it missed, under the picture: only there when it did */
 function e5Slot(e,x,s){const k=s.k,b=e.hd,p=x.P[s.j];if(k==='putt'&&!hdSet(b,k)||!e5Bad(x,s.j,b,k))return '';
  if(k==='putt'){const auto=puttPace({d:b.ft,an:b.an})!=='ok',c=czPutt(p)||(auto?'speed':null);return `<div class="e5-cz p">${PZ.map(z=>`<button data-act="e5Cz" data-n="${z[0]}" class="${c===z[0]?'on':''}" aria-pressed="${c===z[0]}">${z[1]}</button>`).join('')}</div>`}
@@ -6145,7 +6165,13 @@ const RU=18,ruMx=par=>[Math.min(50,YOK[par][0]),Math.max(YOK[par][1],par===3?300
 const e5DMx=(x,j)=>[5,Math.max(50,Math.ceil((x.P[j-1].d||0)/5)*5)];
 function e5DV(e,x,j){if(e.dv&&e.dv.h===e.h&&e.dv.j===j)return e.dv.v;const p=x.P[j];if(p.d>0)return p.d;const [lo,hi]=e5DMx(x,j),n=x.P[j+1],a=x.P[j-1];return Math.max(lo,Math.min(hi,n&&n.lie!=='G'&&n.d>0?Math.round((a.d+n.d)/10)*5:e5Mid(e,x,j-1)))}
 const e5DSet=(e,x,j,v)=>{e.dv={h:e.h,j,v}};
-function e5Ruler(v,[lo,hi],ty){const n=(hi-lo)/5;return `<div class="e5-rv"><button data-act="e5LenN" data-n="-5" aria-label="5 yards shorter">−</button>${ty?`<button class="n" data-act="e5Type" aria-label="${v} yards. Type it instead"><b class="disp">${v}</b> yd${ic('edit',15,2.3)}</button>`:`<div><b class="disp">${v}</b> yd</div>`}<button data-act="e5LenN" data-n="5" aria-label="5 yards longer">+</button></div><div class="e5-ru" data-noswipe data-lo="${lo}" data-hi="${hi}" role="slider" tabindex="0" aria-label="Yards" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}"><svg width="${n*RU+40}" height="64" style="transform:translateX(${-(v-lo)/5*RU-20}px)">${Array.from({length:n+1},(_,i)=>{const q=lo+i*5,big=q%10===0;return `<line x1="${20+i*RU}" x2="${20+i*RU}" y1="0" y2="${big?22:12}"/>${big?`<text x="${20+i*RU}" y="44">${q}</text>`:''}`}).join('')}</svg><i></i></div>`}
+function e5Ruler(v,[lo,hi]){const n=(hi-lo)/5;return `<div class="e5-rv"><b class="disp">${v}</b> yd</div><div class="e5-ru" data-noswipe data-lo="${lo}" data-hi="${hi}" role="slider" tabindex="0" aria-label="Yards" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}"><svg width="${n*RU+40}" height="64" style="transform:translateX(${-(v-lo)/5*RU-20}px)">${Array.from({length:n+1},(_,i)=>{const q=lo+i*5,big=q%10===0;return `<line x1="${20+i*RU}" x2="${20+i*RU}" y1="0" y2="${big?22:12}"/>${big?`<text x="${20+i*RU}" y="44">${q}</text>`:''}`}).join('')}</svg><i></i></div>`}
+/* the club, right under the yards: five that fit the number, following it as it slides, the likeliest tinted. Tapping one is what moves on,
+   so a club never goes in without being chosen */
+const e5Sh=c=>c.replace('-wood','W').replace('-iron','i');
+const e5Pred=(x,j,v)=>{const p=x.P[j],e=S.se;return clubPredict(v,p.lie,p.lie==='T'?0:j,e.c.p[e.h],undefined,0,e.d)};
+function e5Near(x,j,v){const p=x.P[j],g=e5Pred(x,j,v),c=p.club||g,i=Math.max(0,Math.min(CLUBS.length-5,CLUBS.indexOf(c)-2));return CLUBS.slice(i,i+5).map(n=>`<button data-act="${j?'e5Dist':'e5LenOk'}" data-n="${n}" class="${n===p.club?'on':!p.club&&n===g?'gs':''}" aria-label="${n}${!p.club&&n===g?', likely':''}">${e5Sh(n)}</button>`).join('')+'<button class="all" data-act="e5Go" data-k="club">All</button>'}
+const e5ClbQ=(x,j,v)=>`<div class="e5-cq"><b>Which club?</b><div class="e5-cr" data-j="${j}">${e5Near(x,j,v)}</div></div>`;
 /* the green, for the pin: nine places, a small flag on each */
 function e5PinGrid(pn){return `<div class="e5-gn"><svg viewBox="0 0 328 224" aria-hidden="true"><path d="M92 14C150 -4 236 4 276 44C312 82 312 146 272 184C228 220 118 224 70 198C22 170 12 104 36 60C48 38 66 22 92 14Z" fill="#8fd0b1"/><path d="M98 28C152 12 228 18 264 54C294 86 294 138 260 170C220 202 122 206 78 184C38 160 30 106 50 68C60 48 76 34 98 28Z" fill="#9dd7bb"/></svg><em class="b">Back</em><em class="f">Front</em><div>${['B','M','F'].map(d=>['L','C','R'].map(q=>{const on=pn&&pn.d===d&&pn.s===q;return `<button data-act="e5Pin" data-n="${d}${q}" class="${on?'on':''}" aria-label="${e5PinW({d,s:q})}"><svg viewBox="0 0 24 30"><ellipse cx="9" cy="27" rx="6" ry="2" class="sh"/><line x1="8" x2="8" y1="3" y2="27"/><path d="M8 3l12 4.5L8 12z"/></svg></button>`}).join('')).join('')}</div></div>`}
 /* break across, slope down: each square draws the line the ball took */
@@ -6153,16 +6179,16 @@ const BR_P={L:'M22 46C36 36 37 21 22 9',S:'M22 46V9',R:'M22 46C8 36 7 21 22 9'};
 function e5BrGrid(p,hint){const cur=p.br?p.br+p.sl:null;return `<div class="e5-bk"><span></span>${['R','S','L'].map(b=>`<em>${BR_W[b]}</em>`).join('')}${['U','F','D'].map(l=>`<b><svg viewBox="0 0 34 14" aria-hidden="true"><path d="${l==='U'?'M1 13L33 2V13Z':l==='D'?'M1 2L33 13H1Z':'M1 9H33V13H1Z'}"/></svg>${SL_W[l]}</b>${['R','S','L'].map(b=>`<button data-act="e5Brk" data-n="${b}${l}" class="${cur===b+l?'on':''} ${hint===b+l?'hint':''}" aria-label="${BR_W[b]}, ${SL_W[l].toLowerCase()}${hint===b+l?', likely':''}"><svg viewBox="0 0 44 54" aria-hidden="true"><path d="${BR_P[b]}"/><ellipse cx="22" cy="7" rx="5" ry="3.6"/><circle cx="22" cy="47" r="4"/></svg></button>`).join('')}`).join('')}</div>`}
 const e5Pad=(u,val)=>`<div class="e5-ty"><b>${val||'–'}</b> ${u}</div><div class="e5-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="e5Key" data-n="${n}">${n}</button>`).join('')}<button data-act="e5Key" data-n="del" aria-label="Delete">⌫</button><button data-act="e5Key" data-n="0">0</button><button class="go" data-act="e5Key" data-n="ok">Done</button></div>`;
 function e5Panel(e,x,s){const par=e.c.p[e.h],k=e.h,j=s.j,p=j!=null?x.P[j]:null,cl=e5Tour()&&p&&p.lie!=='G',from=p&&(j===0?`Tee shot${par===3?` · ${p.d} yd`:''}`:p.d?`${e5Nm(j)} · ${p.d} yd`:e5Nm(j));
- const lk=(k,t,l)=>`<button class="chp" data-act="e5Go" data-k="${k}" aria-label="${l}. Change">${t}${ic('chev',11,3)}</button>`,clb=()=>cl?lk('club',esc(e5Club(x,j)),'Club: '+esc(e5Club(x,j))):'',ptt=()=>`${e5PtW(j)} · ${p.d} ft`,eye=()=>p.lie==='G'?`${ptt()}${p.d>TAP_FT?lk('brk',brW(p),'Break: '+brW(p)):''}`:`${j&&p.d?`<button class="dy" data-act="e5Go" data-k="dist" aria-label="${e5Nm(j)} from ${p.d} yards. Change">${from}${ic('edit',12,2.4)}</button>`:from}${clb()}${p.pen&&!p.hz?'<i class="e5-pen">+1 penalty</i>':''}`;
+ const lk=(k,t,l)=>`<button class="chp ${k==='club'&&!p.club?'gs':''}" data-act="e5Go" data-k="${k}" aria-label="${l}. Change">${t}${ic('chev',11,3)}</button>`,clb=()=>cl?lk('club',esc(e5Club(x,j)),'Club: '+esc(e5Club(x,j))):'',ptt=()=>`${e5PtW(j)} · ${ftW(p.d)}`,ln=(t,k,l)=>`<button class="dy" data-act="e5Go" data-k="${k}" aria-label="${l}. Change"><u>${t}</u>${ic('chev',10,3)}</button>`,eye=()=>p.lie==='G'?(p.d>TAP_FT?ln(`${ptt()}${p.br?`, ${brW(p).toLowerCase()}`:''}`,'brk',`Break: ${brW(p)}`):ptt()):`${cl&&p.club?ln(`${from} · ${esc(p.club)}`,j&&p.d?'dist':'club',`${from}, ${esc(p.club)}`):(j&&p.d?ln(from,'dist',from):from)+clb()}${p.pen&&!p.hz?'<i class="e5-pen">+1 penalty</i>':''}`;
  const more=`<button data-act="e5Go" data-k="menu">${s.last||s.k==='hole'?'Other':'Penalty, other'}</button>`,keep=e5Out(s.ins?'Cancel':'Leave as is');
- if(s.k==='len'){const y=(e.c.cy||e.c.y)[k]||x.P[0].d,v=e5LenV(e,x,par);return e5Hd('How long did it play?','Tee shot','',y?`The card says ${y} yd. Slide if it played different`:'Slide to the yards from your tee')+e5Ruler(v,ruMx(par))+`<button class="e5-nx" data-act="e5LenOk">Next</button>`}
- if(s.k==='dist'){const hz=x.P[j-1].hz,v=e5DV(e,x,j);return e5Hd('How far was the pin?',e5Nm(j),s.from?e5Out():'',hz?'From your drop. The penalty is added':`From the ${e5Where(p).toLowerCase()}`)+(hz?`<div class="e5-dl"><span>Lie</span>${['F','R','S','X'].map(l=>`<button data-act="e5Lie" data-n="${l}" class="${p.lie===l?'on':''}" aria-pressed="${p.lie===l}">${e5Lie[l]}</button>`).join('')}</div>`:'')+e5Ruler(v,e5DMx(x,j),1)+`<button class="e5-nx" data-act="e5Dist">Next</button>`}
+ if(s.k==='len'){const y=(e.c.cy||e.c.y)[k]||x.P[0].d,v=e5LenV(e,x,par);return e5Hd('How long did it play?',`Tee shot${y?`, ${y} yd on the card`:''}`)+e5Ruler(v,ruMx(par))+(e5Tour()&&par===3?e5ClbQ(x,0,v):`<button class="e5-nx" data-act="e5LenOk">Next</button>`)}
+ if(s.k==='dist'){const hz=x.P[j-1].hz,v=e5DV(e,x,j);return e5Hd('How far was the pin?',`${e5Nm(j)}, from ${hz?'your drop':'the '+e5Where(p).toLowerCase()}`,s.from?e5Out():'')+(hz?`<div class="e5-dl"><span>Lie</span>${['F','R','S','X'].map(l=>`<button data-act="e5Lie" data-n="${l}" class="${p.lie===l?'on':''}" aria-pressed="${p.lie===l}">${e5Lie[l]}</button>`).join('')}</div>`:'')+e5Ruler(v,e5DMx(x,j))+(cl?e5ClbQ(x,j,v):`<button class="e5-nx" data-act="e5Dist">Next</button>`)}
  if(s.k==='pin')return e5Hd('Where was the pin?',from,s.from?e5Out():e5Out('Don’t know','e5Pin',''),'Tap the nearest flag')+e5PinGrid(x.pin);
  if(s.k==='brk'){const h=s.from||p.br?null:brHint(x,j);return e5Hd('How did it break?',ptt(),e5Out('Don’t know','e5Brk',''),h?'Tap the line it took. The likely one is outlined':'Tap the line it took')+e5BrGrid(p,h)}
- if(s.k==='club'){const cur=e5Club(x,j);return e5Hd(s.from==='holed'?'Which club went in?':'Which club?',from,s.from==='holed'?'':e5Out())+`<div class="e5-k">${CLUBS.map(c=>`<button data-act="e5Clb" data-n="${c}" class="${c===cur?'on':''}">${c.replace('-wood','W').replace('-iron','i')}</button>`).join('')}</div>`}
+ if(s.k==='club'){const cur=e5Club(x,j);return e5Hd(s.from==='holed'?'Which club went in?':'Which club?',from,s.from==='holed'?'':e5Out())+`<div class="e5-k">${CLUBS.map(c=>`<button data-act="e5Clb" data-n="${c}" class="${c===cur?'on':''}">${e5Sh(c)}</button>`).join('')}</div>`}
  if(s.k==='type'){const u=s.from==='dist'||(s.from==='green'&&!s.last)?'yd':'ft';return e5Hd(s.from==='putt'?'How far did it leave you?':s.from==='dist'?'How far was the pin?':'How far to the pin?',p.lie==='G'?ptt():from,e5Out())+e5Pad(u,e.buf)}
- if(s.k==='hole'){const on=hdSet(e.hd,'hole');return e5Hd(s.ins?'Where did that one finish?':p.pen&&!p.hz?'Where did you drop it?':'Where did it finish?',eye(),s.ed||s.ins?keep:more,'Tap what it was in, on the side it finished')+e5Spots(x,j,e.hd)+(on?e5SlW(e,x,s):'<div class="e5-sl"></div>')+e5Fold('g',on,e5Go(e.hd,'hole'))}
- if(s.k==='green')return e5Land(e,x,s,eye(),s.ed||s.ins?keep:more,e5PinPic(e.hd,g5M(p.d,'green'),'green'));
+ if(s.k==='hole'){const on=hdSet(e.hd,'hole');return e5Hd(s.ins?'Where did that one finish?':p.pen&&!p.hz?'Where did you drop it?':'Where did it finish?',eye(),s.ed||s.ins?keep:more,on?'':'Tap what it was in, on the side it finished')+e5Spots(x,j,e.hd)+(on?e5SlW(e,x,s):'<div class="e5-sl"></div>')+e5Fold('g',on,e5Go(e.hd,'hole'))}
+ if(s.k==='green')return e5Land(e,x,s,eye(),s.ed||s.ins?keep:more,e5PinPic(e.hd,g5V(e.hd,s,p.d),'green'));
  if(s.k==='proc'){const g=p.lie==='G',ob=!!s.ob;return e5Hd('Stuck to your process?',`${g?ptt():from}${ob?', lost or out of bounds':', holed'}${g&&p.d>TAP_FT?lk('brk',brW(p),'Break: '+brW(p)):ob?'':clb()}`,s.ed?keep:'',e5PrFirst()?PR_HELP:'')+(ob?e5SlW(e,x,{k:'hole',j}):'')+`<div class="e5-go p">${e5Proc(p,true,true)}</div>`}
  if(s.k==='slip')return e5Hd('What slipped?',p.lie==='G'?ptt():from,e5Out('Skip','e5Slip',''))+`<div class="e5-c4">${MENTAL_D.map(z=>`<button data-act="e5Slip" data-n="${z}" class="${p.prw===z?'on':''}">${z}</button>`).join('')}</div>`;
  if(s.k==='menu'){const g=e5Green(x,j,par),o=[];
@@ -6172,7 +6198,7 @@ function e5Panel(e,x,s){const par=e.c.p[e.h],k=e.h,j=s.j,p=j!=null?x.P[j]:null,c
   if(g&&!s.last&&p.d>60)o.push(['far','Still a long way short','More than 50 yd to go']);
   if(g)o.push(['pin','Change the pin',x.pin?e5PinW(x.pin):'Not set']);
   return e5Hd('What happened?',from,e5Out())+`<div class="e5-mn">${o.map(([a,t,d])=>`<button data-act="e5Menu" data-n="${a}"><b>${t}</b>${d?`<span>${d}</span>`:''}</button>`).join('')}</div>`}
- if(s.k==='putt')return e5Land(e,x,s,eye(),s.ed?keep:'',e5PinPic(e.hd,g5M(p.d,'putt'),'putt',p.br));
+ if(s.k==='putt')return e5Land(e,x,s,eye(),s.ed?keep:'',e5PinPic(e.hd,g5V(e.hd,s,p.d),'putt',p.br));
  if(s.k==='card'){const M=par-2,mo=e.more||(x.sc!=null&&(x.sc<par-1||x.sc>par+3)),L=mo?[...Array(M)].map((_,i)=>i+1).concat([4,5,6,7,8,9].map(d=>par+d)).slice(0,par===5?8:par===4?8:7):[-1,0,1,2,3].map(d=>par+d),nm=n=>{const d=n-par;return n===1?'Ace':d>3?'+'+d:SCN(d)};
   return e5Hd('What did you make?')+`<div class="e5-sg ${mo?'mo':''}">${L.map(n=>`<button data-act="e5Sc" data-n="${n}" class="${e5Vc(n-par)} ${x.sc===n?'on':''}" aria-pressed="${x.sc===n}"><b class="disp">${n}</b><small>${nm(n)}</small></button>`).join('')}<button class="o" data-act="e5More">${mo?'Back':'Other'}</button></div><div class="e5-pl">Putts</div><div class="e5-pg">${[0,1,2,3,4,5].map(n=>`<button data-act="e5Pt" data-n="${n}" class="${x.pt===n?'on':''}" aria-pressed="${x.pt===n}" ${x.sc!=null&&n>x.sc-1?'disabled':''} aria-label="${rpPl(n,'putt')}">${n}</button>`).join('')}</div>${s.ed?`<button class="e5-nx" data-act="e5ScOk" ${x.sc==null||x.pt==null?'disabled':''}>Done</button>`:''}`}
  if(s.k==='fix'){const n=s.n,g=e5G0(x),m=g>=0?g:x.P.length-(n>0?0:1),w=Math.abs(n);
@@ -6193,19 +6219,19 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   const lies=()=>T.querySelectorAll('.e5-l button').forEach(z=>{const o=z.dataset.n===e.hd.lie;z.classList.toggle('on',o);z.setAttribute('aria-checked',o)});
   /* while it moves, only what is already on screen changes. Folds open and close when it's let go, so nothing shifts under the finger */
   const paint=()=>{lies();if(ball.classList.contains('rest')){ball.classList.remove('rest')}if(F('g').classList.contains('o'))tt()};
-  const end=()=>{if(!hdSet(e.hd,k))return;e.s.op=0;const on=e5Rdy(e.hd,e.s),w=T.querySelector('.e5-sl'),h=on?e5Slot(e,e5H(),e.s):'';tt();if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,k);F('g').classList.toggle('o',on);if(F('l')){F('l').classList.toggle('o',!on);F('l').classList.toggle('need',!on)}};
+  const end=()=>{if(!hdSet(e.hd,k))return;e.s.op=0;const on=e5Rdy(e.hd,e.s),w=T.querySelector('.e5-sl'),h=on?e5Slot(e,e5H(),e.s):'';tt();if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,k);F('g').classList.toggle('o',on);const zb=T.querySelector('.zm'),zh=e5Zm(e,e5H(),e.s);if(zb&&!zh)zb.remove();if(F('l')){F('l').classList.toggle('o',!on);F('l').classList.toggle('need',!on)}};
   const pt=ev=>{const q=g.getBoundingClientRect(),sc=Math.min(q.width/328,q.height/230);return [(ev.clientX-q.left-q.width/2)/sc,(ev.clientY-q.top-q.height/2)/sc,q.width/2/sc-12]};
-  const mv=(X,Y,lim)=>{const old=e.hd||{};X=Math.max(-lim,Math.min(lim,X));Y=Math.max(-103,Math.min(103,Y));
-   {const raw=(Math.hypot(X,Y)/108)**2*M,ft=Math.max(1,raw<20?Math.round(raw):raw<60?Math.round(raw/2)*2:Math.round(raw/3)*3);e.hd={...old,ft,an:Math.round((Math.atan2(X,-Y)*180/Math.PI+360)%360/5)*5%360}}
+  const mv=(X,Y,lim)=>{const old=e.hd||{},hy=Math.hypot(X,Y);if(hy>GR){X*=GR/hy;Y*=GR/hy}
+   {const raw=(Math.hypot(X,Y)/GR)**2*M,ft=Math.max(1,raw<20?Math.round(raw):raw<60?Math.round(raw/2)*2:Math.round(raw/3)*3);e.hd={...old,ft,an:Math.round((Math.atan2(X,-Y)*180/Math.PI+360)%360/5)*5%360}}
    ball.style.display='';ball.setAttribute('transform',`translate(${X.toFixed(1)} ${Y.toFixed(1)})`);tip.setAttribute('transform',`translate(${e5Tip(X,Y).map(n=>n.toFixed(1)).join(' ')})`);tip.querySelector('text').textContent=hdN(e.hd,k);paint()};
   e5Drag(g,()=>{const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(ball.getAttribute('transform')||'');return m&&!ball.classList.contains('rest')?[+m[1],+m[2]]:null},pt,mv,end)}});
 /* drag the ruler, or tap a number on it */
-function e5RuMount(r,e){const lo=+r.dataset.lo,hi=+r.dataset.hi,dj=e.s.k==='dist'?e.s.j:null,g=r.querySelector('svg'),out=r.parentElement.querySelector('.e5-rv b');let x0=null,v0=0,mv=false,v=+out.textContent;
- const at=(q,sm)=>{g.style.transition=sm?'transform .22s var(--ios)':'none';g.style.transform=`translateX(${-(q-lo)/5*RU-20}px)`},set=n=>{n=Math.max(lo,Math.min(hi,Math.round(n/5)*5));v=n;if(dj!=null)e5DSet(e,e5H(),dj,v);else e.ln={h:e.h,v};out.textContent=v;r.setAttribute('aria-valuenow',v)};
+function e5RuMount(r,e){const lo=+r.dataset.lo,hi=+r.dataset.hi,dj=e.s.k==='dist'?e.s.j:null,g=r.querySelector('svg'),out=r.parentElement.querySelector('.e5-rv b'),cr=r.parentElement.querySelector('.e5-cr');let x0=null,v0=0,mv=false,v=+out.textContent,tr=[];
+ const at=(q,sm)=>{g.style.transition=sm?'transform .38s var(--ios)':'none';g.style.transform=`translateX(${-(q-lo)/5*RU-20}px)`},set=n=>{n=Math.max(lo,Math.min(hi,Math.round(n/5)*5));v=n;if(dj!=null)e5DSet(e,e5H(),dj,v);else e.ln={h:e.h,v};out.textContent=v;r.setAttribute('aria-valuenow',v);if(cr)cr.innerHTML=e5Near(e5H(),+cr.dataset.j,v)};
  ['mousedown','selectstart','dragstart'].forEach(t=>r.addEventListener(t,ev=>ev.preventDefault()));['touchstart','touchmove'].forEach(t=>r.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}));
- r.addEventListener('pointerdown',ev=>{ev.stopPropagation();x0=ev.clientX;v0=v;mv=false;try{r.setPointerCapture(ev.pointerId)}catch(x){}});
- r.addEventListener('pointermove',ev=>{if(x0==null)return;ev.stopPropagation();const d=ev.clientX-x0;if(!mv&&Math.abs(d)<5)return;mv=true;const q=Math.max(lo,Math.min(hi,v0-d/RU*5));at(q);set(q)});
- const up=ev=>{if(x0==null)return;if(!mv&&ev.type==='pointerup'){const b=r.getBoundingClientRect(),d=ev.clientX-b.left-b.width/2;if(Math.abs(d)>RU/2)set(v+d/RU*5)}x0=null;at(v,1)};r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
+ r.addEventListener('pointerdown',ev=>{ev.stopPropagation();x0=ev.clientX;v0=v;mv=false;tr=[];try{r.setPointerCapture(ev.pointerId)}catch(x){}});
+ r.addEventListener('pointermove',ev=>{if(x0==null)return;ev.stopPropagation();const d=ev.clientX-x0;if(!mv&&Math.abs(d)<5)return;mv=true;const q=Math.max(lo,Math.min(hi,v0-d/RU*5));tr.push([ev.timeStamp,ev.clientX]);if(tr.length>6)tr.shift();at(q);set(q)});
+ const up=ev=>{if(x0==null)return;if(!mv&&ev.type==='pointerup'){const b=r.getBoundingClientRect(),d=ev.clientX-b.left-b.width/2;if(Math.abs(d)>RU/2)set(v+d/RU*5)}else if(mv&&ev.type==='pointerup'&&tr.length>1){const a=tr[0],z=tr[tr.length-1],sp=ev.timeStamp-z[0]>60?0:(z[1]-a[1])/Math.max(1,z[0]-a[0]);if(Math.abs(sp)>.25)set(v-sp*170/RU*5)}x0=null;at(v,1)};r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
  r.addEventListener('keydown',ev=>{const d={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5}[ev.key];if(d){ev.preventDefault();set(v+d);at(v,1)}})}
 /* grab the ball and it moves with the finger without jumping; touch anywhere else and it goes there */
 function e5Drag(g,at,pt,mv,end){let on=false,o=[0,0];['mousedown','selectstart','dragstart'].forEach(t=>g.addEventListener(t,ev=>ev.preventDefault()));g.addEventListener('pointerdown',ev=>{on=true;ev.stopPropagation();try{g.setPointerCapture(ev.pointerId)}catch(x){}const p=pt(ev),b=at();g.classList.add('drag');if(b&&Math.hypot(b[0]-p[0],b[1]-p[1])<30)o=[b[0]-p[0],b[1]-p[1]];else{o=[0,0];mv(...p)}});g.addEventListener('pointermove',ev=>{if(on){ev.stopPropagation();const p=pt(ev);mv(p[0]+o[0],p[1]+o[1],p[2])}});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>{if(on){on=false;g.classList.remove('drag');end()}}));
@@ -6218,23 +6244,24 @@ function e5Commit(e,x){const b=e.hd,s=e.s,p=x.P[s.j];if(!hdSet(b,s.k))return;if(
    e5Put({lie,z:b.z,...(old?{}:{d:null}),...(sd&&lie!=='F'?{side:sd}:{})})}
   else{if(p.lie==='X'&&!p.intent)p.intent='green';e5Put(b.lie==='G'?{lie:'G',d:b.ft,pen:0,an:b.an}:{lie:b.lie,d:Math.max(1,Math.round(b.ft/3)),pen:0,an:b.an,side:g5Side(b.an)})}}
 const e5Act=fn=>(a,_,L,t)=>{const e=S.se;if(!e)return;fn(e,t.dataset,e5H(),a);e5Fin(e,a);seRedraw(a)};
+function e5LenGo(e,x,c){teeSet(e5LenV(e,x,e.c.p[e.h]),e.h);x.tee=1;e.ln=null;if(c)x.P[0].club=c;e.s=e5Next()}
+function e5DistGo(e,x,c){const s=e.s,p=x.P[s.j];p.d=e5DV(e,x,s.j);e.dv=null;if(c)p.club=c;if(!s.from){e.hd=null;e.s=e5Next();return}const n=e5Ask(s.j,{ed:s.ed,ins:s.ins,mv:s.mv});if(s.ed&&n.k==='pin')n.k='green';if(n.k!==s.from)e.hd=null;else if(s.zm)n.zm=1;e.s=n}
 /* the first time a hole adds up, the next one opens */
 function e5Fin(e,a){const x=e.holes[e.h];if(S.se===e&&x.in&&!x.fin&&!(e.s&&e.s.k==='slip')){x.fin=1;if(!e.edit)e5In(e,a)}}
 /* the ball is in: on to the next hole. Holes being corrected stay put, and the last one opens Save */
 function e5In(e,a){const was=e.h;e.hd=null;e.s=e5Next();if(e.edit)return;const nx=e.holes.findIndex((x,i)=>i>was&&!sxHoled(x));if(nx>=0)e5SetHole(e,nx);else if(e.holes.every(sxHoled))setTimeout(()=>svOpen(a,'se'),260)}
 function e5SetHole(e,i){e5Undo(e);e.more=0;e.h=i;e.hd=null;e.buf='';e.s=null;e.s=e5Next()}
 Object.assign(ACT,{
- e5LenN:e5Act((e,d,x)=>{const par=e.c.p[e.h],s=e.s,ds=s.k==='dist',[lo,hi]=ds?e5DMx(x,s.j):ruMx(par),v=ds?e5DV(e,x,s.j):e5LenV(e,x,par),n=+d.n,w=Math.max(lo,Math.min(hi,n>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5));if(ds)e5DSet(e,x,s.j,w);else e.ln={h:e.h,v:w}}),
  /* how far the pin was. Changing it from a shot's own panel goes back there, or on to the pin if that shot now reaches the green */
- e5Dist:e5Act((e,d,x)=>{const s=e.s,p=x.P[s.j];p.d=e5DV(e,x,s.j);e.dv=null;if(!s.from){e.hd=null;e.s=e5Next();return}const n=e5Ask(s.j,{ed:s.ed,ins:s.ins,mv:s.mv});if(s.ed&&n.k==='pin')n.k='green';if(n.k!==s.from)e.hd=null;e.s=n}),
+ e5Dist:e5Act((e,d,x)=>e5DistGo(e,x,d.n)),
  /* one tap: the panel stays put and what comes next opens under the grid */
  e5Spot:(a,_,L,t)=>{const e=S.se;if(!e)return;const x=e5H(),s=e.s,n=t.dataset.n;if(n[0]==='H'&&!e5HzOk(x,s.j)){a.toast(`A ${x.sc} with ${rpPl(x.pt,'putt')} has no stroke for a penalty. Change the score first`);return}
-  e.hd={lie:n[0],z:n[1]};const T=t.closest('.e5-tray'),w=T.querySelector('.e5-sl'),h=e5Slot(e,x,s);T.querySelectorAll('.e5-lg button').forEach(q=>{const o=q===t;q.classList.toggle('on',o);q.setAttribute('aria-pressed',o)});T.querySelector('.e5-lg').classList.add('set');if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,'hole');T.querySelector('.e5-fd.g').classList.add('o')},
- e5LenOk:e5Act((e,d,x)=>{teeSet(e5LenV(e,x,e.c.p[e.h]),e.h);x.tee=1;e.ln=null;e.s=e5Next()}),
+  e.hd={lie:n[0],z:n[1]};const T=t.closest('.e5-tray'),w=T.querySelector('.e5-sl'),h=e5Slot(e,x,s);T.querySelectorAll('.e5-lg button').forEach(q=>{const o=q===t;q.classList.toggle('on',o);q.setAttribute('aria-pressed',o)});T.querySelector('.e5-lg').classList.add('set');const hp=T.querySelector('.e5-hp');if(hp)hp.textContent='';if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,'hole');T.querySelector('.e5-fd.g').classList.add('o')},
+ e5LenOk:e5Act((e,d,x)=>e5LenGo(e,x,d.n)),
  e5Pin:(a,_,L,t)=>{const e=S.se;if(!e)return;const n=t.dataset.n,s=e.s,x=e5H(),go=()=>{if(S.se!==e||e.s!==s)return;x.pin=n?{d:n[0],s:n[1]}:null;e.s=s.from?{...s,k:s.from,from:null}:s.ed||s.ins?e5Ask(s.j,{ed:s.ed,ins:s.ins,mv:s.mv}):e5Next();e5Fin(e,a);seRedraw(a)};if(!n){go();return}const g=t.closest('.e5-gn');g.querySelectorAll('.on').forEach(z=>z.classList.remove('on'));t.classList.add('on');g.classList.add('set');setTimeout(go,230)},
  e5Brk:(a,_,L,t)=>{const e=S.se;if(!e)return;const n=t.dataset.n,s=e.s,p=e5H().P[s.j],go=()=>{if(S.se!==e||e.s!==s)return;p.br=n?n[0]:null;p.sl=n?n[1]:null;e.s=s.from?{...s,k:s.from,from:null}:e5Next();e5Fin(e,a);seRedraw(a)};if(!n){go();return}const g=t.closest('.e5-bk');g.querySelectorAll('.on').forEach(z=>z.classList.remove('on'));t.classList.add('on');g.classList.add('set');setTimeout(go,200)},
- e5Go:e5Act((e,d)=>{const s=e.s;e.buf='';if(d.k==='card'){e5Undo(e);e.hd=null;e.s={k:'card',ed:1};return}e.s={...s,k:d.k,from:s.k}}),
- e5Clb:e5Act((e,d,x)=>{const s=e.s;x.P[s.j].club=d.n;delete x.P[s.j].ca;e.s=s.from==='holed'?e5Next():{...s,k:s.from,from:null}}),
+ e5Go:e5Act((e,d)=>{const s=e.s;e.buf='';if(d.k==='card'){e5Undo(e);e.hd=null;e.s={k:'card',ed:1};return}e.s={...s,k:d.k,from:s.k,f2:s.from||null}}),
+ e5Clb:e5Act((e,d,x)=>{const s=e.s;x.P[s.j].club=d.n;delete x.P[s.j].ca;if(s.from==='len'||s.from==='dist'){e.s={...s,k:s.from,from:s.f2||null,f2:null};(s.from==='len'?e5LenGo:e5DistGo)(e,x,d.n);return}e.s=s.from==='holed'?e5Next():{...s,k:s.from,from:null}}),
  e5Cancel:e5Act(e=>{const s=e.s;if(s.k==='dist')e.dv=null;if(s.from&&s.from!=='holed'){e.s={...s,k:s.from,from:s.f2||null,f2:null};return}e5Undo(e);e.hd=null;e.s=e5Next()}),
  e5Lie:e5Act((e,d,x)=>{const s=e.s;if(s.k==='dist'){const p=x.P[s.j],z=x.P[s.j-1].hz;p.lie=d.n;if(d.n!=='F'&&z!=='C')p.side=z;else delete p.side;return}s.op=0;e.hd={...(e.hd||{}),lie:d.n}}),
  e5Cz:e5Act((e,d,x)=>{const p=x.P[e.s.j],n=d.n;if(p.lie==='G'){const z=PZ.find(q=>q[0]===n);if(czPutt(p)===n){delete p.cz;delete p.why}else{p.cz={c:z[2],d:z[3],src:'player'};if(n==='mental')delete p.why;else p.why=n}}else if(p.cz&&p.cz.c===n)delete p.cz;else p.cz={c:n,d:'',src:'player'}}),
@@ -6242,6 +6269,7 @@ Object.assign(ACT,{
   if(s.k==='proc'){bad=!!s.ob;e.s=e5Next()}else{if(!hdSet(e.hd,s.k)||(s.k!=='putt'&&!e.hd.lie)){delete p.pr;return}bad=e5Bad(x,j,e.hd,s.k);e5Commit(e,x)}
   if(!n)e.s={k:'slip',j,bad}}),
  e5Slip:e5Act((e,d,x)=>{const s=e.s,p=x.P[s.j],n=d.n;if(n){p.prw=n;if(s.bad&&!p.cz||p.cz&&p.cz.c==='mental')p.cz={c:'mental',d:n,src:'player'}}else delete p.prw;e.s=e5Next()}),
+ e5Zoom:(a,_,L)=>{const e=S.se;if(!e)return;const o=e.s.zm=!e.s.zm;seRedraw(a);const l=a.stack.find(q=>q.id==='g.se'),g=l&&l.el.querySelector('.e5-pic');if(g)g.classList.add(o?'zo':'zi')},
  e5Op:e5Act(e=>{e.s.op=1}),
  e5Type:e5Act(e=>{e.buf='';e.s={...e.s,k:'type',from:e.s.k,f2:e.s.from}}),
  e5Ok:e5Act((e,d,x)=>e5Commit(e,x)),
