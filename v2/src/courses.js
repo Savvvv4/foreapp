@@ -1,6 +1,6 @@
 /* ---------- COURSES ANYWHERE, AND WHERE THE TEES REALLY WERE (28 Dec 2026) ----------
    Strokes gained needs one thing from a course: how long each hole played from the tee that day. The card is only the starting guess.
-   The tee set is picked once per course and remembered. The yardage is confirmed while logging: par 3s ask, since golfers measured it;
+   The tee set is picked once per course and remembered. The yardage is confirmed while logging: par 3s ask first, since golfers measured it;
    other holes show the card's number, tappable. Nothing asks how the tees were set up that day (founder, 28 Dec 2026).
    A tee yardage is stored with its round (first position of each hole) and the round keeps its own copy of the card, so a later change
    to a course never changes an old round. ts:'set' on the tee position means the golfer set it, and a change of tees leaves it alone.
@@ -86,14 +86,12 @@ ACT.tpSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const c=playCourse(crsDef
 
 /* ---------- one hole that was moved ---------- */
 def('g.teeOne',{lvl:'sheet',short:true,code:'NG24y',name:'This hole’s yardage',note:'L2. Opens from Yards while logging. The card’s number, and what it played today.',
- init:()=>{const e=S.se,f=e&&e.holes[e.h].f;return {v:e?String(f&&f.tee||e.c.y[e.h]||''):''}},
+ init:()=>{const e=S.se,x=e&&e.holes[e.h];return {v:e?String(x.P[0].d||''):''}},
  render(a,p,f){const e=S.se;if(!e)return SHEET('Yardage','');const k=e.h,cy=(e.c.cy||e.c.y)[k],v=+f.v||0;return SHEET(`Hole ${k+1} played`,`<div class="to-r"><button data-act="toN" data-arg="-5" aria-label="5 yards shorter">−</button><input data-f="v" data-live inputmode="numeric" maxlength="3" value="${esc(f.v)}" aria-label="Yards"><button data-act="toN" data-arg="5" aria-label="5 yards longer">+</button></div><p class="t2" style="text-align:center;margin:10px 0 0;font-size:14px">${cy?`Card: ${cy} yd${v&&v!==cy?` · ${Math.abs(v-cy)} ${v<cy?'up':'back'}`:''}`:'No yardage on the card'}</p>`,`<button class="btn w" data-act="toOk" ${v>=50?'':'disabled'}>Done</button>`)}});
 ACT.toN=(a,n,L)=>{L.f.v=String(Math.max(50,(+L.f.v||PAR_Y[S.se.c.p[S.se.h]-3])+ +n));a.paint(L)};
-function teeSet(v,k){const e=S.se;e.c={...e.c,y:e.c.y.map((x,i)=>i===k?v:x)};e.ts={...e.ts,[k]:1};const f=e.holes[k].f;if(f){f.tee=v;f.ts='set'}}
-ACT.toOk=(a,_,L)=>{const e=S.se,v=+L.f.v,f=e&&e.holes[e.h].f;if(!e||v<50)return;const nx=f&&f.rows&&f.rows[0];if(nx&&nx.lie&&nx.lie!=='G'&&nx.d>=v){a.toast(`You had ${nx.d} yd left, so it can’t be shorter than that`);return}teeSet(v,e.h);if(f&&e.fi&&e.fi.k==='dist'&&e.fi.i===0)e.fi=sxNext(f);a.back();seRedraw(a)};
-/* par 3s: the one yardage golfers know, because they measured it. On the same panel, no extra step */
-const e2Tee3=(f,c,k)=>`<div class="e2-t3"><span>Played</span><button data-act="e2TN" data-n="-5" aria-label="5 yards shorter">−</button><button class="v" data-go="g.teeOne" aria-label="Type the yards">${f.tee} yd</button><button data-act="e2TN" data-n="5" aria-label="5 yards longer">+</button></div>`;
-ACT.e2TN=sxAct((a,d,e)=>{const f=sxF();teeSet(Math.max(50,f.tee+ +d.n),e.h)});
+function teeSet(v,k){const e=S.se;e.c={...e.c,y:e.c.y.map((x,i)=>i===k?v:x)};e.ts={...e.ts,[k]:1};const x=e.holes[k];x.P[0].d=v;x.P[0].ts='set'}
+ACT.toOk=(a,_,L)=>{const e=S.se,v=+L.f.v;if(!e||v<50)return;const x=e.holes[e.h],nx=x.P[1];if(nx&&nx.lie!=='G'&&!x.P[0].pen&&nx.d>=v){a.toast(`You had ${nx.d} yd left, so it can’t be shorter than that`);return}teeSet(v,e.h);x.tee=1;if(e.s&&(e.s.k==='len'||e.s.k==='lenpad'))e.s=e5Next();a.back();seRedraw(a)};
+ACT.e5Resume=a=>{a.back();setTimeout(()=>a.open('g.se'),280)};
 /* ---------- on the round report ---------- */
 function teeLine(r,me){const n=r.holes.length,pl=r.play,sb=isSbs(r);if(!sb&&!pl)return '';const y=sb?r.holes.map(h=>h.pos[0].d):pl.y,A=tot(y),cy=pl&&tot(pl.cy),df=cy&&pl.cy.length===n?A-cy:0;if(!A)return '';
  const t=`${pl&&pl.nl?esc(pl.nl)+' · ':''}${pl&&pl.tee?esc(pl.tee)+' tees · ':''}${nf(A)} yd${Math.abs(df)>=5?` · ${nf(Math.abs(df))} ${df<0?'shorter':'longer'} than the card`:''}`;

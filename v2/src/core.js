@@ -144,6 +144,9 @@ const offer=id=>S.offers.find(o=>o.id===id);
 const lesson=id=>S.lessons.find(l=>l.id===id);
 const review=id=>S.reviews.find(r=>r.id===id);
 let uid=100;const nid=p=>p+(uid++);
+/* after a reload, new ids carry on from the highest one saved; rounds that already share an id get their own */
+function idFix(){let m=uid;const g=o=>{if(!o||typeof o!=='object')return;if(typeof o.id==='string'){const x=/^[a-z]+(\d{3,6})$/i.exec(o.id);if(x)m=Math.max(m,+x[1]+1)}Object.values(o).forEach(g)};g(S);uid=m;
+ const seen=new Set();Object.values(S.rds||{}).forEach(l=>l.forEach(r=>{if(seen.has(r.id))r.id=nid('rd');seen.add(r.id)}))}
 const balance=sid=>S.lessons.filter(l=>l.sid===sid&&l.status!=='cancelled'&&(l.status==='done'||l.pay==='requested')&&(l.pay==='unpaid'||l.pay==='requested')).reduce((a,l)=>a+l.price,0);
 const toCollect=()=>S.lessons.filter(l=>l.status==='done'&&(l.pay==='unpaid'||l.pay==='requested')||l.pay==='requested');
 const golferDue=()=>S.lessons.filter(l=>l.sid==='sk'&&l.pay==='requested'&&l.status!=='cancelled');
