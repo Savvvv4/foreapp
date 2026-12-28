@@ -104,7 +104,9 @@ const e5Line=(e,x,s)=>x.sc==null||x.pt==null||s.k==='card'||s.k==='done'?'':`<bu
 const g5M=(D,k)=>k==='putt'?(D<=12?6:D<=30?10:16):D<=40?Math.max(36,Math.min(90,Math.round(D*2.4))):150;
 const g5R=(ft,M)=>Math.sqrt(ft/M)*108;
 const g5Side=an=>{const a=an*Math.PI/180;return Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)<0?'L':'R'):Math.cos(a)>0?'LG':'SH'};
-const BALL=(at,t,rest)=>`${rest?`<g class="ask" transform="translate(0 88)"><rect x="-${rest.length*3.7+14}" y="-14" width="${rest.length*7.4+28}" height="28" rx="14"/><text y="5">${rest}</text></g>`:''}<g class="ball ${rest?'rest':''}" ${at?`transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})"`:'style="display:none"'}><circle r="18" fill="#1b191724" class="hl"/><circle r="10.5"/><g class="tip" transform="translate(0 ${at&&at[1]<-58?36:-36})"><rect x="-34" y="-14" width="68" height="28" rx="14"/><text y="5">${t||''}</text></g></g>`;
+/* the distance rides well clear of the thumb: high above the ball, and off to the open side when there's no room above */
+const e5Tip=(X,Y)=>{const y=Math.max(-90,Y-66),up=Y-y>=48;return [up?Math.max(-108-X,Math.min(108-X,0)):X>0?-82:82,y-Y]};
+const BALL=(at,t,rest)=>`${rest?`<g class="ask" transform="translate(0 88)"><rect x="-${rest.length*3.7+14}" y="-14" width="${rest.length*7.4+28}" height="28" rx="14"/><text y="5">${rest}</text></g>`:''}<g class="ball ${rest?'rest':''}" ${at?`transform="translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})"`:'style="display:none"'}><circle r="18" fill="#1b191724" class="hl"/><circle r="10.5"/><g class="tip" transform="translate(${at?e5Tip(at[0],at[1]).join(' '):'0 -66'})"><rect x="-47" y="-20" width="94" height="40" rx="20"/><text y="7.5">${t||''}</text></g></g>`;
 const g5At=(b,M)=>{const r=g5R(b.ft,M),a=b.an*Math.PI/180;return [Math.max(-150,Math.min(150,Math.sin(a)*r)),Math.max(-103,Math.min(103,-Math.cos(a)*r))]};
 const PTINT={G:['#a9dcc3','#8fd0b1','#7cc5a3'],F:['#c3e2c9','#b0d8b9','#9ecdaa'],R:['#b9d3bd','#a3c5a9','#8fb798'],S:['#eee2c6','#e6d6b2','#dcc99e'],X:['#ddd2c4','#d1c3b1','#c4b39e']};
 function e5PinPic(b,M,k,br){const put=k==='putt',yd=!put&&!(b&&b.lie==='G'),rs=(put?[1,3,6,10]:yd?[15,30,60,120]:M<=90?[5,15,30,60]:[10,30,60,120]).filter(r=>r<=M*.92),t=PTINT[put?'G':(b&&b.lie)||'F'],mx=rs.length-1;
@@ -197,7 +199,7 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   const mv=(X,Y,lim)=>{const old=e.hd||{};X=Math.max(-lim,Math.min(lim,X));Y=Math.max(-103,Math.min(103,Y));
    if(k==='hole'){const z=HZ.find(w=>X<w[0]),d=Math.max(5,Math.round((v+Y/HY)/5)*5),lie=old.pick?old.lie:z[1];e.hd={d,x:X,lie,pick:old.pick,side:lie==='F'?null:X<0?'L':'R'}}
    else{const raw=(Math.hypot(X,Y)/108)**2*M,ft=Math.max(1,raw<20?Math.round(raw):raw<60?Math.round(raw/2)*2:Math.round(raw/3)*3);e.hd={...old,ft,an:Math.round((Math.atan2(X,-Y)*180/Math.PI+360)%360/5)*5%360}}
-   ball.style.display='';ball.setAttribute('transform',`translate(${X.toFixed(1)} ${Y.toFixed(1)})`);tip.setAttribute('transform',`translate(${Math.max(-lim+26-X,Math.min(lim-26-X,0)).toFixed(1)} ${Y<-58?36:-36})`);tip.querySelector('text').textContent=hdN(e.hd,k);paint()};
+   ball.style.display='';ball.setAttribute('transform',`translate(${X.toFixed(1)} ${Y.toFixed(1)})`);tip.setAttribute('transform',`translate(${e5Tip(X,Y).map(n=>n.toFixed(1)).join(' ')})`);tip.querySelector('text').textContent=hdN(e.hd,k);paint()};
   e5Drag(g,()=>{const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(ball.getAttribute('transform')||'');return m&&!ball.classList.contains('rest')?[+m[1],+m[2]]:null},pt,mv,end)}});
 /* drag the ruler, or tap a number on it */
 function e5RuMount(r,e){const lo=+r.dataset.lo,hi=+r.dataset.hi,g=r.querySelector('svg'),out=r.parentElement.querySelector('.e5-rv b');let x0=null,v0=0,mv=false,v=+out.textContent;
