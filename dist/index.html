@@ -6253,7 +6253,7 @@ const e5Line=(e,x,s)=>x.sc==null||x.pt==null||s.k==='card'||s.k==='done'?'':`<bu
 const GR=95,g5M=(D,k,last)=>k==='putt'?(D<=12?6:D<=30?10:16):D<=40?Math.max(36,Math.min(60,Math.round(D*2.4))):last?60:90;
 const g5Z=(M,k)=>k==='putt'?(M<16?24:40):M<60?90:150;
 /* how much of the green is shown: the close view, unless it was zoomed out or the ball is further than that */
-const g5Out=(b,s,D)=>!!(s.zm||(b&&b.ft>g5M(D,s.k,s.last))),g5V=(b,s,D)=>{const M=g5M(D,s.k,s.last);return g5Out(b,s,D)?g5Z(M,s.k):M};
+const g5Out=(b,s,D)=>s.zm!=null?s.zm:!!(b&&b.ft>g5M(D,s.k,s.last)),g5V=(b,s,D)=>{const M=g5M(D,s.k,s.last);return g5Out(b,s,D)?g5Z(M,s.k):M};
 const g5R=(ft,M)=>Math.sqrt(ft/M)*GR;
 const g5Side=an=>{const a=an*Math.PI/180;return Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)<0?'L':'R'):Math.cos(a)>0?'LG':'SH'};
 /* the distance rides well clear of the thumb: high above the ball, and off to the open side when there's no room above */
@@ -6296,7 +6296,8 @@ function e5Tt(e,x,s){const k=s.k,b=e.hd,p=x.P[s.j];
 const e5Fold=(c,on,h)=>`<div class="e5-fd ${c} ${on?'o':''}"><div>${h}</div></div>`;
 /* how to answer, right above the picture. Once it's answered it goes */
 function e5How(e,x,s){const k=s.k,b=e.hd;if(hdSet(b,k))return e5Rdy(b,s)?'':`${hdN(b,k)} ${e5DirW(b.an,'pin')}`;return k==='putt'?'Drag the ball to where it stopped':'Drag the ball to where it finished'}
-const e5Zm=(e,x,s)=>{const D=x.P[s.j].d,o=g5Out(e.hd,s,D),far=e.hd&&e.hd.ft>g5M(D,s.k,s.last);return far?'':`<button class="zm" data-act="e5Zoom">${o?'Zoom in':'Zoom out'}</button>`};
+/* always there: zoomed in on a ball further out than that, the ball sits on the outer ring and the headline keeps the true distance */
+const e5Zm=(e,x,s)=>`<button class="zm" data-act="e5Zoom">${g5Out(e.hd,s,x.P[s.j].d)?'Zoom in':'Zoom out'}</button>`;
 function e5Land(e,x,s,eye,right,pic){const b=e.hd,on=e5Rdy(b,s),k=s.k;return `${e5Eb(eye,right)}<div class="e5-tt">${e5Tt(e,x,s)}</div>${k==='putt'||s.last?'':e5Fold('l',hdSet(b,k)&&!on,e5LieRow(b))}<p class="e5-hp">${e5How(e,x,s)}</p><div class="e5-pw">${pic}${e5Zm(e,x,s)}</div>${on?e5SlW(e,x,s):'<div class="e5-sl"></div>'}${e5Fold('g',on,e5Go(b,k))}`}
 /* why it missed, under the picture: only there when it did */
 function e5Slot(e,x,s){const k=s.k,b=e.hd,p=x.P[s.j];if(k==='putt'&&!hdSet(b,k)||!e5Bad(x,s.j,b,k))return '';
@@ -6369,10 +6370,10 @@ def('g.se',{code:'NG24',name:'Shot by shot',cls:'sxl',note:'L1, no tab bar. The 
   const lies=()=>T.querySelectorAll('.e5-l button').forEach(z=>{const o=z.dataset.n===e.hd.lie;z.classList.toggle('on',o);z.setAttribute('aria-checked',o)});
   /* while it moves, only what is already on screen changes. Folds open and close when it's let go, so nothing shifts under the finger */
   const paint=()=>{lies();if(ball.classList.contains('rest')){ball.classList.remove('rest')}if(F('g').classList.contains('o'))tt()};
-  const end=()=>{if(!hdSet(e.hd,k))return;e.s.op=0;const on=e5Rdy(e.hd,e.s),w=T.querySelector('.e5-sl'),h=on?e5Slot(e,e5H(),e.s):'';tt();if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,k);F('g').classList.toggle('o',on);const zb=T.querySelector('.zm'),zh=e5Zm(e,e5H(),e.s);if(zb&&!zh)zb.remove();if(F('l')){F('l').classList.toggle('o',!on);F('l').classList.toggle('need',!on)}};
+  const end=()=>{if(!hdSet(e.hd,k))return;e.s.op=0;const on=e5Rdy(e.hd,e.s),w=T.querySelector('.e5-sl'),h=on?e5Slot(e,e5H(),e.s):'';tt();if(h)w.innerHTML=h;w.classList.toggle('o',!!h);T.querySelector('.e5-go').innerHTML=e5GoIn(e.hd,k);F('g').classList.toggle('o',on);if(F('l')){F('l').classList.toggle('o',!on);F('l').classList.toggle('need',!on)};const st=e.s;setTimeout(()=>{if(S.se===e&&e.s===st&&T.isConnected&&!g.classList.contains('drag')){const f=F(e5Rdy(e.hd,st)?'g':'l');if(f&&f.getBoundingClientRect().height<8){const n=Object.values(APPS).find(q=>q.stack.some(l=>l.el.contains(T)));if(n)seRedraw(n)}}},420)};
   const pt=ev=>{const q=g.getBoundingClientRect(),sc=Math.min(q.width/328,q.height/230);return [(ev.clientX-q.left-q.width/2)/sc,(ev.clientY-q.top-q.height/2)/sc,q.width/2/sc-12]};
   const mv=(X,Y,lim)=>{const old=e.hd||{},hy=Math.hypot(X,Y);if(hy>GR){X*=GR/hy;Y*=GR/hy}
-   {const raw=(Math.hypot(X,Y)/GR)**2*M,ft=Math.max(1,raw<20?Math.round(raw):raw<60?Math.round(raw/2)*2:Math.round(raw/3)*3);e.hd={...old,ft,an:Math.round((Math.atan2(X,-Y)*180/Math.PI+360)%360/5)*5%360}}
+   {const raw=(Math.hypot(X,Y)/GR)**2*M,ft=Math.min(M,Math.max(1,raw<20?Math.round(raw):raw<60?Math.round(raw/2)*2:Math.round(raw/3)*3));e.hd={...old,ft,an:Math.round((Math.atan2(X,-Y)*180/Math.PI+360)%360/5)*5%360}}
    ball.style.display='';ball.setAttribute('transform',`translate(${X.toFixed(1)} ${Y.toFixed(1)})`);tip.setAttribute('transform',`translate(${e5Tip(X,Y).map(n=>n.toFixed(1)).join(' ')})`);tip.querySelector('text').textContent=hdN(e.hd,k);paint()};
   e5Drag(g,()=>{const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(ball.getAttribute('transform')||'');return m&&!ball.classList.contains('rest')?[+m[1],+m[2]]:null},pt,mv,end)}});
 /* drag the ruler, or tap a number on it */
@@ -6384,8 +6385,17 @@ function e5RuMount(r,e){const lo=+r.dataset.lo,hi=+r.dataset.hi,dj=e.s.k==='dist
  const up=ev=>{if(x0==null)return;if(!mv&&ev.type==='pointerup'){const b=r.getBoundingClientRect(),d=ev.clientX-b.left-b.width/2;if(Math.abs(d)>RU/2)set(v+d/RU*5)}else if(mv&&ev.type==='pointerup'&&tr.length>1){const a=tr[0],z=tr[tr.length-1],sp=ev.timeStamp-z[0]>60?0:(z[1]-a[1])/Math.max(1,z[0]-a[0]);if(Math.abs(sp)>.25)set(v-sp*170/RU*5)}x0=null;at(v,1)};r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
  r.addEventListener('keydown',ev=>{const d={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5}[ev.key];if(d){ev.preventDefault();set(v+d);at(v,1)}})}
 /* grab the ball and it moves with the finger without jumping; touch anywhere else and it goes there */
-function e5Drag(g,at,pt,mv,end){let on=false,o=[0,0];['mousedown','selectstart','dragstart'].forEach(t=>g.addEventListener(t,ev=>ev.preventDefault()));g.addEventListener('pointerdown',ev=>{on=true;ev.stopPropagation();try{g.setPointerCapture(ev.pointerId)}catch(x){}const p=pt(ev),b=at();g.classList.add('drag');if(b&&Math.hypot(b[0]-p[0],b[1]-p[1])<30)o=[b[0]-p[0],b[1]-p[1]];else{o=[0,0];mv(...p)}});g.addEventListener('pointermove',ev=>{if(on){ev.stopPropagation();const p=pt(ev);mv(p[0]+o[0],p[1]+o[1],p[2])}});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>{if(on){on=false;g.classList.remove('drag');end()}}));
+function e5Drag(g,at,pt,mv,end){let on=false,o=[0,0];['mousedown','selectstart','dragstart'].forEach(t=>g.addEventListener(t,ev=>ev.preventDefault()));g.addEventListener('pointerdown',ev=>{on=true;ev.stopPropagation();try{g.setPointerCapture(ev.pointerId)}catch(x){}const p=pt(ev),b=at();g.classList.add('drag');if(b&&Math.hypot(b[0]-p[0],b[1]-p[1])<30)o=[b[0]-p[0],b[1]-p[1]];else{o=[0,0];mv(...p)}});g.addEventListener('pointermove',ev=>{if(on){ev.stopPropagation();const p=pt(ev);mv(p[0]+o[0],p[1]+o[1],p[2])}});const fin=()=>{if(!on)return;on=false;g.classList.remove('drag');['pointerup','pointercancel','touchend','touchcancel'].forEach(t=>removeEventListener(t,fin,true));end()};
+ /* the release is listened for on the whole window, so a finger that slips off the picture, or a capture the phone drops, still ends the drag */
+ g.addEventListener('lostpointercapture',fin);g.addEventListener('pointerdown',()=>['pointerup','pointercancel','touchend','touchcancel'].forEach(t=>addEventListener(t,fin,true)));
  ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}))}
+/* phones can swallow the click of a tap that comes right after a drag: the touch lands, the click never does. So in round entry a clean tap
+   on a button counts even if its click doesn't arrive, and a click that turns up late for the same tap is ignored */
+(()=>{let p=null,late=0;
+ document.addEventListener('pointerdown',e=>{late=0;const b=e.isPrimary&&e.target.closest?e.target.closest('.sxl button'):null;p=b&&!b.disabled?{b,x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId}:null},true);
+ document.addEventListener('pointerup',e=>{const q=p;if(!q||q.id!==e.pointerId)return;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12||e.timeStamp-q.t>700){p=null;return}q.up=setTimeout(()=>{if(p===q)p=null;if(q.b.isConnected){late=Date.now();q.b.click()}},90)},true);
+ document.addEventListener('pointercancel',()=>{p=null},true);
+ document.addEventListener('click',e=>{if(!e.isTrusted)return;if(late&&Date.now()-late<700){late=0;e.preventDefault();e.stopImmediatePropagation();return}if(p){clearTimeout(p.up);p=null}},true)})();
 function seRedraw(a){const L=a.stack.find(l=>l.id==='g.se');if(L)a.paint(L)}
 /* store the ball in hand as where this shot finished */
 function e5Commit(e,x){const b=e.hd,s=e.s,p=x.P[s.j];if(!hdSet(b,s.k))return;if(!e5Bad(x,s.j,b,s.k)){delete p.cz;if(p.lie==='G')delete p.why}
@@ -6395,7 +6405,7 @@ function e5Commit(e,x){const b=e.hd,s=e.s,p=x.P[s.j];if(!hdSet(b,s.k))return;if(
   else{if(p.lie==='X'&&!p.intent)p.intent='green';e5Put(b.lie==='G'?{lie:'G',d:b.ft,pen:0,an:b.an}:{lie:b.lie,d:Math.max(1,Math.round(b.ft/3)),pen:0,an:b.an,side:g5Side(b.an)})}}
 const e5Act=fn=>(a,_,L,t)=>{const e=S.se;if(!e)return;fn(e,t.dataset,e5H(),a);e5Fin(e,a);seRedraw(a)};
 function e5LenGo(e,x,c){teeSet(e5LenV(e,x,e.c.p[e.h]),e.h);x.tee=1;e.ln=null;if(c)x.P[0].club=c;e.s=e5Next()}
-function e5DistGo(e,x,c){const s=e.s,p=x.P[s.j];p.d=e5DV(e,x,s.j);e.dv=null;if(c)p.club=c;if(!s.from){e.hd=null;e.s=e5Next();return}const n=e5Ask(s.j,{ed:s.ed,ins:s.ins,mv:s.mv});if(s.ed&&n.k==='pin')n.k='green';if(n.k!==s.from)e.hd=null;else if(s.zm)n.zm=1;e.s=n}
+function e5DistGo(e,x,c){const s=e.s,p=x.P[s.j];p.d=e5DV(e,x,s.j);e.dv=null;if(c)p.club=c;if(!s.from){e.hd=null;e.s=e5Next();return}const n=e5Ask(s.j,{ed:s.ed,ins:s.ins,mv:s.mv});if(s.ed&&n.k==='pin')n.k='green';if(n.k!==s.from)e.hd=null;else if(s.zm!=null)n.zm=s.zm;e.s=n}
 /* the first time a hole adds up, the next one opens */
 function e5Fin(e,a){const x=e.holes[e.h];if(S.se===e&&x.in&&!x.fin&&!(e.s&&e.s.k==='slip')){x.fin=1;if(!e.edit)e5In(e,a)}}
 /* the ball is in: on to the next hole. Holes being corrected stay put, and the last one opens Save */
@@ -6419,7 +6429,7 @@ Object.assign(ACT,{
   if(s.k==='proc'){bad=!!s.ob;e.s=e5Next()}else{if(!hdSet(e.hd,s.k)||(s.k!=='putt'&&!e.hd.lie)){delete p.pr;return}bad=e5Bad(x,j,e.hd,s.k);e5Commit(e,x)}
   if(!n)e.s={k:'slip',j,bad}}),
  e5Slip:e5Act((e,d,x)=>{const s=e.s,p=x.P[s.j],n=d.n;if(n){p.prw=n;if(s.bad&&!p.cz||p.cz&&p.cz.c==='mental')p.cz={c:'mental',d:n,src:'player'}}else delete p.prw;e.s=e5Next()}),
- e5Zoom:(a,_,L)=>{const e=S.se;if(!e)return;const o=e.s.zm=!e.s.zm;seRedraw(a);const l=a.stack.find(q=>q.id==='g.se'),g=l&&l.el.querySelector('.e5-pic');if(g)g.classList.add(o?'zo':'zi')},
+ e5Zoom:(a,_,L)=>{const e=S.se;if(!e)return;const o=e.s.zm=!g5Out(e.hd,e.s,e5H().P[e.s.j].d);seRedraw(a);const l=a.stack.find(q=>q.id==='g.se'),g=l&&l.el.querySelector('.e5-pic');if(g)g.classList.add(o?'zo':'zi')},
  e5Op:e5Act(e=>{e.s.op=1}),
  e5Type:e5Act(e=>{e.buf='';e.s={...e.s,k:'type',from:e.s.k,f2:e.s.from}}),
  e5Ok:e5Act((e,d,x)=>e5Commit(e,x)),
