@@ -1957,8 +1957,8 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sx-yd{padding:0}.sx-yd small{display:inline-flex;align-items:center;gap:3px}.sx-yd svg{opacity:.5}
 .e2-t3{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}.e2-t3 span{flex:1;padding-left:2px}.e2-t3 button{height:36px;min-width:44px;border-radius:12px;background:var(--fill);font-size:18px;font-weight:700;color:var(--ink)}.e2-t3 .v{min-width:86px;font-size:15px;font-weight:800;background:none;box-shadow:inset 0 0 0 1px var(--line)}
 .tl{margin-top:4px}.tl button,.tl>span{display:inline-flex;align-items:center;gap:6px;min-height:30px;font-size:13.5px;font-weight:600;color:var(--muted);text-align:left}.tl svg{opacity:.6;flex:none}
-.tl-h{margin:4px 0 0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink)}
 .stepper button,.to-r button,.e2-t3 button{text-align:center;display:flex;align-items:center;justify-content:center}
+.e2-go .sx-go{flex-direction:column;gap:0;line-height:1.2}.e2-go .sx-go small{font-size:12px;font-weight:600;opacity:.8}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -4041,7 +4041,7 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
  commit(()=>{chatPush('sk',{k:'g',t});S.unread.coach.sk=(S.unread.coach.sk||0)+1},{to:'coach',ic:'msg',t:S.golfer.name||'Savdeep',s:t,go:['game',{sid:'sk'}]});a.open('chat',{sid:'sk'})};
 
 /* ---------- ADD A ROUND ---------- */
-def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo. Then the tees and how they were set up that day (courses.js).',init:()=>({q:''}),
+def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo. Then the tees (courses.js).',init:()=>({q:''}),
  render(a,p,f){if(S.arMode==='tour'||(S.arMode==='sbs'&&S.arClubs&&S.arCond!==false&&S.arModeV!==2))S.arMode='adv';S.arModeV=2;const m=S.arMode||'adv';rds('sk');
   /* three ways to log a round, from a quick scorecard to everything */
   const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. No strokes gained.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and where missed putts finished. Unlocks Clubs, good putts and the full round debrief.']];
@@ -4070,8 +4070,8 @@ const sxTour=()=>!!(S.se&&S.se.detail==='tour');
 const sxClubOf=(f,i)=>i===0?f.teeClub:(f.rows[i-1]||{}).club;
 const sxHoled=f=>!!(f&&f.ok&&sxRows(f).every(sxDone));
 function sxRowSG(f,h0){const P=sxRows(f);return P.map((a,i)=>{const b=P[i+1];if(!sxDone(a)||(b&&!sxDone(b)))return null;return sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-f.penAt.filter(x=>x===i).length})}
-function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour(),sw=sxSw(f);if(!(P[0].d>0))return {k:'dist',i:0};P.forEach((r,i)=>{if(!i)return;if(i<sw)L.push({k:'lie',i});L.push({k:'dist',i});if(i===1&&teeOdd(f,S.se.c.p[S.se.h]))L.push({k:'teeq',i:1});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1})});if(T&&!f.putts&&sw>=1)L.push({k:'club',i:sw-1});
- const open=b=>b.k==='teeq'?true:b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
+function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour(),sw=sxSw(f);if(!(P[0].d>0))return {k:'dist',i:0};P.forEach((r,i)=>{if(!i)return;if(i<sw)L.push({k:'lie',i});L.push({k:'dist',i});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1})});if(T&&!f.putts&&sw>=1)L.push({k:'club',i:sw-1});
+ const open=b=>b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
  for(let j=s;j<L.length;j++)if(open(L[j]))return L[j];for(let j=0;j<s;j++)if(open(L[j]))return L[j];return {k:'done'}}
 function sxClubPred(f,i,c,k){const P=sxRows(f),p=i===0?{lie:'T',d:f.tee}:P[i];return clubPredict(p.d,p.lie,i,c.p[k],f.wind,sxWs(),S.se.d)}
 function sxPredict(f,i,c,k){const P=sxRows(f),pv=P[i-1],t=sxType(f,i),par=c.p[k];
@@ -4138,7 +4138,7 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
  if(fi.k==='pin'){const pk=f.pin||{};
   return sxHead('Pin position','Tap where the pin was',sxSkipB)+sxCube(f.pin,'sxPin')}
  if(fi.k==='club'){const cur=sxClubOf(f,fi.i),pr=sxClubPred(f,fi.i,c,k);return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,`Likely: ${cur&&e2Ca(f,fi.i)?cur:pr}`,cur?'':sxSkipB)+`<div class="sx-g clubs e2-all">${CLUBS.map(x=>`<button data-act="e2Club" data-n="${x}" data-i="${fi.i}" class="${cur===x?'on':x===pr?'sug':''}"><b>${x.replace('-wood','W').replace('-iron','i')}</b></button>`).join('')}</div>`}
- if(fi.k==='why')return e2Why(f,fi.i);if(fi.k==='teeq')return e2TeeQ(f,c,k);
+ if(fi.k==='why')return e2Why(f,fi.i);
  const P=sxRows(f),i=fi.i,r=P[i],t=sxType(f,i);
  if(fi.k==='lie')return e2Land(f,c,k,i);
  return t!=='putt'?e2Yards(f,c,k,i):i===sxSw(f)?e2Drop(f,c,k,i):e2Ladder(f,i)}
@@ -5783,14 +5783,16 @@ function puttMigrate(S0){if(!S0||S0.puttV===2)return;S0.puttV=2;if(!S0.rds||!S0.
      the shot that found the green      → drop the ball around the pin: putt length and side of the pin together
      missed putts                       → the pace ladder: short or past, and the leave, in one tap (the speed verdict follows)
    Around it: the club strip sits on the same panel with the likely club marked. Leaving it alone keeps the likely club, stored as
-   ca (club assumed), which the yardage check ignores. Distances are five suggestions over a keypad, with no mode to switch. */
+   the club, named on the button that confirms the shot. Distances are five suggestions over a keypad, with no mode to switch. */
 const E2_GRN=(f,i,k,c)=>{const P=sxRows(f),pv=P[i-1],it=pv&&pv.intent;if(i===1&&c.p[k]>3)return false;if(it)return it==='green';return !!pv&&intentGuess(pv.lie,pv.d||0,i-1,c.p[k])==='green'};
 /* the club strip for the shot that led here */
 function e2Clubs(f,j,c,k){if(!sxTour()||sxType(f,j)==='putt')return '';const cur=sxClubOf(f,j),au=e2Ca(f,j),pr=sxClubPred(f,j,c,k),sh=x=>x.replace('-wood','W').replace('-iron','i');
  return `<div class="e2-cl"><span>${j===0?'Club':`Club, ${(j===0?f.tee:f.rows[j-1].d)||'–'} yd`}</span><div class="e2-cs" data-noswipe>${CLUBS.map(x=>`<button data-act="e2Club" data-n="${x}" data-i="${j}" class="${cur===x&&!au?'on':x===(cur||pr)?'lk':''}" aria-pressed="${cur===x&&!au}">${sh(x)}${x===(cur||pr)&&(!cur||au)?'<small>likely</small>':''}</button>`).join('')}</div></div>`}
 const e2Ca=(f,j)=>j===0?!!f.teeCa:!!(f.rows[j-1]||{}).ca;
 /* moving on without touching the strip keeps the likely club, marked as assumed */
-function e2Keep(f,j){const e=S.se;if(!sxTour()||j<0||sxType(f,j)==='putt'||sxClubOf(f,j))return;const p=j===0?{lie:'T',d:f.tee}:f.rows[j-1];if(!(p.d>0))return;const pr=sxClubPred(f,j,e.c,e.h);if(j===0){f.teeClub=pr;f.teeCa=true}else{f.rows[j-1].club=pr;f.rows[j-1].ca=true}}
+/* the club on the confirm button: pressing it confirms both, so the yardage check counts every club */
+function e2With(f,j,c,k){if(!sxTour()||j<0||sxType(f,j)==='putt')return '';const cl=sxClubOf(f,j)||sxClubPred(f,j,c,k);return cl?`<small>with ${esc(cl)}</small>`:''}
+function e2Keep(f,j){const e=S.se;if(!sxTour()||j<0||sxType(f,j)==='putt'||sxClubOf(f,j))return;const p=j===0?{lie:'T',d:f.tee}:f.rows[j-1];if(!(p.d>0))return;const pr=sxClubPred(f,j,e.c,e.h);if(j===0){f.teeClub=pr;f.teeCa=false}else{f.rows[j-1].club=pr;delete f.rows[j-1].ca}}
 const e2Pen=(f,i)=>`<button class="sx-ha ${f.penAt.includes(i-1)?'on':''}" data-act="e2Pen">${f.penAt.includes(i-1)?'Penalty added':'+ Penalty'}</button>`;
 function e2Land(f,c,k,i){const P=sxRows(f),r=P[i],pv=P[i-1],grn=E2_GRN(f,i,k,c),q=`Where did the ${i===1?'tee shot':sxOrd(i)+' shot'} finish?`,same=f.penAt.includes(i-1)&&sxDone(pv);
  const strip=e2Hole(f,c,k,i,!(i===1&&c.p[k]>3));
@@ -5807,7 +5809,7 @@ const e2Has=(f,i)=>{const e=S.se,r=f.rows[i-1];return e.hd&&e.hd.i===i?e.hd:r.li
 const e2HX=b=>b.x!=null?b.x*100:b.l==='F'?50:b.l==='X'?(b.s==='L'?8:92):(b.s==='L'?25:75);
 function e2Hole(f,c,k,i,alt){const b=e2Has(f,i),v=e2Mid(f,i,c,k),y=d=>50+(d-v)/HS*50,cl=q=>Math.max(6,Math.min(94,q));
  return `<div class="e2-hole" data-v="${v}" data-noswipe><i class="tr" style="left:0;width:17%"><em>Trees</em></i><i class="rf" style="left:17%;width:17%"><em>Rough</em></i><i class="fw" style="left:34%;width:32%"><em>Fairway</em></i><i class="rf" style="left:66%;width:17%"><em>Rough</em></i><i class="tr" style="left:83%;width:17%"><em>Trees</em></i>${[-40,-20,0,20].map(q=>`<u style="top:${y(v+q)}%"><b>${v+q}</b></u>`).join('')}<span class="ball ${b?'':'no'} ${b&&b.l==='S'?'snd':''}" style="${b?`left:${e2HX(b)}%;top:${cl(y(b.d))}%`:''}"></span></div>
-  <div class="e2-go"><button class="st" data-act="e2HN" data-n="-5" aria-label="5 yards closer" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2HGo"><span>${b?`${e2Lw(b)}, ${b.d} yd · Next`:'Tap or drag on the hole'}</span></button><button class="st" data-act="e2HN" data-n="5" aria-label="5 yards further" ${b?'':'disabled'}>+</button></div>
+  <div class="e2-go"><button class="st" data-act="e2HN" data-n="-5" aria-label="5 yards closer" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2HGo"><span>${b?`${e2Lw(b)}, ${b.d} yd · Next`:'Tap or drag on the hole'}</span>${e2With(f,i-1,c,k)}</button><button class="st" data-act="e2HN" data-n="5" aria-label="5 yards further" ${b?'':'disabled'}>+</button></div>
   <div class="e2-ch"><button class="${b&&b.l==='S'?'on':''}" data-act="e2Snd" aria-pressed="${!!(b&&b.l==='S')}" ${b?'':'disabled'}>In a bunker</button><button data-act="e2Yd" ${b?'':'disabled'}>Type the yards</button>${alt?`<button data-act="e2Aim">At the green</button>`:''}</div>`}
 const e2HSet=(f,i,b)=>{const r=f.rows[i-1];e2Keep(f,i-1);r.lie=b.l;r.side=b.l==='F'?null:b.s;r.d=b.d};
 /* yards: suggestions and the keypad together */
@@ -5822,7 +5824,7 @@ function e2Drop(f,c,k,i){const e=S.se,r=sxRows(f)[i],b=e.dr&&e.dr.i===i?e.dr:r.d
  if(e.kp)return sxHead('How long was the first putt?','In feet',`<button class="sx-ha" data-act="sxKp">Picture</button>`)+`<div class="sx-typed"><b>${e.buf||'–'}</b> ft</div><div class="sx-pad e2-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="sxKey" data-n="${n}">${n}</button>`).join('')}<button data-act="sxKey" data-n="del" aria-label="Delete">⌫</button><button data-act="sxKey" data-n="0">0</button><button data-act="sxKey" data-n="ok" class="go">Next</button></div>`;
  return sxHead('Drop the ball where it finished','On the green, around the pin',`<button class="sx-ha" data-act="sxKp">Type</button>`)+(i===1&&c.p[k]===3?e2Tee3(f,c,k):'')+e2Clubs(f,i-1,c,k)
   +`<div class="e2-drop" data-noswipe><i class="r" style="--r:${DR_R(10)}"><em>10 ft</em></i><i class="r" style="--r:${DR_R(20)}"><em>20</em></i><i class="r" style="--r:${DR_R(40)}"><em>40</em></i><span class="fl">${ic('flag',17,2.4)}</span><u class="t">Long</u><u class="b">Short</u><span class="ball ${b?'':'no'}" style="${at?`left:${at[0]}%;top:${at[1]}%`:''}"></span></div>
-  <div class="e2-go"><button class="st" data-act="e2Nudge" data-n="-1" aria-label="One foot shorter" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2DropGo"><span>${b?`${b.d} ft${b.a!=null?', '+AN_W(b.a):''} · Next`:'Tap or drag on the green'}</span></button><button class="st" data-act="e2Nudge" data-n="1" aria-label="One foot longer" ${b?'':'disabled'}>+</button></div>`}
+  <div class="e2-go"><button class="st" data-act="e2Nudge" data-n="-1" aria-label="One foot shorter" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2DropGo"><span>${b?`${b.d} ft${b.a!=null?', '+AN_W(b.a):''} · Next`:'Tap or drag on the green'}</span>${e2With(f,i-1,c,k)}</button><button class="st" data-act="e2Nudge" data-n="1" aria-label="One foot longer" ${b?'':'disabled'}>+</button></div>`}
 const e2XY=b=>{const q=DR_R(b.d)*50,a=(b.a==null?200:b.a)*Math.PI/180;return [50+q*Math.sin(a),50-q*Math.cos(a)]};
 /* missed putts: how far short or past, in one tap */
 const LD=[1,2,3,4,5,6,8];
@@ -6032,10 +6034,8 @@ ACT.sgfOne=a=>{SGF_OPEN=null;a.open('game',{sid:'sk',seg:'rounds'})};
 
 /* ---------- COURSES ANYWHERE, AND WHERE THE TEES REALLY WERE (28 Dec 2026) ----------
    Strokes gained needs one thing from a course: how long each hole played from the tee that day. The card is only the starting guess.
-   Three steps, biggest error first:
-     1 the right tee set        → picked once per course, remembered
-     2 how the day was set up   → as the card, further up or further back by about N yards a hole, or read from the day's yardage sheet
-     3 one hole that was moved  → tap Yards on the hole; a tee shot that looks too long asks "was the tee up?"
+   The tee set is picked once per course and remembered. The yardage is confirmed while logging: par 3s ask, since golfers measured it;
+   other holes show the card's number, tappable. Nothing asks how the tees were set up that day (founder, 28 Dec 2026).
    A tee yardage is stored with its round (first position of each hole) and the round keeps its own copy of the card, so a later change
    to a course never changes an old round. ts:'set' on the tee position means the golfer set it, and a change of tees leaves it alone.
    DIR is an invented sample. In production it is the course provider's search, behind Fore!'s own server. Metres on the card are converted. */
@@ -6083,7 +6083,7 @@ ACT.crsGo=(a,n)=>{const d=crsDef(n);if(!d)return;if(d.none)a.open('g.addCourse',
 
 /* which tees, and how the course was set up that day */
 const teeMem=d=>{const m=(S.teeLast||{})[d.n]||(rds('sk').some(r=>r.course===d.n)?{tee:0}:{});return {tee:m.tee!=null&&d.tees[m.tee]?m.tee:d.tees.length>2?1:0,nines:m.nines||[0,1],last:m.tee}};
-def('g.tees',{lvl:'sheet',code:'NG23t',name:'Which tees?',note:'L2. After the course: the tee set (last one remembered), then whether the tees were as the card, further up or further back. Set one amount for every hole, type each hole, or photograph the day’s yardage sheet, which also fills in the pins. The same sheet fixes a saved round from its report.',
+def('g.tees',{lvl:'sheet',code:'NG23t',name:'Which tees?',note:'L2. After the course: the tee set, last one remembered. Opened from a saved round it also corrects any hole’s yardage.',
  init:p=>{const r=p.rid?findR(p.rid).r:null,d=crsDef(r?r.course:p.n)||crsAll()[0],m=teeMem(d);if(!r)return {tee:m.tee,nines:m.nines,last:m.last,set:'card',q:10,ov:null,pins:null};
   const y=r.play;if(y)return {tee:Math.max(0,d.tees.findIndex(t=>t.n===y.tee)),nines:y.nines||[0,1],set:y.set||'card',q:y.q||10,ov:y.ov||null,pins:null};
   return {tee:0,nines:[0,1],set:'card',q:10,ov:null,pins:null}},
@@ -6091,17 +6091,12 @@ def('g.tees',{lvl:'sheet',code:'NG23t',name:'Which tees?',note:'L2. After the co
   const tees=d.tees.map((t,i)=>{const q=cardOf(d,{...f,tee:i});return `<button role="radio" aria-checked="${f.tee===i}" class="tp-t ${f.tee===i?'on':''}" data-act="tpTee" data-arg="${i}"><i style="background:${TCOL[t.n]||'#d8d1c8'}"></i><span class="grow"><b>${esc(t.n)}</b>${q.cr?`<small>Rating ${q.cr} · slope ${q.sl}</small>`:f.last===i&&!r?'<small>Your last tees here</small>':''}</span><span class="tp-y">${tot(q.y)?nf(tot(q.y))+' yd':'No yards'}</span></button>`}).join('');
   return SHEET(esc(d.n),`${d.nines&&!r?`<div class="lbl" style="margin-top:0">Which nines, in order</div><div class="pills">${d.nines.map((n,i)=>{const at=f.nines.indexOf(i);return `<button class="pill sm ${at>=0?'on':''}" data-act="tpNine" data-arg="${i}">${at>=0?(at+1)+' · ':''}${n}</button>`}).join('')}</div>`:''}
   <div class="lbl" ${d.nines&&!r?'':'style="margin-top:0"'}>Which tees?</div><div class="tp-l" role="radiogroup" aria-label="Tees">${tees}</div>${d.unit==='m'?`<p class="t3" style="margin:8px 4px 0">The card is in metres. Fore! shows yards.</p>`:''}
-  ${A?`<div class="lbl">Where were the tees that day?</div><div class="seg">${[['up','Further up'],['card','As the card'],['back','Further back']].map(([k,l])=>`<button class="${!no&&f.set===k?'on':''}" data-act="tpSet" data-arg="${k}" aria-pressed="${!no&&f.set===k}">${l}</button>`).join('')}</div>
-  ${!no&&f.set!=='card'?`<div class="tp-q"><span>About this much on every hole</span><div class="stepper"><button data-act="tpQ" data-arg="-5" aria-label="Less" ${f.q<=5?'disabled':''}>−</button><b>${f.q} yd</b><button data-act="tpQ" data-arg="5" aria-label="More" ${f.q>=60?'disabled':''}>+</button></div></div>`:''}
-  <div class="tp-sum"><b class="disp">${nf(B)}</b><span>yards played${diff?`<br>${nf(Math.abs(diff))} ${diff<0?'shorter':'longer'} than the card`:', same as the card'}</span>${no?`<button data-act="tpClear">Reset</button>`:''}</div>
-  <div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('edit',17,2)}</span>`,'Set it hole by hole',no?`${no} hole${no===1?'':'s'} set`:'If you know the yardages',CHEV,'data-act="tpHoles"')}${r?'':row(`<span class="ico">${ic('cam',17,2)}</span>`,'Photo of the yardage sheet',f.pins?'Read: 18 yardages and pins':'Reads every hole and the pins',f.pins?ic('check',18,2.6):CHEV,'data-act="tpPhoto"')}</div>`:`<p class="t2" style="margin:14px 4px 0;font-size:14px">No yardages on file. Fore! asks for each hole’s length as you log it.</p>`}`,
+  ${A?(r?`<div class="tp-sum"><b class="disp">${nf(B)}</b><span>yards played${diff?`<br>${nf(Math.abs(diff))} ${diff<0?'shorter':'longer'} than the card`:', same as the card'}</span>${diff?`<button data-act="tpClear">Reset</button>`:''}</div>
+  <div class="card tight" style="margin-top:12px">${row(`<span class="ico">${ic('edit',17,2)}</span>`,'Correct a hole’s yardage',no?`${no} hole${no===1?'':'s'} set`:'If a tee was moved',CHEV,'data-act="tpHoles"')}</div>`:''):`<p class="t2" style="margin:14px 4px 0;font-size:14px">No yardages on file. Fore! asks for each hole’s length as you log it.</p>`}`,
   r?`<button class="btn w" data-act="tpSave" data-arg="${r.id}">Update the round</button>`:`<button class="btn w" data-act="tpStart">Start the round</button>`)}});
 ACT.tpTee=(a,i,L)=>{L.f.tee=+i;L.f.ov=null;L.f.pins=null;a.paint(L)};
-ACT.tpSet=(a,k,L)=>{L.f.set=k;L.f.ov=null;L.f.pins=null;a.paint(L)};
-ACT.tpQ=(a,n,L)=>{L.f.q=Math.max(5,Math.min(60,L.f.q+ +n));a.paint(L)};
 ACT.tpClear=(a,_,L)=>{L.f.ov=null;L.f.pins=null;L.f.set='card';a.paint(L)};
 ACT.tpNine=(a,i,L)=>{const N=L.f.nines.slice(),k=N.indexOf(+i);if(k>=0){if(N.length<2)return;N.splice(k,1)}else{if(N.length>1)N.shift();N.push(+i)}L.f.nines=N;L.f.ov=null;a.paint(L)};
-ACT.tpPhoto=(a,_,L)=>{const cd=cardOf(crsDef(L.p.n),L.f),r=sxRng(tot(cd.y));L.f.ov=cd.y.map(v=>v+Math.round(r()*26-16));L.f.pins=cd.y.map(()=>({d:'FMB'[Math.floor(r()*3)],s:'LCR'[Math.floor(r()*3)]}));a.paint(L);a.toast('Sheet read: 18 yardages and pins (simulated)')};
 ACT.tpHoles=(a,_,L)=>a.open('g.teeHoles',{});
 const tpL=a=>a.stack.find(l=>l.id==='g.tees');
 /* a grid of holes: the yards for each, with anything that doesn't fit its par marked */
@@ -6133,18 +6128,10 @@ ACT.toOk=(a,_,L)=>{const e=S.se,v=+L.f.v,f=e&&e.holes[e.h].f;if(!e||v<50)return;
 /* par 3s: the one yardage golfers know, because they measured it. On the same panel, no extra step */
 const e2Tee3=(f,c,k)=>`<div class="e2-t3"><span>Played</span><button data-act="e2TN" data-n="-5" aria-label="5 yards shorter">−</button><button class="v" data-go="g.teeOne" aria-label="Type the yards">${f.tee} yd</button><button data-act="e2TN" data-n="5" aria-label="5 yards longer">+</button></div>`;
 ACT.e2TN=sxAct((a,d,e)=>{const f=sxF();teeSet(Math.max(50,f.tee+ +d.n),e.h)});
-/* the drive that doesn't fit: far past the golfer's own driving, and the tee still at the card's number */
-function drvUse(club,skip){const all=[];rds('sk').forEach(r=>{if(r.id===skip)return;r.holes.forEach(h=>{const P=h.pos;if(P&&h.p>3&&P[1]&&!P[0].pen&&P[1].lie!=='G')all.push([P[0].d-P[1].d,P[0].club])})});const own=club?all.filter(x=>x[1]===club):[],v=(own.length>=10?own:all).map(x=>x[0]);return v.length>=10?{m:inMean(v),sd:inSd(v),n:v.length}:null}
-function teeOdd(f,par){const r=f.rows&&f.rows[0];if(!r||par<4||f.ts==='set'||f.tqOk||!r.lie||r.lie==='G'||!(r.d>0)||!(f.tee>0)||f.penAt.includes(0))return null;const u=drvUse(f.teeClub,S.se.edit),d=f.tee-r.d;return u&&d>u.m+Math.max(30,1.8*u.sd)?{d,u:Math.round(u.m),t:Math.round((r.d+u.m)/5)*5}:null}
-function e2TeeQ(f,c,k){const o=teeOdd(f,c.p[k])||{d:f.tee-f.rows[0].d,u:sxAvgDrive(),t:f.tee};
- return sxHead(`A ${o.d} yd drive?`,`You usually hit it ${o.u}. The hole is down as ${f.tee} yd`)+`<div class="pt-why"><button data-act="e2TQ" data-n="up"><b>The tee was up</b><span>Hole played about ${o.t} yd</span></button><button data-act="e2TQ" data-n="yes"><b>Yes, I hit it ${o.d}</b><span>Keep ${f.tee} yd</span></button><button data-act="e2TQ" data-n="fix"><b>The yards left are wrong</b><span>You logged ${f.rows[0].d} yd left</span></button></div>`}
-ACT.e2TQ=sxAct((a,d,e)=>{const f=sxF(),o=teeOdd(f,e.c.p[e.h]);if(d.n==='fix'){e.fi={k:'lie',i:1};return}if(d.n==='up'&&o)teeSet(o.t,e.h);f.tqOk=1;e.fi=sxNext(f,{k:'teeq',i:1})});
-
 /* ---------- on the round report ---------- */
-function teeLine(r,me){const n=r.holes.length,pl=r.play,sb=isSbs(r);if(!sb&&!pl)return '';const y=sb?r.holes.map(h=>h.pos[0].d):pl.y,A=tot(y),cy=pl&&tot(pl.cy),df=cy&&pl.cy.length===n?A-cy:0;if(!A)return '';let hint='';
- if(me&&sb&&!r.playOk&&!(pl&&(pl.ov||pl.set!=='card'))){const D=r.holes.filter(h=>h.p>3&&h.pos[1]&&!h.pos[0].pen&&h.pos[1].lie!=='G').map(h=>h.pos[0].d-h.pos[1].d),u=drvUse(null,r.id);if(D.length>=8&&u&&u.n>=40){const g=inMean(D)-u.m;if(g>=15&&g>2.5*u.sd/Math.sqrt(D.length))hint=`<p class="tl-h">Drives averaged ${Math.round(inMean(D))} yd, ${Math.round(g)} over your usual. Were the tees further up?</p>`}}
+function teeLine(r,me){const n=r.holes.length,pl=r.play,sb=isSbs(r);if(!sb&&!pl)return '';const y=sb?r.holes.map(h=>h.pos[0].d):pl.y,A=tot(y),cy=pl&&tot(pl.cy),df=cy&&pl.cy.length===n?A-cy:0;if(!A)return '';
  const t=`${pl&&pl.nl?esc(pl.nl)+' · ':''}${pl&&pl.tee?esc(pl.tee)+' tees · ':''}${nf(A)} yd${Math.abs(df)>=5?` · ${nf(Math.abs(df))} ${df<0?'shorter':'longer'} than the card`:''}`;
- return me&&crsDef(r.course)&&(!pl||pl.p.length===n)?`<div class="tl"><button ${goA('g.tees',{rid:r.id})}>${t}${ic('edit',12,2.2)}</button>${hint}</div>`:`<div class="tl"><span>${t}</span></div>`}
+ return me&&crsDef(r.course)&&(!pl||pl.p.length===n)?`<div class="tl"><button ${goA('g.tees',{rid:r.id})}>${t}${ic('edit',12,2.2)}</button></div>`:`<div class="tl"><span>${t}</span></div>`}
 
 /* ---------- a course nobody has yet: photo or typed, checked on one grid, playable at once ---------- */
 const AC_P=[4,4,3,5,4,3,4,5,4,4,3,4,5,4,4,3,4,5];

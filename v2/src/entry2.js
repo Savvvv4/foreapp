@@ -5,14 +5,16 @@
      the shot that found the green      → drop the ball around the pin: putt length and side of the pin together
      missed putts                       → the pace ladder: short or past, and the leave, in one tap (the speed verdict follows)
    Around it: the club strip sits on the same panel with the likely club marked. Leaving it alone keeps the likely club, stored as
-   ca (club assumed), which the yardage check ignores. Distances are five suggestions over a keypad, with no mode to switch. */
+   the club, named on the button that confirms the shot. Distances are five suggestions over a keypad, with no mode to switch. */
 const E2_GRN=(f,i,k,c)=>{const P=sxRows(f),pv=P[i-1],it=pv&&pv.intent;if(i===1&&c.p[k]>3)return false;if(it)return it==='green';return !!pv&&intentGuess(pv.lie,pv.d||0,i-1,c.p[k])==='green'};
 /* the club strip for the shot that led here */
 function e2Clubs(f,j,c,k){if(!sxTour()||sxType(f,j)==='putt')return '';const cur=sxClubOf(f,j),au=e2Ca(f,j),pr=sxClubPred(f,j,c,k),sh=x=>x.replace('-wood','W').replace('-iron','i');
  return `<div class="e2-cl"><span>${j===0?'Club':`Club, ${(j===0?f.tee:f.rows[j-1].d)||'–'} yd`}</span><div class="e2-cs" data-noswipe>${CLUBS.map(x=>`<button data-act="e2Club" data-n="${x}" data-i="${j}" class="${cur===x&&!au?'on':x===(cur||pr)?'lk':''}" aria-pressed="${cur===x&&!au}">${sh(x)}${x===(cur||pr)&&(!cur||au)?'<small>likely</small>':''}</button>`).join('')}</div></div>`}
 const e2Ca=(f,j)=>j===0?!!f.teeCa:!!(f.rows[j-1]||{}).ca;
 /* moving on without touching the strip keeps the likely club, marked as assumed */
-function e2Keep(f,j){const e=S.se;if(!sxTour()||j<0||sxType(f,j)==='putt'||sxClubOf(f,j))return;const p=j===0?{lie:'T',d:f.tee}:f.rows[j-1];if(!(p.d>0))return;const pr=sxClubPred(f,j,e.c,e.h);if(j===0){f.teeClub=pr;f.teeCa=true}else{f.rows[j-1].club=pr;f.rows[j-1].ca=true}}
+/* the club on the confirm button: pressing it confirms both, so the yardage check counts every club */
+function e2With(f,j,c,k){if(!sxTour()||j<0||sxType(f,j)==='putt')return '';const cl=sxClubOf(f,j)||sxClubPred(f,j,c,k);return cl?`<small>with ${esc(cl)}</small>`:''}
+function e2Keep(f,j){const e=S.se;if(!sxTour()||j<0||sxType(f,j)==='putt'||sxClubOf(f,j))return;const p=j===0?{lie:'T',d:f.tee}:f.rows[j-1];if(!(p.d>0))return;const pr=sxClubPred(f,j,e.c,e.h);if(j===0){f.teeClub=pr;f.teeCa=false}else{f.rows[j-1].club=pr;delete f.rows[j-1].ca}}
 const e2Pen=(f,i)=>`<button class="sx-ha ${f.penAt.includes(i-1)?'on':''}" data-act="e2Pen">${f.penAt.includes(i-1)?'Penalty added':'+ Penalty'}</button>`;
 function e2Land(f,c,k,i){const P=sxRows(f),r=P[i],pv=P[i-1],grn=E2_GRN(f,i,k,c),q=`Where did the ${i===1?'tee shot':sxOrd(i)+' shot'} finish?`,same=f.penAt.includes(i-1)&&sxDone(pv);
  const strip=e2Hole(f,c,k,i,!(i===1&&c.p[k]>3));
@@ -29,7 +31,7 @@ const e2Has=(f,i)=>{const e=S.se,r=f.rows[i-1];return e.hd&&e.hd.i===i?e.hd:r.li
 const e2HX=b=>b.x!=null?b.x*100:b.l==='F'?50:b.l==='X'?(b.s==='L'?8:92):(b.s==='L'?25:75);
 function e2Hole(f,c,k,i,alt){const b=e2Has(f,i),v=e2Mid(f,i,c,k),y=d=>50+(d-v)/HS*50,cl=q=>Math.max(6,Math.min(94,q));
  return `<div class="e2-hole" data-v="${v}" data-noswipe><i class="tr" style="left:0;width:17%"><em>Trees</em></i><i class="rf" style="left:17%;width:17%"><em>Rough</em></i><i class="fw" style="left:34%;width:32%"><em>Fairway</em></i><i class="rf" style="left:66%;width:17%"><em>Rough</em></i><i class="tr" style="left:83%;width:17%"><em>Trees</em></i>${[-40,-20,0,20].map(q=>`<u style="top:${y(v+q)}%"><b>${v+q}</b></u>`).join('')}<span class="ball ${b?'':'no'} ${b&&b.l==='S'?'snd':''}" style="${b?`left:${e2HX(b)}%;top:${cl(y(b.d))}%`:''}"></span></div>
-  <div class="e2-go"><button class="st" data-act="e2HN" data-n="-5" aria-label="5 yards closer" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2HGo"><span>${b?`${e2Lw(b)}, ${b.d} yd · Next`:'Tap or drag on the hole'}</span></button><button class="st" data-act="e2HN" data-n="5" aria-label="5 yards further" ${b?'':'disabled'}>+</button></div>
+  <div class="e2-go"><button class="st" data-act="e2HN" data-n="-5" aria-label="5 yards closer" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2HGo"><span>${b?`${e2Lw(b)}, ${b.d} yd · Next`:'Tap or drag on the hole'}</span>${e2With(f,i-1,c,k)}</button><button class="st" data-act="e2HN" data-n="5" aria-label="5 yards further" ${b?'':'disabled'}>+</button></div>
   <div class="e2-ch"><button class="${b&&b.l==='S'?'on':''}" data-act="e2Snd" aria-pressed="${!!(b&&b.l==='S')}" ${b?'':'disabled'}>In a bunker</button><button data-act="e2Yd" ${b?'':'disabled'}>Type the yards</button>${alt?`<button data-act="e2Aim">At the green</button>`:''}</div>`}
 const e2HSet=(f,i,b)=>{const r=f.rows[i-1];e2Keep(f,i-1);r.lie=b.l;r.side=b.l==='F'?null:b.s;r.d=b.d};
 /* yards: suggestions and the keypad together */
@@ -44,7 +46,7 @@ function e2Drop(f,c,k,i){const e=S.se,r=sxRows(f)[i],b=e.dr&&e.dr.i===i?e.dr:r.d
  if(e.kp)return sxHead('How long was the first putt?','In feet',`<button class="sx-ha" data-act="sxKp">Picture</button>`)+`<div class="sx-typed"><b>${e.buf||'–'}</b> ft</div><div class="sx-pad e2-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="sxKey" data-n="${n}">${n}</button>`).join('')}<button data-act="sxKey" data-n="del" aria-label="Delete">⌫</button><button data-act="sxKey" data-n="0">0</button><button data-act="sxKey" data-n="ok" class="go">Next</button></div>`;
  return sxHead('Drop the ball where it finished','On the green, around the pin',`<button class="sx-ha" data-act="sxKp">Type</button>`)+(i===1&&c.p[k]===3?e2Tee3(f,c,k):'')+e2Clubs(f,i-1,c,k)
   +`<div class="e2-drop" data-noswipe><i class="r" style="--r:${DR_R(10)}"><em>10 ft</em></i><i class="r" style="--r:${DR_R(20)}"><em>20</em></i><i class="r" style="--r:${DR_R(40)}"><em>40</em></i><span class="fl">${ic('flag',17,2.4)}</span><u class="t">Long</u><u class="b">Short</u><span class="ball ${b?'':'no'}" style="${at?`left:${at[0]}%;top:${at[1]}%`:''}"></span></div>
-  <div class="e2-go"><button class="st" data-act="e2Nudge" data-n="-1" aria-label="One foot shorter" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2DropGo"><span>${b?`${b.d} ft${b.a!=null?', '+AN_W(b.a):''} · Next`:'Tap or drag on the green'}</span></button><button class="st" data-act="e2Nudge" data-n="1" aria-label="One foot longer" ${b?'':'disabled'}>+</button></div>`}
+  <div class="e2-go"><button class="st" data-act="e2Nudge" data-n="-1" aria-label="One foot shorter" ${b?'':'disabled'}>−</button><button class="sx-go ${b?'':'off'}" data-act="e2DropGo"><span>${b?`${b.d} ft${b.a!=null?', '+AN_W(b.a):''} · Next`:'Tap or drag on the green'}</span>${e2With(f,i-1,c,k)}</button><button class="st" data-act="e2Nudge" data-n="1" aria-label="One foot longer" ${b?'':'disabled'}>+</button></div>`}
 const e2XY=b=>{const q=DR_R(b.d)*50,a=(b.a==null?200:b.a)*Math.PI/180;return [50+q*Math.sin(a),50-q*Math.cos(a)]};
 /* missed putts: how far short or past, in one tap */
 const LD=[1,2,3,4,5,6,8];

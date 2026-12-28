@@ -191,7 +191,7 @@ ACT.sgAsk=(a,k)=>{const g=sgAvg('sk',rbase(a,'sk')),c=CATS.find(x=>x[0]===k),t=`
  commit(()=>{chatPush('sk',{k:'g',t});S.unread.coach.sk=(S.unread.coach.sk||0)+1},{to:'coach',ic:'msg',t:S.golfer.name||'Savdeep',s:t,go:['game',{sid:'sk'}]});a.open('chat',{sid:'sk'})};
 
 /* ---------- ADD A ROUND ---------- */
-def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo. Then the tees and how they were set up that day (courses.js).',init:()=>({q:''}),
+def('g.addRound',{lvl:'sheet',code:'NG23',name:'Add a round',note:'L2. Three modes: Scorecard (score, putts, fairways, greens; no strokes gained, a minute), Strokes gained (every shot, exact, 3 minutes) and Advanced (adds clubs, pin, wind and intent) — was Tour detail (adds clubs and putt misses, 5 minutes). Courses come with par, yardage and stroke index; a missing one is added from a scorecard photo. Then the tees (courses.js).',init:()=>({q:''}),
  render(a,p,f){if(S.arMode==='tour'||(S.arMode==='sbs'&&S.arClubs&&S.arCond!==false&&S.arModeV!==2))S.arMode='adv';S.arModeV=2;const m=S.arMode||'adv';rds('sk');
   /* three ways to log a round, from a quick scorecard to everything */
   const MODES=[['card','Scorecard','About 1 min','Score, putts, fairways and greens. No strokes gained.'],['sbs','Strokes gained','About 3 min','Where every shot was played from and how far. Exact strokes gained.'],['adv','Advanced','About 4 min','Score, putts and pin for every hole first, then every shot with clubs and where missed putts finished. Unlocks Clubs, good putts and the full round debrief.']];
@@ -220,8 +220,8 @@ const sxTour=()=>!!(S.se&&S.se.detail==='tour');
 const sxClubOf=(f,i)=>i===0?f.teeClub:(f.rows[i-1]||{}).club;
 const sxHoled=f=>!!(f&&f.ok&&sxRows(f).every(sxDone));
 function sxRowSG(f,h0){const P=sxRows(f);return P.map((a,i)=>{const b=P[i+1];if(!sxDone(a)||(b&&!sxDone(b)))return null;return sxE(a.lie,a.d,h0)-(b?sxE(b.lie,b.d,h0):0)-1-f.penAt.filter(x=>x===i).length})}
-function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour(),sw=sxSw(f);if(!(P[0].d>0))return {k:'dist',i:0};P.forEach((r,i)=>{if(!i)return;if(i<sw)L.push({k:'lie',i});L.push({k:'dist',i});if(i===1&&teeOdd(f,S.se.c.p[S.se.h]))L.push({k:'teeq',i:1});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1})});if(T&&!f.putts&&sw>=1)L.push({k:'club',i:sw-1});
- const open=b=>b.k==='teeq'?true:b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
+function sxNext(f,after){if(!f)return {k:'score'};if(!f.ok)return {k:'putts'};if(S.se.cond&&f.pin===undefined)return {k:'pin'};const P=sxRows(f),L=[],T=sxTour(),sw=sxSw(f);if(!(P[0].d>0))return {k:'dist',i:0};P.forEach((r,i)=>{if(!i)return;if(i<sw)L.push({k:'lie',i});L.push({k:'dist',i});if(T&&puttAsk(P[i-1],r))L.push({k:'why',i:i-1})});if(T&&!f.putts&&sw>=1)L.push({k:'club',i:sw-1});
+ const open=b=>b.k==='lie'?!P[b.i].lie:b.k==='club'?!sxClubOf(f,b.i)&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='why'?!P[b.i].why&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:b.k==='miss'?!P[b.i].miss&&!(S.se.skip||{})[S.se.h+'|'+b.k+b.i]:!(P[b.i].d>0);let s=0;if(after){const j=L.findIndex(b=>b.k===after.k&&b.i===after.i);if(j>=0)s=j+1}
  for(let j=s;j<L.length;j++)if(open(L[j]))return L[j];for(let j=0;j<s;j++)if(open(L[j]))return L[j];return {k:'done'}}
 function sxClubPred(f,i,c,k){const P=sxRows(f),p=i===0?{lie:'T',d:f.tee}:P[i];return clubPredict(p.d,p.lie,i,c.p[k],f.wind,sxWs(),S.se.d)}
 function sxPredict(f,i,c,k){const P=sxRows(f),pv=P[i-1],t=sxType(f,i),par=c.p[k];
@@ -288,7 +288,7 @@ function sxTray(f,c,k,fi){const e=S.se,par=c.p[k],tile=(at,big,small,on)=>`<butt
  if(fi.k==='pin'){const pk=f.pin||{};
   return sxHead('Pin position','Tap where the pin was',sxSkipB)+sxCube(f.pin,'sxPin')}
  if(fi.k==='club'){const cur=sxClubOf(f,fi.i),pr=sxClubPred(f,fi.i,c,k);return sxHead(fi.i===0?'Club off the tee':`Club for the ${sxOrd(fi.i+1)} shot`,`Likely: ${cur&&e2Ca(f,fi.i)?cur:pr}`,cur?'':sxSkipB)+`<div class="sx-g clubs e2-all">${CLUBS.map(x=>`<button data-act="e2Club" data-n="${x}" data-i="${fi.i}" class="${cur===x?'on':x===pr?'sug':''}"><b>${x.replace('-wood','W').replace('-iron','i')}</b></button>`).join('')}</div>`}
- if(fi.k==='why')return e2Why(f,fi.i);if(fi.k==='teeq')return e2TeeQ(f,c,k);
+ if(fi.k==='why')return e2Why(f,fi.i);
  const P=sxRows(f),i=fi.i,r=P[i],t=sxType(f,i);
  if(fi.k==='lie')return e2Land(f,c,k,i);
  return t!=='putt'?e2Yards(f,c,k,i):i===sxSw(f)?e2Drop(f,c,k,i):e2Ladder(f,i)}
