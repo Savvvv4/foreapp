@@ -7,7 +7,7 @@ const relD=(v,b,n,sd)=>v==null?'–':`<span class="${!evPart(v-b,n,sd,6)?'':v<b?
 const thinTag=(n,min)=>n<min?`<small class="ar-thin">Early sign · ${n}</small>`:'';
 function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:null}
 {const SS=SCREENS['g.scoring'];SS.note='L1. Scoring across the filtered rounds: average against the benchmark, best, worst and typical round, big numbers, par 3/4/5, hardest and easiest holes, birdie chances, front and back nine, how holes end, Tiger 5 and event rounds. Everything to par so different courses compare fairly.';
- SS.render=function(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid);
+ SS.render=function(a,p,f){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid);
   if(!R.length)return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
   const n=R.length,H=R.flatMap(r=>r.holes),st=R.map(rstat),sc=st.map(x=>x.score),tp=st.map(x=>x.score-x.par),t8=R.map((r,i)=>tp[i]*r18(r)),n8=rN(R),avg=avg18(R,x=>x.score),avgTp=avg18(R,x=>x.score-x.par),parAvg=avg18(R,x=>x.par),
    ref=REF.toPar[0][Math.max(0,BK_ORDER.indexOf(bk))],bmk=parAvg+ref,tn=T3(tone('toPar',avgTp,bk)),gap=avgTp-ref,sd=Math.sqrt(inMean(t8.map(v=>(v-avgTp)**2))),
@@ -36,12 +36,11 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
   if(R18.length)body+=arCard('Front and back',arTbl(['Nine','To par','A hole'],'1.2fr .8fr .8fr',[['Front nine',fr],['Back nine',bkn]].map(([l,v])=>[l,`<b>${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)}</b>`,pm2(v/9)])),`${R18.length} rounds of 18`);
   const ends=[['Birdie+',h=>h.s<h.p],['Par',h=>h.s===h.p],['Bogey',h=>h.s===h.p+1],['Double+',h=>h.s>=h.p+2]];
   body+=arCard('How holes end',arRate(ends.map(([l,fn])=>[l,arPct(cnt(fn),H.length),`${perR(fn)} a round`,''])));
-  const t5=t5Stats(R);body+=`<button class="card ar-link" ${goA('g.tiger5',{})}><span class="grow"><b>Tiger 5</b><small>Par 5 bogeys, doubles, three-putts, bogeys inside 150, easy saves</small></span><b class="disp ${t5Aim(t5)==null?'':'t-'+t5Tone(t5.tot,t5Aim(t5))}">${t5.tot.toFixed(1)}</b>${CHEV}</button>`;
   const ev=R.filter(r=>r.ctx&&r.ctx.rd),byRd=[1,2,3,4].map(k=>{const rr=ev.filter(r=>r.ctx.rd===k);return rr.length?[`Round ${k}${thinTag(rr.length,3)}`,`<b>${pm2(toPar(rr.flatMap(r=>r.holes)))}</b>`,rr.length]:null}).filter(Boolean);
   if(byRd.length)body+=arCard('Event rounds',arTbl(['Round','To par a hole','Rounds'],'1.4fr 1fr .7fr',byRd),'By round number');
-  return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}${find}<div class="ar-key">${key}</div>${body}<button class="btn w ghost" style="margin-top:18px" ${goA('game',{sid,seg:'rounds'})}>All ${n} rounds</button></div>`,102,'pb-tab')}}
+  return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}${find}<div class="ar-key">${key}</div>${arFold(f,body,AR_KEEP.score)}<button class="btn w ghost" style="margin-top:18px" ${goA('game',{sid,seg:'rounds'})}>All ${n} rounds</button></div>`,102,'pb-tab')}}
 
-{const PS=SCREENS.pressure;PS.render=function(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid),D=inData(sid,bk);
+{const PS=SCREENS.pressure;PS.render=function(a,p,f){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid),D=inData(sid,bk);
  if(!R.length)return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
  const P=pressStats(R,D),av=P.av,n=R.length,pct=v=>v==null?'–':Math.round(v*100)+'%',RH=R.map(r=>r.holes);
  /* the biggest signal, against the golfer's own average hole */
@@ -71,4 +70,4 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
  if(comp>=need&&prac>=need){const ps=pressureData(sid,bk);if(ps&&ps.gap){const cA=k=>inMean(ps.cp.map(x=>x.res.cats[k])),pA=k=>inMean(ps.pp.map(x=>x.res.cats[k]));
    body+=arCard('Events against practice',arTbl(['','Events','Practice'],'1.4fr .8fr .8fr',[...CATS.map(([k,l])=>[l,arSG(cA(k)),arSG(pA(k))]),['<b>Total</b>',arSG(ps.gap.c),arSG(ps.gap.p)]]),'Strokes gained a round')}}
  else body+=arCard('Events against practice',`<p class="ar-n" style="margin:0 0 10px">Opens after ${need} tournament or qualifier rounds and ${need} practice or casual rounds.</p><div class="pf-prog"><span>Competitive</span><i><u style="width:${Math.min(100,comp/need*100)}%"></u></i><b>${Math.min(comp,need)}/${need}</b></div><div class="pf-prog"><span>Practice</span><i><u style="width:${Math.min(100,prac/need*100)}%"></u></i><b>${Math.min(prac,need)}/${need}</b></div>`);
- return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}<div class="ar-key">${key}</div>${body}</div>`,102,'pb-tab')}}
+ return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}<div class="ar-key">${key}</div>${arFold(f,body,AR_KEEP.press)}</div>`,102,'pb-tab')}}

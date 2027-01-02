@@ -121,11 +121,11 @@ def('roundpart',{code:'NG21p',name:'One round, by part',note:'L1 from the round 
   const Os=others.filter(isSbs),OD=sbs&&Os.length>=3&&k!=='score'&&k!=='club'?rpData(Os,bk):null,U=OD?rpNums(OD):null,N=sbs?rpNums(D):null,res=sbs?D.per[0].res:null;let body='';const keep=AR_COUNT;AR_COUNT=true;
   try{
    if(k==='score'){const u=others.length>=3?inMean(others.map(x=>{const q=rstat(x);return (q.score-q.par)*r.holes.length/q.n})):null,sel=rpSel(f.hh);
-    body=`<div class="card ar-hero"><span class="ar-ey">Scoring · this round</span><div class="ar-big"><b class="disp">${s.score}</b><span>${dd===0?'level par':Math.abs(dd)+(dd>0?' over par':' under par')}${u!=null?`<br>usual <b class="rp-us">${tpS1(u)}</b>`:''}</span></div>${sbs?`<div class="rp-ch">${rpStrip(r,res,res.holes.map(h=>h.sg),sel)}</div>`:''}</div>`+rpScore(r,others,D,bk)}
+    body=`<div class="card ar-hero"><span class="ar-ey">Scoring · this round</span><div class="ar-big"><b class="disp">${s.score}</b><span>${dd===0?'level par':Math.abs(dd)+(dd>0?' over par':' under par')}${u!=null?`<br>usual <b class="rp-us">${tpS1(u)}</b>`:''}</span></div>${sbs?`<div class="rp-ch">${rpStrip(r,res,res.holes.map(h=>h.sg),sel)}</div>`:''}</div>`+arFold(f,rpScore(r,others,D,bk),AR_KEEP.score)}
    else if(k==='club')body=rpClub(r,D);
    else{const list=D.shots.filter(x=>x.cat===k),g=res.cats[k],us=Os.length>=3?inMean(OD.per.map(x=>x.res.cats[k])):null,per=r.holes.map((h,i)=>{const L=list.filter(x=>x.hole===i);return L.length?rpSum(L):null}),cat=CATS.find(c=>c[0]===k)[1];
     body=rpHero(cat,g,us,bk,ADVICE?rpLead(list,k):'',debtLine(k,debtAvg([r],bk),g).replace(/ a round of /g,' of ')+`<div class="rp-ch">${rpStrip(r,res,per,rpSel(f.hh))}</div>`)
-     +({ott:rpOtt,app:rpApp,arg:rpArg,putt:rpPutt})[k](r,N,U,bk,D,f)+(list.length?rpList(r,res,list,k,f):'')}
+     +({ott:rpOtt,app:rpApp,arg:rpArg,putt:rpPutt})[k](r,N,U,bk,D,f)+(list.length?rpList(r,res,list,k,f):'');body=arFold(f,body,AR_KEEP[k])}
   }finally{AR_COUNT=keep}
   const foot=k==='club'?'':`<p class="rp-foot">${others.length>=3?`Usual is the average of ${a.role==='golfer'?'your':'their'} other ${k==='score'?others.length:Os.length} rounds${k==='score'?'':' logged shot by shot'}.`:'Your usual shows here once you have three other rounds.'} ${sbs?'':' Log a round shot by shot to see every part of your game.'}</p>`;
   return SB()+H1('Round')+SCROLL(`<div class="pad"><div class="rp-hd"><b>${esc(r.course)}</b><span>${fdate(r.d)} · ${s.score} (${rpTP(dd)})</span></div>${rpBar(a,sid,k)}${ok.length>1?`<div class="pills nw pf-areas" style="margin-bottom:12px">${ok.map(([c,l])=>`<button class="pill sm ${k===c?'on':''}" data-set="k=${c}">${l}</button>`).join('')}</div>`:''}${body}${foot}</div>`,102,'pb-tab')}});

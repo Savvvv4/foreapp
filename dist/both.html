@@ -2078,6 +2078,12 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ar-q{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin:16px 4px 8px;font-size:16px;font-weight:800}.ar-q button{min-height:32px;padding:0 12px;border-radius:12px;background:var(--fill);font-size:13px;font-weight:700;color:var(--muted)}.ar-q button.on{background:var(--ink);color:#fff}
 .ar-fw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ar-fw button{height:54px;border-radius:16px;background:var(--fill);font-size:15px;font-weight:700;text-align:center}.ar-fw button.on{background:var(--ink);color:#fff}
 .sv-ok{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:62%;padding:0 24px}.sv-ok .ico{width:72px;height:72px;border-radius:24px;margin-bottom:8px}.sv-ok h1{margin:0;font-size:44px;line-height:1}.sv-ok p{margin:0;font-size:18px}.sv-ok .t2{font-size:15px}
+/* strokes gained tab v6 */
+.in-ey{display:block;font-size:12px;font-weight:700;color:#a39b92;margin-bottom:8px}.in-hn{margin:14px 0 0;font-size:13px;color:#d8d1c8}.pf-body .in-hero{margin-top:2px}.pf-body .in-score{font-size:68px}.pf-body .in-sg small{font-size:12px;letter-spacing:0;text-transform:none}
+.sd-l{display:grid;gap:8px;border-top:1px solid var(--sep);padding-top:10px}.sd-l div{display:grid;grid-template-columns:1fr 44px 20px 44px;align-items:baseline;font-size:15px}.sd-l span{font-weight:600}.sd-l em,.sd-l i{font-style:normal;color:var(--muted);text-align:right}.sd-l i{text-align:center}.sd-l b{text-align:right;font-weight:800}
+.sd-p{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--sep);font-size:14px;color:var(--muted)}.ar-h+.sd-p{border-top:0;padding-top:0}.sd-p b{color:var(--ink)}.sd-p>b{font-size:16px;font-weight:800}
+.ar-more{padding-bottom:4px}.ar-fo{border-top:1px solid var(--sep)}.ar-h+.ar-fo{border-top:0}.ar-fo>button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left}.ar-fo>button b{flex:1;font-size:15px;font-weight:700}.ar-fo>button small{font-size:12.5px;color:var(--muted);text-align:right}.ar-fb{padding:2px 0 16px}.ar-fb.ar-cost{margin:0 -16px}
+.t5-sub{font-size:13px}.t5-strip span{font-size:12px}
 </style></head><body>
 <header class="top"><button class="tbtn hidem" id="gtog" style="display:none">Flows</button><span class="brand">Fore<i>!</i></span><span class="sub">Clickable prototype · coach and golfer, one shared world</span><span class="sp"></span>
 <div class="seg-d" role="group" aria-label="View"><button data-v="both" class="hidem">Both</button><button data-v="coach">Coach</button><button data-v="golfer">Golfer</button></div>
@@ -2089,7 +2095,7 @@ canvas.draw{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </div></div>
 <script>{
 /* strokes gained filters apply only to the golfer's Strokes gained tab and the pages it opens */
-let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring','g.tiger5','g.links']);
+let SGF_ON=false;const SGF_SCREENS=new Set(['g.perf','sg','clubs','pressure','game','g.scoring','g.tiger5','g.links','g.debt','g.why']);
 const sgfOn=(a,L)=>a.role==='golfer'&&SGF_SCREENS.has(L.id)&&!(L.id==='g.perf'&&L.f&&L.f.seg&&L.f.seg!=='rounds');
 /* ================= CORE ================= */
 const IC = {
@@ -4749,10 +4755,13 @@ function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),o
   <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b>${Math.abs(D.adj-D.res.total)>=.05?`<span>Without bad luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b>`:''}</div></div>`}
 
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(r=>isSbs(r)&&r.rev&&Object.keys(r.rev.s||{}).length);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
+const whyRounds=R=>R.filter(r=>isSbs(r)&&r.rev&&Object.keys(r.rev.s||{}).length);
+function pfWhyCard(a,R,bk){const RR=whyRounds(R);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
  RR.forEach(r=>{const D=debriefData(r,bk);[...CAUSE_K,'plan'].forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});lk+=(D.adj-D.res.total)/RR.length;if(D.reviewed)rv++});
- return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from the reasons you gave in ${RR.length} round${RR.length===1?'':'s'}</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}</div>`}
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">By cause</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from the reasons you gave in ${RR.length} round${RR.length===1?'':'s'}</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}</div>`}
 
+def('g.why',{code:'NG50w',name:'Why shots were lost',note:'L1. Strokes a round by the cause the golfer gave: swing, decision, mental, and luck kept apart. Only their own answers.',
+ render(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),c=pfWhyCard(a,R,rbase(a,sid));return SB()+H1('Why shots were lost')+SCROLL(`<div class="pad">${a.role==='golfer'?sgfBar(a):''}${c||'<div class="empty" style="margin-top:80px">No reasons given in these rounds</div>'}</div>`,102,'pb-tab')}});
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',
  render(a){const set=yardSet();return SB()+H1('Yardages')+SCROLL(`<div class="pad"><p class="t2" style="margin:0 4px 14px">Your carry with each club. Round entry predicts the club from these, and every approach is checked against them.${set?'':' These are typical numbers for your level until you change them.'}</p>
@@ -5488,32 +5497,29 @@ function trendCalc(vals,hi=true){const v=vals.filter(x=>x!=null&&!isNaN(x)),N=Ma
 const trendCls=t=>!t?'':!t.sure?'flat':t.d>0?'up':'down';
 function trendTag(t,dp=1){const c=trendCls(t);return !t||c==='flat'?'':`<span class="pf-tr ${c}" title="vs your previous ${t.N} rounds">${c==='up'?'▲':'▼'} ${Math.abs(t.raw).toFixed(dp)}</span>`}
 function trendLine(t,fmt,dp=1){if(!t)return '';const c=trendCls(t);return `<p class="ar-trend ${c}"><b>${c==='flat'?'No clear change':(c==='up'?'▲ ':'▼ ')+Math.abs(t.raw).toFixed(dp)+(c==='up'?' better':' worse')}</b> ${c==='flat'?'from':'than'} your previous ${t.N} rounds <span>${fmt(t.prev)} → ${fmt(t.last)}</span></p>`}
-let PF_TR={};
-function pfCard(title,sg,bk,cells,more,go,extra=''){
- return `<div class="card pf-acard"><button class="pf-ach" ${go} aria-label="${more}"><span class="t1">${title}</span>${trendTag(PF_TR[title])}${sg==null?'':`<b class="pf-sgv t-${T3(sgTone(sg))}">${sg1(sg)}</b>`}<span class="pf-chv">${CHEV}</span></button>
- ${statCells(cells,bk)}${extra}</div>`}
-
-function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),D=inData(sid,bk),n=R.length;
- const resume=unfinCards();
+/* ---------- the tab (v6, 2 Jan 2027): one answer first, then the analysis only Fore! has ----------
+   1 your average round: score on the left, strokes gained on the right, the same way a single round reads
+   2 where it comes from: five rows, one per part of the game. Each opens its page, which holds the benchmark and the detail
+   3 Tiger 5, Shot debt and What goes together
+   4 everything else as plain rows: Under pressure, Why shots were lost, Clubs, All rounds
+   It reports. It doesn't rank, warn or advise (see ADVICE in evidence.js). */
+function pfRounds(a,f){const sid='sk',all=rds(sid),R=rFilt(all),bk=rbase(a,sid),D=inData(sid,bk),n=R.length,resume=unfinCards();
  if(!all.length)return resume+`<div class="card" style="text-align:center;padding:26px 20px"><span class="ico g" style="margin:0 auto 12px;width:56px;height:56px;border-radius:18px">${ic('flag',24,2)}</span><div class="disp" style="font-size:28px">Log your first round</div><button class="btn w" style="margin-top:16px" data-go="g.addRound">${ic('plus',18,2.2)}Add a round</button></div>`;
  if(!n)return resume+sgfBar(a)+`<div class="card" style="text-align:center;padding:24px 20px"><div class="t1">No rounds match these filters</div><button class="btn w ghost" style="margin-top:14px" data-act="sgF" data-arg="reset">Show all rounds</button></div>`;
- const H=R.flatMap(r=>r.holes),st=R.map(rstat),sum=k=>st.reduce((t,x)=>t+x[k],0),pc=(x,y)=>y?Math.round(x/y*100)+'%':'–',n8=rN(R),pr=fn=>(H.filter(fn).length/n8).toFixed(1);
- const RS=R.filter(isSbs),g=(()=>{const o={ott:0,app:0,arg:0,putt:0};RS.forEach(r=>{const x=sg18(r,bk);for(const k in o)o[k]+=x[k]/RS.length});return RS.length?o:{ott:null,app:null,arg:null,putt:null}})(),DB=debtAvg(RS,bk),sh=D.n?D.shots:[],sc=st.map(x=>x.score),avg=avg18(R,x=>x.score),ap=avg18(R,x=>x.score-x.par);
- const tee=sh.filter(s=>s.cat==='ott'),dd=tee.filter(s=>s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),app=sh.filter(s=>s.cat==='app'),on=app.filter(s=>s.next&&s.next.lie==='G');
- const grp={};sh.forEach(s=>{const q=s.ri+'-'+s.hole;(grp[q]=grp[q]||[]).push(s)});const ud=[];Object.values(grp).forEach(ss=>{const j=ss.findIndex(s=>s.cat==='arg');if(j>=0)ud.push({lie:ss[j].lie,ok:ss.length-j<=2})});const sand=ud.filter(u=>u.lie==='S');
- const p36=sh.filter(s=>s.lie==='G'&&s.d>3&&s.d<=6),tot=g&&g.ott!=null?g.ott+g.app+g.arg+g.putt:null;
- const sgs=RS.map(r=>sg18(r,bk));PF_TR={'Scoring':trendCalc(sgs.map(x=>x.ott+x.app+x.arg+x.putt)),'Off the tee':trendCalc(sgs.map(x=>x.ott)),'Approach':trendCalc(sgs.map(x=>x.app)),'Greenside':trendCalc(sgs.map(x=>x.arg)),'Putting':trendCalc(sgs.map(x=>x.putt))};
- const trKey=Object.values(PF_TR).find(Boolean);
- const cards=[
-  pfCard('Scoring',tot,bk,[[avg.toFixed(1),'Scoring average',null,null,(()=>{const par=avg18(R,x=>x.par),ref=par+REF.toPar[0][Math.max(0,BK_ORDER.indexOf(bk))],t=T3(tone('toPar',ap,bk)),g=avg-ref;return `${BSHORT[bk]} ${ref.toFixed(1)}<em class="t-${t}">${Math.abs(g)<.05?'level':(g>0?'+':'−')+Math.abs(g).toFixed(1)}</em>`})(),T3(tone('toPar',ap,bk))],[pr(h=>h.s<h.p),'Birdies a round','birdies'],bogCell(pr,bk),[pr(h=>h.s>=h.p+2),'Doubles+ a round','doubles']],'Scoring stats',goA('g.scoring',{sid})),
-  pfCard('Off the tee',g&&g.ott,bk,[[pc(sum('fwH'),sum('fwN')),'Fairways hit','fw',null,null,null,sum('fwN'),28,'tee shots'],[dd.length?Math.round(inMean(dd))+' yd':'–','Average drive',null,null,dd.length>=20?`${dd.length} drives`:'',null,dd.length,20,'drives']],'Tee shot stats',goA('sg',{id:'ott',sid}),debtLine('ott',DB,g.ott)),
-  pfCard('Approach',g&&g.app,bk,[[pc(sum('gir'),H.length),'Greens hit','gir',null,null,null,H.length,36,'holes'],[on.length?Math.round(inMean(on.map(s=>s.next.d)))+' ft':'–','Proximity',null,null,on.length>=15?`On ${on.length} greens hit`:'',null,on.length,15,'greens']],'Approach stats',goA('sg',{id:'app',sid}),debtLine('app',DB,g.app)),
-  pfCard('Greenside',g&&g.arg,bk,[[pc(sum('saved'),sum('miss')),'Scrambling','scr',null,null,null,sum('miss'),15,'chances'],[pc(sand.filter(u=>u.ok).length,sand.length),'Sand saves','sand',null,null,null,sand.length,10,'bunker shots']],'Greenside stats',goA('sg',{id:'arg',sid}),debtLine('arg',DB,g.arg)),
-  pfCard('Putting',g&&g.putt,bk,[[(sum('putts')/n8).toFixed(1),'Putts a round','putts',null,null,null,n,3,'rounds'],[pr(h=>h.pt>=3),'Three-putts a round','three',null,null,null,n,3,'rounds']],'Putting stats',goA('sg',{id:'putt',sid}),ADVICE?puttTabLine(D):'')];
- return `${resume}${sgfBar(a)}${trKey?`<p class="pf-trk">${Object.values(PF_TR).some(t=>t&&t.sure)?`▲▼ Your last ${trKey.N} shot-by-shot rounds against the ${trKey.N} before. Only shown when the change is bigger than your normal ups and downs.`:`No clear change between your last ${trKey.N} shot-by-shot rounds and the ${trKey.N} before.`}</p>`:''}${cards.join('')}${pfT5Card(a,R)}${pfWhyCard(a,R,bk)}${pfPressCard(a,R,D,sid)}${pfLinkCard(a,R,sid)}${pfMoreList(a,R,D,sid)}`}
-/* rounds and clubs as two plain rows */
-function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),sh=D.n?D.shots.filter(s=>s.club&&s.lie!=='G'):[];
- return `<div class="card tight pf-rows">${row(`<span class="ico g">${ic('flag',18,2)}</span>`,`All ${R.length} rounds`,`Best ${Math.min(...sc)} · worst ${Math.max(...sc)}`,CHEV,goA('game',{sid,seg:'rounds'}))}${sh.length?row(`<span class="ico">${ic('sliders',18,2)}</span>`,'Clubs',`Every club against your yardages`,CHEV,goA('clubs',{sid})):''}</div>`}
+ const H=R.flatMap(r=>r.holes),st=R.map(rstat),sum=k=>st.reduce((t,x)=>t+x[k],0),n8=rN(R),pr=fn=>(H.filter(fn).length/n8).toFixed(1),pc=(x,y)=>y?Math.round(x/y*100)+'%':'',RS=R.filter(isSbs),S18=RS.map(r=>sg18(r,bk)),g=RS.length?Object.fromEntries(CATS.map(([k])=>[k,inMean(S18.map(x=>x[k]))])):null,tot=g?CATS.reduce((t,[k])=>t+g[k],0):null,avg=avg18(R,x=>x.score),tp=avg18(R,x=>x.score-x.par),
+  sh=D.n?D.shots:[],drv=sh.filter(s=>s.cat==='ott'&&s.next&&!s.pen&&s.next.lie!=='G').map(s=>s.d-s.next.d),prox=sh.filter(s=>s.cat==='app'&&s.next&&s.next.lie==='G').map(s=>s.next.d),
+  T=Object.fromEntries([...CATS.map(([k])=>[k,trendCalc(S18.map(x=>x[k]))]),['all',trendCalc(S18.map(x=>CATS.reduce((t,[k])=>t+x[k],0)))]]),any=Object.values(T).some(t=>t&&t.sure),
+  M=g?Math.max(1,...CATS.map(([k])=>Math.abs(g[k]))):1,line=(go,l,sub,v,t)=>`<button class="rp-r" ${go}><span class="grow"><b>${l}</b><small>${sub.filter(Boolean).join(' · ')}</small></span>${v==null?'':`${trendTag(t)}<span class="tr"><i class="${v>=0?'p':'n'}" style="width:${(Math.abs(v)/M*50).toFixed(1)}%;${v>=0?'left:50%':'right:50%'}"></i><u></u></span><strong class="${v>=.05?'sgp':v<=-.05?'sgn':''}">${sg1(v)}</strong>`}${CHEV}</button>`,
+  go=k=>goA('sg',{id:k,sid}),three=pr(h=>h.pt>=3),fw=pc(sum('fwH'),sum('fwN')),sv=pc(sum('saved'),sum('miss'));
+ const hero=`<div class="in-hero"><div class="in-hs1"><span><span class="in-ey">Scoring average</span><span class="in-hs1"><span class="disp in-score">${avg.toFixed(1)}</span><span class="in-topar">${Math.abs(tp)<.05?'E':(tp>0?'+':'−')+Math.abs(tp).toFixed(1)}</span></span></span><span class="grow"></span>${tot==null?'':`<span class="in-sg"><small>${bkShort(bk)}</small><b class="disp">${sg1(tot)}</b></span>`}</div><p class="in-hn">${n} round${n===1?'':'s'}${T.all?` · ${any?'▲▼ against your previous '+T.all.N:'no clear change from your previous '+T.all.N}`:''}</p></div>`;
+ const parts=`<div class="card ar-c rp-card"><div class="ar-h"><span>Where it comes from</span><em>${g?'A round':''}</em></div>
+  ${line(goA('g.scoring',{sid}),'Scoring',[pr(h=>h.s<h.p)+' birdies',lvH(bk)>=15?pr(h=>h.s<=h.p)+' pars or better':pr(h=>h.s===h.p+1)+' bogeys',pr(h=>h.s>=h.p+2)+' doubles'])}
+  ${line(go('ott'),'Off the tee',[fw&&fw+' fairways',drv.length?Math.round(inMean(drv))+' yd':''],g&&g.ott,T.ott)}${line(go('app'),'Approach',[pc(sum('gir'),H.length)+' greens',prox.length?Math.round(inMean(prox))+' ft away':''],g&&g.app,T.app)}${line(go('arg'),'Greenside',[sv?sv+' pars saved':'No missed greens'],g&&g.arg,T.arg)}${line(go('putt'),'Putting',[(sum('putts')/n8).toFixed(1)+' putts',three+' three-putts'],g&&g.putt,T.putt)}
+  ${g?'':`<p class="ar-n" style="padding-bottom:8px">Strokes gained comes from rounds logged shot by shot.</p>`}</div>`;
+ return `${resume}${sgfBar(a)}${hero}${parts}${pfT5Card(a,R)}${pfDebtCard(RS,bk,g,sid)}${pfLinkCard(a,R,sid)}${pfMoreList(a,R,D,sid)}`}
+/* everything else, as rows */
+function pfMoreList(a,R,D,sid){const sc=R.map(r=>rstat(r).score),clubs=D.n&&D.shots.some(s=>s.club&&s.lie!=='G'),r1=(i,t,s,go)=>row(`<span class="ico">${ic(i,18,2)}</span>`,t,s,CHEV,go);
+ return `<div class="card tight pf-rows">${r1('clock','Under pressure','First tee, closing holes, after a bad hole',goA('pressure',{sid}))}${whyRounds(R).length?r1('note','Why shots were lost','Swing, decision, mental or luck',goA('g.why',{sid})):''}${clubs?r1('sliders','Clubs','Every club against your yardages',goA('clubs',{sid})):''}${r1('flag',`All ${R.length} round${R.length===1?'':'s'}`,sc.length>1?`Best ${Math.min(...sc)} · worst ${Math.max(...sc)}`:'',goA('game',{sid,seg:'rounds'}))}</div>`}
 
 /* Under pressure: from the holes of every round, so it never waits on practice rounds to fill up */
 function pressStats(R,D){const E=holeStd(R),f9=R.filter(r=>r.holes.length===18).map(r=>r.holes.slice(0,9).reduce((t,x)=>t+x.s-x.p,0)),f9a=f9.length?inMean(f9):0,last3=s=>s.hole>=R8[s.ri]-3,R8=D&&D.n?D.R.map(r=>r.holes.length):[],RH=R.map(r=>r.holes),H=RH.flat(),av=toPar(H),hs=i=>RH.map(h=>h[i]).filter(Boolean),fin=R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.of>1&&r.ctx.rd===r.ctx.of),early=R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.of>1&&r.ctx.rd<r.ctx.of);
@@ -5530,9 +5536,6 @@ const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function pressCells(P){const rel=(v,n)=>{const d=v-P.av,t=evPart(d,n,P.sd,2)?(d>0?'r':'g'):'';return [pm2(v),null,null,null,`Your hole ${pm2(P.av)}<em class="t-${t}">${Math.abs(d)<.03?'level':(d>0?'+':'−')+Math.abs(d).toFixed(2)}</em>`,t]};
  const a1=rel(P.first,P.nFirst),a2=rel(P.close,P.nClose);a1[1]='First hole, to par';a2[1]='Closing three, to par';
  return statCells(P.__full?[a1,a2,[P.bb==null?'–':Math.round(P.bb*100)+'%',`${cap1(P.std.ok)} or better after a ${P.std.bad}`,null,null,P.bbN?`${P.bbN} ${P.std.bad}s or worse`:''],[P.runs.toFixed(1),`${cap1(P.std.bad)} runs a round`,null,null,`2+ in a row, ${P.std.bad} or worse`]]:[a1,a2],null)}
-function pfPressCard(a,R,D,sid){const P=pressStats(R,D);
- return `<div class="card pf-acard"><button class="pf-ach" ${goA('pressure',{sid})} aria-label="Pressure stats"><span class="t1">Under pressure</span><span class="pf-chv">${CHEV}</span></button>${pressCells(P)}</div>`}
-
 /* Scoring stats: the in-depth page behind the Scoring card */
 def('g.scoring',{code:'NG50s',name:'Scoring',note:'L1. Scoring in depth across the filtered rounds: par 3/4/5, front and back nine, how each hole ends, bogey avoidance, consistency, event rounds.',
  render(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid));if(!R.length)return SB()+H1('Scoring')+`<div class="empty" style="margin-top:120px">No rounds match these filters</div>`;
@@ -5667,20 +5670,31 @@ function debtPairs(r,res){const out=[];if(!isSbs(r))return out;
 function debtAvg(R,bk){const h0=sxH(bk),paid={ott:0,app:0,arg:0,putt:0},ran={ott:0,app:0,arg:0,putt:0},pair={};const n=rN(R.filter(isSbs))||1;
  R.filter(isSbs).forEach(r=>{const res=sxRound(r,h0);debtPairs(r,res).forEach(p=>{paid[p.from.cat]+=p.amt/n;ran[p.to.cat]+=p.amt/n;const k=p.from.cat+'>'+p.to.cat;pair[k]=(pair[k]||0)+p.amt/n})});
  return {paid,ran,pair}}
-const DEBT_BTN=`<button class="pf-dbt" ${goA('g.debt',{})}>shot debt</button>`;
-function debtLine(cat,DB,sg){if(!DB)return '';const p=DB.paid[cat],u=DB.ran[cat],L=[];
- if(p>=.1){const src=Object.entries(DB.pair).filter(([k])=>k.startsWith(cat+'>')).sort((x,y)=>y[1]-x[1])[0],from=src?DEBT_L[src[0].split('>')[1]]:'earlier shots';
-  L.push(`Includes ${p.toFixed(1)} a round of ${DEBT_BTN} from your ${from}.${sg!=null?` Without it: <b>${sg1(sg+p)}</b>`:''}`)}
- if(u>=.1){const to=Object.entries(DB.pair).filter(([k])=>k.endsWith('>'+cat)).sort((x,y)=>y[1]-x[1])[0],paidBy=to?DEBT_L[to[0].split('>')[0]]:'later shots';
-  L.push(`Your ${DEBT_L[cat]} ran up ${u.toFixed(1)} a round of ${DEBT_BTN}, paid by your ${paidBy}.${sg!=null?` With it: <b>${sg1(sg-u)}</b>`:''}`)}
+/* opens the page for whoever is being looked at, so a coach never lands on someone else's */
+const DEBT_BTN=`<button class="pf-dbt" data-act="debtGo">shot debt</button>`;
+ACT.debtGo=a=>a.open('g.debt',{sid:a.top().p.sid||'sk'});
+/* an area with its debts counted: what others ran up on it comes out, what it ran up on others goes in */
+const debtNet=(DB,k,sg)=>sg+DB.paid[k]-DB.ran[k];
+function debtLine(cat,DB,sg){if(!DB)return '';const p=DB.paid[cat],u=DB.ran[cat],L=[],at=e=>Object.entries(DB.pair).filter(e).sort((x,y)=>y[1]-x[1])[0];
+ if(p>=.1){const s=at(([k])=>k.startsWith(cat+'>'));L.push(`Includes ${p.toFixed(1)} a round of ${DEBT_BTN} from your ${s?DEBT_L[s[0].split('>')[1]]:'earlier shots'}.`)}
+ if(u>=.1){const s=at(([k])=>k.endsWith('>'+cat));L.push(`Your ${DEBT_L[cat]} ran up ${u.toFixed(1)} a round of ${DEBT_BTN}, paid by your ${s?DEBT_L[s[0].split('>')[0]]:'later shots'}.`)}
+ if(L.length&&sg!=null)L[L.length-1]+=` With it counted: <b>${sg1(debtNet(DB,cat,sg))}</b>`;
  return L.length?`<div class="pf-debt">${L.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
+/* the card on the tab: the parts of the game that read differently once each loss sits with the shot that caused it */
+function pfDebtCard(RS,bk,g,sid){if(!g)return '';const DB=debtAvg(RS,bk),moved=CATS.reduce((t,[k])=>t+DB.ran[k],0),L=CATS.map(([k,l])=>[l,g[k],debtNet(DB,k,g[k])]).filter(x=>sg1(x[1])!==sg1(x[2]));
+ return `<div class="card pf-acard"><button class="pf-ach" ${goA('g.debt',{sid})} aria-label="Shot debt"><span class="t1">Shot debt</span><b class="pf-sgv">${moved.toFixed(1)}</b><span class="pf-chv">${CHEV}</span></button>
+  <p class="t5-sub">${moved<.05?'No shot paid for the one before it in these rounds.':'Strokes a round lost on one shot but caused by the one before'}</p>${L.length?`<div class="sd-l">${L.map(([l,s,d])=>`<div><span>${l}</span><em>${sg1(s)}</em><i>→</i><b class="${d>s?'sgp':'sgn'}">${sg1(d)}</b></div>`).join('')}</div>`:''}</div>`}
 /* in a hole's shot list */
 function debtNote(s,pairs){const o=pairs.find(p=>p.to.hole===s.hole&&p.to.i===s.i),i=pairs.find(p=>p.from.hole===s.hole&&p.from.i===s.i);
  return [o&&o.amt>=.05?`Ran up ${o.amt.toFixed(2)} of shot debt`:'',i&&i.amt>=.05?`Includes ${i.amt.toFixed(2)} of shot debt from the ${i.to.i===0&&i.to.cat==='ott'?'tee shot':DEBT_1[i.to.cat]}`:''].filter(Boolean).join(' · ')}
-def('g.debt',{lvl:'sheet',short:true,code:'NG50d',name:'Shot debt',note:'L2. What shot debt is: the loss on a shot caused by the shot before, moved back to the shot that caused it.',
- render(){return SHEET('Shot debt',`<p class="t2" style="font-size:15px;line-height:1.5;margin:0 4px 12px">Some shots lose strokes because of the shot before. Shot debt moves that loss back to the shot that caused it, so each part of your game shows what it really cost.</p>
-  <div class="card tight dbt-list"><div><b>A punch-out or a forced layup</b><span>The loss goes to the shot that put you in trouble, usually the tee shot.</span></div><div><b>A chip from a short-sided spot</b><span>The loss goes to the approach that left it there.</span></div></div>
-  <p class="t3" style="margin:12px 4px 0;line-height:1.45">Only losses move, and your total never changes. Strokes gained on each card stays the standard number, so it still compares with tour stats. Short-sided chips need the pin position, which Advanced rounds record.</p>`)}});
+def('g.debt',{code:'NG50d',name:'Shot debt',note:'L1. The loss on a shot caused by the shot before, moved back to the shot that caused it: each part of the game as standard strokes gained and with debt counted, who pays for whom, and the biggest debts.',
+ render(a,p){const sid=p.sid||'sk',me=a.role==='golfer',R=rFilt(rds(sid)),RS=R.filter(isSbs),bk=rbase(a,sid),how=arCard('How it works',`<p class="ar-n" style="margin:0 0 10px">Some shots lose strokes because of the shot before. Shot debt moves that loss back to the shot that caused it.</p><div class="dbt-list"><div><b>A punch-out or a forced layup</b><span>The loss goes to the shot that put you in trouble, usually the tee shot.</span></div><div><b>A chip from a short-sided spot</b><span>The loss goes to the approach that left it there. Needs the pin, so it comes from Advanced rounds.</span></div></div><p class="ar-n">Only losses move, and the total never changes.</p>`),bar=me?sgfBar(a):'';
+  if(!RS.length)return SB()+H1('Shot debt')+SCROLL(`<div class="pad">${bar}<div class="card ar-c">${arNote('Shot debt comes from rounds logged shot by shot.')}</div>${how}</div>`,102,'pb-tab');
+  const DB=debtAvg(RS,bk),g=Object.fromEntries(CATS.map(([k])=>[k,inMean(RS.map(r=>sg18(r,bk)[k]))])),moved=CATS.reduce((t,[k])=>t+DB.ran[k],0),h0=sxH(bk),big=RS.flatMap(r=>debtPairs(r,sxRound(r,h0)).map(q=>({...q,r}))).sort((x,y)=>y.amt-x.amt).slice(0,5),P=Object.entries(DB.pair).filter(x=>x[1]>=.05).sort((x,y)=>y[1]-x[1]);
+  const hero=`<div class="card ar-hero"><span class="ar-ey">${RS.length} shot-by-shot round${RS.length===1?'':'s'}</span><div class="ar-big"><b class="disp">${moved.toFixed(1)}</b><span>strokes a round caused<br>by the shot before</span></div></div>`;
+  return SB()+H1('Shot debt')+SCROLL(`<div class="pad">${bar}${hero}${arCard('What it really cost',arTbl(['','Standard','With debt'],'1.6fr .9fr .9fr',CATS.map(([k,l])=>[l,sg1(g[k]),`<b>${arSG(debtNet(DB,k,g[k]))}</b>`])),'A round')}
+   ${P.length?arCard('Who pays for whom',P.map(([k,v])=>{const [f,t]=k.split('>');return `<div class="sd-p"><span><b>${cap1(DEBT_L[t])}</b> ran it up</span><span>${f===t?'a later one paid':DEBT_L[f]+' paid'}</span><b>${v.toFixed(1)}</b></div>`}).join(''),'A round'):''}
+   ${big.length?arCard('Biggest debts',big.map(q=>row('',sxDesc(q.to,q.r)[0],`Cost ${q.amt.toFixed(1)} on the next shot · hole ${q.to.hole+1} · ${fdate(q.r.d)}`,CHEV,goA('round',{id:q.r.id,sid}))).join('')).replace('card ar-c','card ar-c tight ar-cost'):''}${how}</div>`,102,'pb-tab')}});
 
 /* ---------- AREA PAGES v2 (Off the tee, Approach, Greenside, Putting) ----------
    One layout: hero (SG, shot debt, round by round) → what stands out → key numbers (same as the tab, against the benchmark,
@@ -5688,6 +5702,13 @@ def('g.debt',{lvl:'sheet',short:true,code:'NG50d',name:'Shot debt',note:'L2. Wha
    Everything follows the filters. Approach counts only shots played at the green. Observations, not advice. */
 /* one-round pages show counts, not percentages (round1.js) */
 let AR_COUNT=false;
+/* one analysis open, the rest one tap away. Every card whose title isn't in keep becomes a row under More detail; f.fold holds the open ones */
+function arFold(f,html,keep){const t=document.createElement('div');t.innerHTML=html;const open=(f.fold||'').split('|'),out=[],rows=[];
+ [...t.childNodes].forEach(n=>{const h=n.nodeType===1&&n.matches('.ar-c')&&n.querySelector(':scope>.ar-h'),l=h&&h.querySelector('span').textContent;if(!h||keep.includes(l)){out.push(n.outerHTML||n.textContent);return}
+  const e=h.querySelector('em'),sub=e?e.textContent:'',on=open.includes(l),tight=n.classList.contains('ar-cost');h.remove();rows.push(`<div class="ar-fo ${on?'on':''}"><button data-act="arFo" data-arg="${esc(l)}" aria-expanded="${on}"><b>${esc(l)}</b><small>${esc(sub)}</small><span class="in-chv ${on?'up':''}">${CHEV}</span></button>${on?`<div class="ar-fb ${tight?'ar-cost':''}">${n.innerHTML}</div>`:''}</div>`)});
+ return out.join('')+(rows.length?`<div class="card ar-c ar-more"><div class="ar-h"><span>More detail</span></div>${rows.join('')}</div>`:'')}
+ACT.arFo=(a,l,L)=>{const s=new Set((L.f.fold||'').split('|').filter(Boolean));s.has(l)?s.delete(l):s.add(l);L.f.fold=[...s].join('|');a.refresh()};
+const AR_KEEP={ott:['Where drives finish','Where drives finished'],app:['By distance'],arg:['Saving par'],putt:['Holing putts'],score:['How holes end','By par'],press:['Starting','Finishing']};
 const arPct=(a,b)=>b?(AR_COUNT?`${a} of ${b}`:Math.round(a/b*100)+'%'):'–';
 const arSG=v=>`<span class="${v>=.05?'sgp':v<=-.05?'sgn':''}">${sg1(v)}</span>`;
 function arCard(title,body,sub=''){return `<div class="card ar-c"><div class="ar-h"><span>${title}</span>${sub?`<em>${sub}</em>`:''}</div>${body}</div>`}
@@ -5751,7 +5772,7 @@ function areaPage(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,s
   if(PX)body+=puttBody(D,bk,PX)}
  const worst=sh.slice().sort((x,y)=>x.sg-y.sg).slice(0,3),cost=worst.length?arCard('Costliest shots',worst.map(s=>{const d=sxDesc(s,rOf(s));return row('',d[0],`${d[1]} · ${fdate(rOf(s).d)}`,`<b class="sgn" style="font-size:15px">${sx2(s.sg)}</b>`,goA('round',{id:rOf(s).id,sid}))}).join('')).replace('card ar-c','card ar-c tight ar-cost'):'';
  const none=!D.n?`<div class="card ar-c">${arNote('Log rounds shot by shot to see where these strokes come from.')}</div>`:'';
- return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero2}${find}<div class="ar-key">${key}</div>${body}${none}${cost}${help}</div>`,102,'pb-tab')}
+ return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero2}${find}<div class="ar-key">${key}</div>${arFold(f,body+none+cost,AR_KEEP[k])}${help}</div>`,102,'pb-tab')}
 
 /* ---------- SCORING and UNDER PRESSURE v2: the same layout as the area pages ----------
    Hero (one number and what it means) → key numbers → cards with their title inside. Scores across different courses are
@@ -5762,7 +5783,7 @@ const relD=(v,b,n,sd)=>v==null?'–':`<span class="${!evPart(v-b,n,sd,6)?'':v<b?
 const thinTag=(n,min)=>n<min?`<small class="ar-thin">Early sign · ${n}</small>`:'';
 function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:null}
 {const SS=SCREENS['g.scoring'];SS.note='L1. Scoring across the filtered rounds: average against the benchmark, best, worst and typical round, big numbers, par 3/4/5, hardest and easiest holes, birdie chances, front and back nine, how holes end, Tiger 5 and event rounds. Everything to par so different courses compare fairly.';
- SS.render=function(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid);
+ SS.render=function(a,p,f){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid);
   if(!R.length)return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
   const n=R.length,H=R.flatMap(r=>r.holes),st=R.map(rstat),sc=st.map(x=>x.score),tp=st.map(x=>x.score-x.par),t8=R.map((r,i)=>tp[i]*r18(r)),n8=rN(R),avg=avg18(R,x=>x.score),avgTp=avg18(R,x=>x.score-x.par),parAvg=avg18(R,x=>x.par),
    ref=REF.toPar[0][Math.max(0,BK_ORDER.indexOf(bk))],bmk=parAvg+ref,tn=T3(tone('toPar',avgTp,bk)),gap=avgTp-ref,sd=Math.sqrt(inMean(t8.map(v=>(v-avgTp)**2))),
@@ -5791,12 +5812,11 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
   if(R18.length)body+=arCard('Front and back',arTbl(['Nine','To par','A hole'],'1.2fr .8fr .8fr',[['Front nine',fr],['Back nine',bkn]].map(([l,v])=>[l,`<b>${(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)}</b>`,pm2(v/9)])),`${R18.length} rounds of 18`);
   const ends=[['Birdie+',h=>h.s<h.p],['Par',h=>h.s===h.p],['Bogey',h=>h.s===h.p+1],['Double+',h=>h.s>=h.p+2]];
   body+=arCard('How holes end',arRate(ends.map(([l,fn])=>[l,arPct(cnt(fn),H.length),`${perR(fn)} a round`,''])));
-  const t5=t5Stats(R);body+=`<button class="card ar-link" ${goA('g.tiger5',{})}><span class="grow"><b>Tiger 5</b><small>Par 5 bogeys, doubles, three-putts, bogeys inside 150, easy saves</small></span><b class="disp ${t5Aim(t5)==null?'':'t-'+t5Tone(t5.tot,t5Aim(t5))}">${t5.tot.toFixed(1)}</b>${CHEV}</button>`;
   const ev=R.filter(r=>r.ctx&&r.ctx.rd),byRd=[1,2,3,4].map(k=>{const rr=ev.filter(r=>r.ctx.rd===k);return rr.length?[`Round ${k}${thinTag(rr.length,3)}`,`<b>${pm2(toPar(rr.flatMap(r=>r.holes)))}</b>`,rr.length]:null}).filter(Boolean);
   if(byRd.length)body+=arCard('Event rounds',arTbl(['Round','To par a hole','Rounds'],'1.4fr 1fr .7fr',byRd),'By round number');
-  return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}${find}<div class="ar-key">${key}</div>${body}<button class="btn w ghost" style="margin-top:18px" ${goA('game',{sid,seg:'rounds'})}>All ${n} rounds</button></div>`,102,'pb-tab')}}
+  return SB()+H1('Scoring')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}${find}<div class="ar-key">${key}</div>${arFold(f,body,AR_KEEP.score)}<button class="btn w ghost" style="margin-top:18px" ${goA('game',{sid,seg:'rounds'})}>All ${n} rounds</button></div>`,102,'pb-tab')}}
 
-{const PS=SCREENS.pressure;PS.render=function(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid),D=inData(sid,bk);
+{const PS=SCREENS.pressure;PS.render=function(a,p,f){const sid=p.sid||'sk',R=rFilt(rds(sid)),bk=rbase(a,sid),D=inData(sid,bk);
  if(!R.length)return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
  const P=pressStats(R,D),av=P.av,n=R.length,pct=v=>v==null?'–':Math.round(v*100)+'%',RH=R.map(r=>r.holes);
  /* the biggest signal, against the golfer's own average hole */
@@ -5826,7 +5846,7 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
  if(comp>=need&&prac>=need){const ps=pressureData(sid,bk);if(ps&&ps.gap){const cA=k=>inMean(ps.cp.map(x=>x.res.cats[k])),pA=k=>inMean(ps.pp.map(x=>x.res.cats[k]));
    body+=arCard('Events against practice',arTbl(['','Events','Practice'],'1.4fr .8fr .8fr',[...CATS.map(([k,l])=>[l,arSG(cA(k)),arSG(pA(k))]),['<b>Total</b>',arSG(ps.gap.c),arSG(ps.gap.p)]]),'Strokes gained a round')}}
  else body+=arCard('Events against practice',`<p class="ar-n" style="margin:0 0 10px">Opens after ${need} tournament or qualifier rounds and ${need} practice or casual rounds.</p><div class="pf-prog"><span>Competitive</span><i><u style="width:${Math.min(100,comp/need*100)}%"></u></i><b>${Math.min(comp,need)}/${need}</b></div><div class="pf-prog"><span>Practice</span><i><u style="width:${Math.min(100,prac/need*100)}%"></u></i><b>${Math.min(prac,need)}/${need}</b></div>`);
- return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}<div class="ar-key">${key}</div>${body}</div>`,102,'pb-tab')}}
+ return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}${hero}<div class="ar-key">${key}</div>${arFold(f,body,AR_KEEP.press)}</div>`,102,'pb-tab')}}
 
 /* ---------- PUTTING, PATTERNS AND THE NEW VIEWS (27 Dec 2026) ----------
    Pace first: the golfer taps where a missed putt finished (short, or past on the left or right) and how far it left.
@@ -6168,11 +6188,11 @@ def('roundpart',{code:'NG21p',name:'One round, by part',note:'L1 from the round 
   const Os=others.filter(isSbs),OD=sbs&&Os.length>=3&&k!=='score'&&k!=='club'?rpData(Os,bk):null,U=OD?rpNums(OD):null,N=sbs?rpNums(D):null,res=sbs?D.per[0].res:null;let body='';const keep=AR_COUNT;AR_COUNT=true;
   try{
    if(k==='score'){const u=others.length>=3?inMean(others.map(x=>{const q=rstat(x);return (q.score-q.par)*r.holes.length/q.n})):null,sel=rpSel(f.hh);
-    body=`<div class="card ar-hero"><span class="ar-ey">Scoring · this round</span><div class="ar-big"><b class="disp">${s.score}</b><span>${dd===0?'level par':Math.abs(dd)+(dd>0?' over par':' under par')}${u!=null?`<br>usual <b class="rp-us">${tpS1(u)}</b>`:''}</span></div>${sbs?`<div class="rp-ch">${rpStrip(r,res,res.holes.map(h=>h.sg),sel)}</div>`:''}</div>`+rpScore(r,others,D,bk)}
+    body=`<div class="card ar-hero"><span class="ar-ey">Scoring · this round</span><div class="ar-big"><b class="disp">${s.score}</b><span>${dd===0?'level par':Math.abs(dd)+(dd>0?' over par':' under par')}${u!=null?`<br>usual <b class="rp-us">${tpS1(u)}</b>`:''}</span></div>${sbs?`<div class="rp-ch">${rpStrip(r,res,res.holes.map(h=>h.sg),sel)}</div>`:''}</div>`+arFold(f,rpScore(r,others,D,bk),AR_KEEP.score)}
    else if(k==='club')body=rpClub(r,D);
    else{const list=D.shots.filter(x=>x.cat===k),g=res.cats[k],us=Os.length>=3?inMean(OD.per.map(x=>x.res.cats[k])):null,per=r.holes.map((h,i)=>{const L=list.filter(x=>x.hole===i);return L.length?rpSum(L):null}),cat=CATS.find(c=>c[0]===k)[1];
     body=rpHero(cat,g,us,bk,ADVICE?rpLead(list,k):'',debtLine(k,debtAvg([r],bk),g).replace(/ a round of /g,' of ')+`<div class="rp-ch">${rpStrip(r,res,per,rpSel(f.hh))}</div>`)
-     +({ott:rpOtt,app:rpApp,arg:rpArg,putt:rpPutt})[k](r,N,U,bk,D,f)+(list.length?rpList(r,res,list,k,f):'')}
+     +({ott:rpOtt,app:rpApp,arg:rpArg,putt:rpPutt})[k](r,N,U,bk,D,f)+(list.length?rpList(r,res,list,k,f):'');body=arFold(f,body,AR_KEEP[k])}
   }finally{AR_COUNT=keep}
   const foot=k==='club'?'':`<p class="rp-foot">${others.length>=3?`Usual is the average of ${a.role==='golfer'?'your':'their'} other ${k==='score'?others.length:Os.length} rounds${k==='score'?'':' logged shot by shot'}.`:'Your usual shows here once you have three other rounds.'} ${sbs?'':' Log a round shot by shot to see every part of your game.'}</p>`;
   return SB()+H1('Round')+SCROLL(`<div class="pad"><div class="rp-hd"><b>${esc(r.course)}</b><span>${fdate(r.d)} · ${s.score} (${rpTP(dd)})</span></div>${rpBar(a,sid,k)}${ok.length>1?`<div class="pills nw pf-areas" style="margin-bottom:12px">${ok.map(([c,l])=>`<button class="pill sm ${k===c?'on':''}" data-set="k=${c}">${l}</button>`).join('')}</div>`:''}${body}${foot}</div>`,102,'pb-tab')}});

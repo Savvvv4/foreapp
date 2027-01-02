@@ -45,6 +45,10 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Under pressure:** built from the holes of every round, so it never waits on practice rounds. First hole, closing three holes, par or better after a bogey, bogey runs. Its page adds holes 1–3, the first tee shot, final rounds of events, bogey after a birdie, a good front nine, short putts on 16–18, and events against practice once there are 5 of each.
     - **Clubs:** clubs logged, the best and the costliest club, and Club stats.
     - **Scoring stats page:** par 3 / 4 / 5, how holes end, front and back nine, event rounds by round number, consistency.
+  - **Strokes gained tab v6 (2 Jan 2027, `perf.js`, `debt.js`, `area.js`):**
+    - **The tab:** your average round (score and strokes gained), five rows for where it comes from, then Tiger 5, Shot debt and What goes together. Under pressure, Why shots were lost, Clubs and All rounds are rows at the end. Benchmarks for each number live on the part's own page.
+    - **Shot debt page:** each part as standard strokes gained and with debt counted, who pays for whom, and the biggest debts.
+    - **Long pages:** the headline, four key numbers and one analysis show; the rest are rows under More detail that open in place (`arFold`, and `AR_KEEP` says which stay open).
   - **Corrections after the audit (2 Jan 2027):**
     - **One evidence test (`v2/src/evidence.js`).** Better, worse, weaker, linked: none of it is said unless the difference is bigger than that golfer's own normal variation (a 1 in 100 chance of a false call, stricter when several things are checked at once). Below that the numbers show with no colour, arrow or verdict. Trends need ten rounds.
     - **No advice.** `ADVICE=false` in the same file. No recommended drills, biggest leak, what stands out, course tips or suggested causes, for golfer or coach. The calculators are kept for when advice is designed.

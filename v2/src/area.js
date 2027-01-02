@@ -4,6 +4,13 @@
    Everything follows the filters. Approach counts only shots played at the green. Observations, not advice. */
 /* one-round pages show counts, not percentages (round1.js) */
 let AR_COUNT=false;
+/* one analysis open, the rest one tap away. Every card whose title isn't in keep becomes a row under More detail; f.fold holds the open ones */
+function arFold(f,html,keep){const t=document.createElement('div');t.innerHTML=html;const open=(f.fold||'').split('|'),out=[],rows=[];
+ [...t.childNodes].forEach(n=>{const h=n.nodeType===1&&n.matches('.ar-c')&&n.querySelector(':scope>.ar-h'),l=h&&h.querySelector('span').textContent;if(!h||keep.includes(l)){out.push(n.outerHTML||n.textContent);return}
+  const e=h.querySelector('em'),sub=e?e.textContent:'',on=open.includes(l),tight=n.classList.contains('ar-cost');h.remove();rows.push(`<div class="ar-fo ${on?'on':''}"><button data-act="arFo" data-arg="${esc(l)}" aria-expanded="${on}"><b>${esc(l)}</b><small>${esc(sub)}</small><span class="in-chv ${on?'up':''}">${CHEV}</span></button>${on?`<div class="ar-fb ${tight?'ar-cost':''}">${n.innerHTML}</div>`:''}</div>`)});
+ return out.join('')+(rows.length?`<div class="card ar-c ar-more"><div class="ar-h"><span>More detail</span></div>${rows.join('')}</div>`:'')}
+ACT.arFo=(a,l,L)=>{const s=new Set((L.f.fold||'').split('|').filter(Boolean));s.has(l)?s.delete(l):s.add(l);L.f.fold=[...s].join('|');a.refresh()};
+const AR_KEEP={ott:['Where drives finish','Where drives finished'],app:['By distance'],arg:['Saving par'],putt:['Holing putts'],score:['How holes end','By par'],press:['Starting','Finishing']};
 const arPct=(a,b)=>b?(AR_COUNT?`${a} of ${b}`:Math.round(a/b*100)+'%'):'–';
 const arSG=v=>`<span class="${v>=.05?'sgp':v<=-.05?'sgn':''}">${sg1(v)}</span>`;
 function arCard(title,body,sub=''){return `<div class="card ar-c"><div class="ar-h"><span>${title}</span>${sub?`<em>${sub}</em>`:''}</div>${body}</div>`}
@@ -67,4 +74,4 @@ function areaPage(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',bk=rbase(a,s
   if(PX)body+=puttBody(D,bk,PX)}
  const worst=sh.slice().sort((x,y)=>x.sg-y.sg).slice(0,3),cost=worst.length?arCard('Costliest shots',worst.map(s=>{const d=sxDesc(s,rOf(s));return row('',d[0],`${d[1]} · ${fdate(rOf(s).d)}`,`<b class="sgn" style="font-size:15px">${sx2(s.sg)}</b>`,goA('round',{id:rOf(s).id,sid}))}).join('')).replace('card ar-c','card ar-c tight ar-cost'):'';
  const none=!D.n?`<div class="card ar-c">${arNote('Log rounds shot by shot to see where these strokes come from.')}</div>`:'';
- return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero2}${find}<div class="ar-key">${key}</div>${body}${none}${cost}${help}</div>`,102,'pb-tab')}
+ return SB()+H1('Strokes gained')+SCROLL(`<div class="pad">${me?sgfBar(a):''}${pills}${hero2}${find}<div class="ar-key">${key}</div>${arFold(f,body+none+cost,AR_KEEP[k])}${help}</div>`,102,'pb-tab')}

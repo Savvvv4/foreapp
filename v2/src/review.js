@@ -140,10 +140,13 @@ function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),o
   <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b>${Math.abs(D.adj-D.res.total)>=.05?`<span>Without bad luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b>`:''}</div></div>`}
 
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(r=>isSbs(r)&&r.rev&&Object.keys(r.rev.s||{}).length);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
+const whyRounds=R=>R.filter(r=>isSbs(r)&&r.rev&&Object.keys(r.rev.s||{}).length);
+function pfWhyCard(a,R,bk){const RR=whyRounds(R);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
  RR.forEach(r=>{const D=debriefData(r,bk);[...CAUSE_K,'plan'].forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});lk+=(D.adj-D.res.total)/RR.length;if(D.reviewed)rv++});
- return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from the reasons you gave in ${RR.length} round${RR.length===1?'':'s'}</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}</div>`}
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">By cause</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from the reasons you gave in ${RR.length} round${RR.length===1?'':'s'}</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}</div>`}
 
+def('g.why',{code:'NG50w',name:'Why shots were lost',note:'L1. Strokes a round by the cause the golfer gave: swing, decision, mental, and luck kept apart. Only their own answers.',
+ render(a,p){const sid=p.sid||'sk',R=rFilt(rds(sid)),c=pfWhyCard(a,R,rbase(a,sid));return SB()+H1('Why shots were lost')+SCROLL(`<div class="pad">${a.role==='golfer'?sgfBar(a):''}${c||'<div class="empty" style="margin-top:80px">No reasons given in these rounds</div>'}</div>`,102,'pb-tab')}});
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',
  render(a){const set=yardSet();return SB()+H1('Yardages')+SCROLL(`<div class="pad"><p class="t2" style="margin:0 4px 14px">Your carry with each club. Round entry predicts the club from these, and every approach is checked against them.${set?'':' These are typical numbers for your level until you change them.'}</p>
