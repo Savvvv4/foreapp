@@ -18,7 +18,8 @@ The template says *what kind* of distance or circle to use. The app fills in the
   "score":    { "type": "make", "labels": ["Holed", "Missed"] },
   "analysis": { "split": "station", "min": 10 },
   "compare":  { "course": "holed", "target": { "pct": 80 }, "level": true },
-  "suits":    { "max": 20 }
+  "suits":    { "max": 20 },
+  "media":    [{ "type": "illustration", "scene": "clock" }]
 }
 ```
 
@@ -31,7 +32,8 @@ The template says *what kind* of distance or circle to use. The app fills in the
 | `title` | Optional. Name in the coach's library when `name` contains tokens |
 | `pressure` | Marked as pressure and counted apart from ordinary practice |
 | `suits` | Optional handicap limits, `min` and `max` |
-| `club`, `picture`, `lies` | Optional. `lies` (F, R, S) lets greenside losses find the drill |
+| `media` | Pictures (see below) |
+| `club`, `lies` | Optional. `lies` (F, R, S) lets greenside losses find the drill |
 
 **Tokens:** `{list}` distances, `{span}` first to last, `{lo}` `{hi}`, `{balls}` at each station, `{n}` in all, `{c}` circle, `{2c}` double circle, `{width}` fairway width, `{lies}` the mix of lies, `{full}` a full-shot distance, `{event}` their next event or usual course.
 
@@ -94,6 +96,30 @@ Pick one only when success means the same in both places. Shot shaping has no ma
 
 `group` lets several drills share one course comparison. Drills made in the app each get their own.
 
+## Pictures
+
+`media` is a list. Illustrations come first; photos use the same list later, so no drill has to change.
+
+```json
+"media": [
+  { "type": "illustration", "scene": "gate" },
+  { "type": "photo", "src": "https://…/gate.jpg", "alt": "Two tees just wider than the ball", "step": 1 }
+]
+```
+
+- `step`: leave out for the main picture, or 1 to 3 to sit beside that step.
+- **Illustrations** draw themselves from the golfer's numbers, so the picture always matches the words. With no `media`, the app picks a scene that fits.
+- **Photos** replace the illustration in the same spot. If a photo can't load, the illustration shows instead. Each needs `alt`, a short description for golfers who can't see it.
+
+| Part of the game | Scenes |
+|---|---|
+| Putting | `clock`, `gate`, `lag`, `break` |
+| Greenside | `green`, `sand` |
+| Approach | `range`, `heights` |
+| Off the tee | `fairway`, `shape` |
+
+To add a scene, add one entry to `SCENE` in `pictures.js`. It appears in the builder by itself.
+
 ## What is saved each time
 
 ```json
@@ -124,6 +150,7 @@ A coach's drill is suggested ahead of Fore!'s when both cover the golfer's bigge
 - Random order needs two or more distances or shots.
 - Zones run from most points to least, with at least one success and one not.
 - Every token can be filled in.
+- Pictures fit the part of the game, and photos have a description.
 
 The main app should run these on the server too, and escape all coach-written text.
 
@@ -131,7 +158,7 @@ The main app should run these on the server too, and escape all coach-written te
 
 - Whether coaches can share drills with other coaches or publish them.
 - Who reviews a coach's drill before it reaches others.
-- Video or photos on a drill.
+- Photo upload: size limits, storage, who checks them, and permission from anyone pictured. Video after that.
 - Metres.
 
 The cut-offs above (10 points, 10 balls, 20 and 15 shots) are starting values. Check them against real sessions.
