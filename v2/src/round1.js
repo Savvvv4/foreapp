@@ -117,7 +117,7 @@ def('roundpart',{code:'NG21p',name:'One round, by part',note:'L1 from the round 
  init:p=>({k:p.k||'score'}),
  mount:(a,L)=>{const q=L.el.querySelector('.pf-areas'),on=q&&q.querySelector('.on');if(on)q.scrollLeft=Math.max(0,on.offsetLeft-q.offsetLeft-(q.clientWidth-on.offsetWidth)/2)},
  render(a,p,f){const {r,w}=findR(p.id);if(!r)return SB()+H1('Round')+`<div class="empty" style="margin-top:120px">This round was deleted</div>`;
-  const sid=w,bk=rbase(a,sid),sbs=isSbs(r),D=rpData(sbs?[r]:[],bk),others=rds(sid).filter(x=>x.id!==r.id),ok=RP_PARTS.filter(([k])=>k==='score'||(sbs&&(k!=='club'||rpHasClubs(D)))),k=ok.some(x=>x[0]===f.k)?f.k:'score',s=rstat(r),dd=s.score-s.par;
+  const sid=w,bk=rbase(a,sid),sbs=isSbs(r),D=rpData(sbs?[r]:[],bk),others=rds(sid).filter(x=>x.id!==r.id&&x.holes.length===r.holes.length),ok=RP_PARTS.filter(([k])=>k==='score'||(sbs&&(k!=='club'||rpHasClubs(D)))),k=ok.some(x=>x[0]===f.k)?f.k:'score',s=rstat(r),dd=s.score-s.par;
   const Os=others.filter(isSbs),OD=sbs&&Os.length>=3&&k!=='score'&&k!=='club'?rpData(Os,bk):null,U=OD?rpNums(OD):null,N=sbs?rpNums(D):null,res=sbs?D.per[0].res:null;let body='';const keep=AR_COUNT;AR_COUNT=true;
   try{
    if(k==='score'){const u=others.length>=3?inMean(others.map(x=>{const q=rstat(x);return (q.score-q.par)*r.holes.length/q.n})):null,sel=rpSel(f.hh);

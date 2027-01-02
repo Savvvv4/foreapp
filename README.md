@@ -18,6 +18,16 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
 - The floating button swaps between coach and golfer in one tap (drag it out of the way if it covers something). Its ⋯ opens the demo menu: guided flows, reset, tap targets.
 - Notifications meant for the other person appear on your screen; tap one to switch to them.
 - Rounds & strokes gained (golfer side, from Home; coach sees it on the student page): shot-by-shot entry told as a story (score and putts, then each shot's lie and yards, then putt lengths; "Say it" fills a hole by voice, simulated), exact strokes gained per shot against tour, scratch, 10 or 20 handicap baselines, a round report, a strokes gained page per part of the game, and score-only rounds with an estimate. Ported from the v1 prototype; sources in `v2/src/rounds.js`.
+- **Built for any golfer (2 Jan 2027).** Nothing in the performance module is set for one player.
+  - `v2/src/bench.js` is the only place with reference numbers: eight levels from tour pro to 25 handicap, with sources, and which columns are estimates. Add a level or swap a source there. Every "a round" number is per 18 holes, so 9-hole rounds count as half (`rN`, `avg18`, `sg18`).
+  - `v2/src/fit.js` (`golferFit`) is the golfer's own profile: the handicap they play to, driving distance, reach, the putts they hole and face, how close they finish. It uses their shots, then their scores, then the level they gave at sign-up.
+  - **Every drill is one template** (`v2/src/drills.js`, reference in `docs/drill-template.md`): setup, scoring, analysis, comparison, as plain data. Fore!’s drills and the ones coaches and golfers make use the same one. The builder (`dr.make`), the coach’s library (Profile & settings › Drills) and results across students are in `v2/src/drillmake.js`.
+  - Drills are recipes (`DRILL_BOOK`): distances, circles, fairway width, lies and names come from the profile. A drill that doesn't suit someone isn't offered. Best and average only compare sessions at the same distances.
+  - Recommendations pick the drills that cover the biggest loss. Scorecard-only golfers get an estimate from fairways, greens, saves and putts.
+  - Good and bad holes are judged from the golfer's normal hole (`holeStd`), and the Tiger 5 target is their own better third of rounds (`betterThird`). Driving distance and proximity are shown, never judged against a level.
+  - The benchmark offered first is the best level at least two shots better than they play.
+  - Yardages and stock shape start from the golfer's own distance; left-handed players are supported.
+  - Still to come: women's and junior baselines, metres, and live data in place of the sample season.
 - Strokes gained insights (`v2/src/insights.js`), built for competitive juniors, elite amateurs and pros. Benchmarks: Tour pro, +4, scratch, 5, 10; the default is the next level up from how the golfer actually plays.
   - Three levels of entry detail: Score only (estimate), Shot by shot (exact strokes gained), Tour detail (adds the club for every full shot and how each putt missed).
   - One View control (a single line at the top of each analysis page) opens a sheet with which rounds, the benchmark and the level of detail.
@@ -66,11 +76,11 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Home shows one Performance card in place of the separate cards.
 - Practice (`v2/src/practice.js`; golfer: Home card, Your game, each strokes gained page, avatar › My golf; coach: the student's game → their practice). One screen with four tabs:
   - **Today:** one thing to do now, chosen in this order: the coach's drill, today's routine, or the biggest gain from your rounds, each with its reason. Below it: recommended drills ("approach from 100–150 yd costs you 1.3 shots a round"), this week as day dots, and recent scores.
-  - **Drills:** search and filters, saved drills first, then by part of the game. There are 15 drills, five of them pressure drills.
+  - **Drills:** search and filters, saved drills first, then by part of the game. There are 20 Fore! drills, five of them pressure drills; each golfer sees the ones that suit them. A recommendation only names drills made for the biggest loss (`prPick4`), the same ones on Practice and on each strokes gained page.
   - **Routines:** start any routine with one tap, or make a new one.
-  - **Progress:** each drill matched to the same shots in your rounds, with bars for practice, rounds and tournaments and a plain status ("Better in practice than on the course"). Below that, where your practice time goes compared with where you lose shots.
-  - Scoring is one tap a ball with three trays: make or miss, zones with points, and left / fairway / right. Undo sits in the corner and the drill ends itself after the last ball.
-  - Scores are compared only with your own average and best. There are no handicap levels or targets.
+  - **Progress:** each drill matched to the same shots in your rounds, with bars for practice, rounds and tournaments and a plain status ("Better in practice than on the course", or the reverse). Like is compared with like: chips, bunkers and 100–150 yd have their own match, and shot-shaping drills have none. Below that, where your practice time goes compared with where you lose shots.
+  - Scoring is one tap a ball with three trays: make or miss, zones with points, and left / fairway / right. Undo sits in the corner and the drill ends itself after the last ball; the result has Undo last. Leaving part way asks first.
+  - Scores are compared only with your own average and best. There are no handicap levels or targets on drills.
 - Range bays (golfer side, from Home): Zen Golf Range & Academy, Sector 59, at the prices on Zen's counter boards (effective 1 May 2026, same as the Zen-Prototype repo): range sessions and Day Pass with Zen Card or standard rates, resident and senior coach lessons (single and group), lesson packs, the Beginners' Golf Programme, Regular and VIP memberships with family discounts, and event enquiries. Booking pass with QR, move and cancel. Sources in `v2/src/ranges.js`.
 - On desktop: `S` switches, `M` opens the menu, `Esc` goes back. `?as=golfer` opens straight into the golfer's side.
 - `/both.html` shows both phones side by side with the flow guide.

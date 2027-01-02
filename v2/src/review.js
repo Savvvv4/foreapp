@@ -9,7 +9,7 @@
 /* ---------- yardages: carry per club, date-stamped ---------- */
 const YD_DEF=CLUB_YD.map(y=>y-Math.round(y*.035));
 const yardHist=c=>((S.yard||{})[c])||null;
-function yardOf(c,date){const H=yardHist(c);if(H&&H.length){const d=date||'9999';const x=H.filter(e=>e.from<=d).pop()||H[0];return x.carry}const j=CLUBS.indexOf(c);return j>=0?YD_DEF[j]:null}
+function yardOf(c,date){const H=yardHist(c);if(H&&H.length){const d=date||'9999';const x=H.filter(e=>e.from<=d).pop()||H[0];return x.carry}const j=CLUBS.indexOf(c);return j<0?null:S.rds?Math.round(YD_DEF[j]*golferFit('sk').drv/YD_DEF[0]):YD_DEF[j]}
 const yardSet=()=>!!(S.yard&&Object.keys(S.yard).length);
 
 /* ---------- wind and plays-like distance ---------- */
@@ -59,9 +59,9 @@ const DET={
  rec:{decision:['Too ambitious','Target'],swing:['Contact','Shape'],luck:['Hit a branch','Bad lie'],mental:MENTAL_D},
  putt:{decision:['Read'],swing:['Speed','Start line'],luck:['Bumpy green','Lip-out'],mental:MENTAL_D}};
 const DET_ALIAS={Strike:'Contact',Stroke:'Start line',Gust:'Bad lie','Bad break':'Bad lie',Curve:'Overcurve',Distance:'Distance control'};
-/* the golfer's stock shape (right-handed): which side is an overcurve and which a double cross */
-const stockShape=()=>S.shape||'draw';
-const curveOf=side=>{const sh=stockShape();if(sh==='straight'||(side!=='L'&&side!=='R'))return '';return (sh==='draw')===(side==='L')?'Overcurve':'Double cross'};
+/* the golfer's stock shape (for their playing hand): which side is an overcurve and which a double cross */
+const stockShape=()=>S.shape||'straight',leftH=()=>S.hand==='L';
+const curveOf=side=>{const sh=stockShape();if(sh==='straight'||(side!=='L'&&side!=='R'))return '';return ((sh==='draw')===(side==='L'))!==leftH()?'Overcurve':'Double cross'};
 const causeName=(c,kind)=>c==='swing'&&kind==='putt'?'Stroke':c==='plan'?'As planned':CAUSE[c][0];
 const detFit=(d,kind,c)=>{if(!d||!DET[kind][c])return '';const L=DET[kind][c];return L.includes(d)?d:L.includes(DET_ALIAS[d])?DET_ALIAS[d]:(d==='Distance'||d==='Distance control')&&L.includes('Contact')?'Contact':''};
 /* suggested cause, first rule wins (spec 3.6). Mental is never suggested. */
@@ -137,7 +137,7 @@ function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),t
  const ar=areaOf(top),lead=(D.by[top]>.4?`Your costliest mistakes were ${({decision:'decisions',swing:'swing',mental:'mental'})[top]}${ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No mistake cost you more than half a shot.')+(D.by.luck>.4?` Bad luck cost another ${D.by.luck.toFixed(1)}.`:'');
  const gm=D.miss.tee+D.miss.app+D.miss.lay;if(gm)obs.push(`Missed ${gm} green${gm>1?'s':''} in regulation: ${[D.miss.app?`${D.miss.app} approach${D.miss.app>1?'es':''} missed`:'',D.miss.tee?`${D.miss.tee} after the tee shot forced a recovery or layup`:'',D.miss.lay?`${D.miss.lay} by a planned layup`:''].filter(Boolean).join(', ')}.`);
  const cmN=D.cm.match+D.cm.under+D.cm.over;if(cmN>=3&&yardSet()||cmN>=3)obs.push(`Club against your yardages: matched the number on ${D.cm.match} of ${cmN} approaches${D.cm.under?`, under on ${D.cm.under}${D.cm.shortU?` (${D.cm.shortU} finished short)`:''}`:''}${D.cm.over?`, over on ${D.cm.over}`:''}.`);
- const mn=D.cause.filter(x=>x.v.c==='mental');if(mn.length){const late=mn.filter(x=>x.s.hole>=15).length;obs.push(`Mental: ${mn.length} shot${mn.length>1?'s':''}${late?`, ${late} on holes 16–18`:''}${isComp(r)?' in an event':''}.`)}
+ const mn=D.cause.filter(x=>x.v.c==='mental');if(mn.length){const late=mn.filter(x=>x.s.hole>=r.holes.length-3).length;obs.push(`Mental: ${mn.length} shot${mn.length>1?'s':''}${late?`, ${late} on the last three holes`:''}${isComp(r)?' in an event':''}.`)}
  const pat=patternsFor(r);if(pat[0])obs.unshift(`Recurring: ${pat[0].label} (${pat[0].rounds} of your last ${pat[0].of} rounds).`);
  return `<div class="card db"><div class="rcardh"><span class="t1">What happened</span>${D.reviewed?'':`<button class="in-link" ${goA('g.review',{id:r.id})}>Review shots</button>`}</div>
   <p class="db-lead">${lead}</p>${causeBar(D.by,D.cnt)}<p class="db-cov">${D.expl>0?`The reviewed shots account for ${D.expl.toFixed(1)} of the ${D.lost.toFixed(1)} strokes lost on shots that cost you, against ${BASE[bk].n.toLowerCase()}.`:''}${D.reviewed?'':' Suggested causes until you review.'}</p>
@@ -160,10 +160,11 @@ function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';cons
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',
  render(a){const set=yardSet();return SB()+H1('Yardages')+SCROLL(`<div class="pad"><p class="t2" style="margin:0 4px 14px">Your carry with each club. Round entry predicts the club from these, and every approach is checked against them.${set?'':' These are typical numbers for your level until you change them.'}</p>
-  <div class="card yd-shape"><div class="t1">Your stock shape</div><div class="sx-chips">${[['draw','Draw'],['straight','Straight'],['fade','Fade']].map(([k,l])=>`<button class="${stockShape()===k?'on':''}" data-act="ydShape" data-arg="${k}" aria-pressed="${stockShape()===k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 2px 0">Tells an overcurve from a double cross when a shot misses left or right.</p></div>
+  <div class="card yd-shape"><div class="t1">You play</div><div class="sx-chips" style="margin-bottom:14px">${[['R','Right-handed'],['L','Left-handed']].map(([k,l])=>`<button class="${leftH()===(k==='L')?'on':''}" data-act="ydHand" data-arg="${k}" aria-pressed="${leftH()===(k==='L')}">${l}</button>`).join('')}</div><div class="t1">Your stock shape</div><div class="sx-chips">${[['draw','Draw'],['straight','Straight'],['fade','Fade']].map(([k,l])=>`<button class="${stockShape()===k?'on':''}" data-act="ydShape" data-arg="${k}" aria-pressed="${stockShape()===k}">${l}</button>`).join('')}</div><p class="t3" style="margin:8px 2px 0">Tells an overcurve from a double cross when a shot misses left or right.</p></div>
   <div class="card yd-list">${CLUBS.map(c=>{const v=yardOf(c),H=yardHist(c);return `<div class="yd-row"><span class="t1">${c}</span><span class="yd-ctl"><button data-act="ydAdj" data-arg="${c}|-1" aria-label="${c} carry down">−</button><b>${v}<small> yd</small></b><button data-act="ydAdj" data-arg="${c}|1" aria-label="${c} carry up">+</button></span>${H?`<span class="yd-d">since ${dShort(H[H.length-1].from)}</span>`:'<span class="yd-d">typical</span>'}</div>`}).join('')}</div>
   <p class="t3" style="margin:10px 4px 0">Hold + or − to move faster. Changes save as you go.</p></div>`,102,'pb-tab')},
  mount(a,L){L.el.querySelectorAll('.yd-ctl button').forEach(b=>{let t;const go=()=>{b.click();t=setTimeout(go,90)};b.onpointerdown=()=>{t=setTimeout(go,420)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t)})}});
+ACT.ydHand=(a,k)=>{commit(()=>{S.hand=k});a.refresh()};
 ACT.ydShape=(a,k)=>{commit(()=>{S.shape=k});a.refresh()};
 ACT.ydAdj=(a,arg)=>{const [c,dv]=arg.split('|');S.yard=S.yard||{};const H=S.yard[c]||(S.yard[c]=[]),today=iso(NOW),v=yardOf(c)+(+dv);const last=H[H.length-1];if(last&&last.from===today)last.carry=v;else H.push({carry:v,from:today});a.refresh()};
 

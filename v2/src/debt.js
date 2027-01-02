@@ -12,7 +12,7 @@ function debtPairs(r,res){const out=[];if(!isSbs(r))return out;
   if(r1||r2)out.push({from:s,to:prev,amt:-s.sg,why:r1?(s.lie==='X'||it==='rec'?'recovery':'layup'):'short-sided'})});
  return out}
 /* per round, across the filtered rounds: what each area paid for others, and ran up for others */
-function debtAvg(R,bk){const h0=sxH(bk),paid={ott:0,app:0,arg:0,putt:0},ran={ott:0,app:0,arg:0,putt:0},pair={};const n=R.length||1;
+function debtAvg(R,bk){const h0=sxH(bk),paid={ott:0,app:0,arg:0,putt:0},ran={ott:0,app:0,arg:0,putt:0},pair={};const n=rN(R.filter(isSbs))||1;
  R.filter(isSbs).forEach(r=>{const res=sxRound(r,h0);debtPairs(r,res).forEach(p=>{paid[p.from.cat]+=p.amt/n;ran[p.to.cat]+=p.amt/n;const k=p.from.cat+'>'+p.to.cat;pair[k]=(pair[k]||0)+p.amt/n})});
  return {paid,ran,pair}}
 const DEBT_BTN=`<button class="pf-dbt" ${goA('g.debt',{})}>shot debt</button>`;

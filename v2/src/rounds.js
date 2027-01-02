@@ -7,10 +7,7 @@ const COURSES=[{n:'Aravalli Links',p:[4,4,3,5,4,4,3,4,5,4,3,4,5,4,4,3,4,5]},{n:'
 (function(){const Y=(p,i)=>p===3?150+(i*37)%45:p===4?345+(i*53)%90:495+(i*29)%70;
  COURSES[0].y=[365,340,165,480,385,330,150,395,505,360,175,350,470,400,325,140,380,500].map(m=>Math.round(m*1.0936));COURSES[0].si=[7,11,15,3,1,13,17,5,9,8,16,2,6,4,14,18,10,12];
  COURSES.forEach((c,ci)=>{if(!c.y)c.y=c.p.map((p,i)=>Y(p,i+ci*7));if(!c.si)c.si=c.p.map((p,i)=>((i*7+ci*3)%18)+1)})})();
-/* benchmarks, best first: built for competitive juniors, elite amateurs and pros */
-/* traditional stats by level: see the project doc fore-benchmarks.md (PGA Tour 2026, Shot Scope and Arccos by handicap; +4 interpolated) */
-const BASE={tour:{n:'Tour pro',fw:.606,gir:.671,scr:.59,putts:29.0},'-4':{n:'+4 handicap',fw:.56,gir:.62,scr:.56,putts:29.6},0:{n:'Scratch',fw:.50,gir:.56,scr:.52,putts:30.3},5:{n:'5 handicap',fw:.50,gir:.41,scr:.46,putts:31.0},10:{n:'10 handicap',fw:.47,gir:.33,scr:.39,putts:31.2}};
-const BK_ORDER=['tour','-4','0','5','10'];
+/* benchmarks live in bench.js */
 const CATS=[['ott','Off the tee'],['app','Approach'],['arg','Greenside'],['putt','Putting']];
 const SGT={
  T:[[100,2.92],[120,2.99],[140,2.97],[160,2.99],[180,3.05],[200,3.12],[220,3.17],[240,3.25],[260,3.45],[280,3.65],[300,3.71],[320,3.79],[340,3.86],[360,3.92],[380,3.96],[400,3.99],[420,4.02],[440,4.08],[460,4.17],[480,4.28],[500,4.41],[520,4.54],[540,4.65],[560,4.74],[580,4.79],[600,4.82]],
@@ -79,26 +76,32 @@ function tourTag(r,seed){r.detail='tour';r.holes.forEach((h,k)=>h.pos.forEach((p
 /* pressure shows up where it does for most elite players: the first tee and the closing holes of an event, most in a final round */
 function simCtx(seed,c,P,d,ctx){const r=sxRng(seed),comp=ctx.type==='tour'||ctx.type==='qual',fin=comp&&ctx.rd===ctx.of;
  return {id:nid('rd'),course:c.n,d,sbs:true,ctx:{...ctx},holes:c.p.map((p,i)=>{let Q=P;if(comp&&(i===0||i>=15))Q={...P,pk:P.pk*(fin?.62:.8),gk:P.gk*(fin?.8:.9),dr:P.dr-5};if(ctx.wind==='windy')Q={...Q,gk:Q.gk*.88,dr:Q.dr-6};else if(ctx.wind==='breezy')Q={...Q,gk:Q.gk*.95};return sxHoleFromPos(sxSimHole(r,c.y[i],p,Q),p)})}}
-function roundsSample(){const R=SEASON.map(([c,d,ctx],i)=>{const r=simCtx(SEASON_SEED+i,COURSES[c],seasonP(d,i),d,ctx);if(i>=6)tourTag(r,i);
+function roundsSample(){S.shape=S.shape||'draw';const R=SEASON.map(([c,d,ctx],i)=>{const r=simCtx(SEASON_SEED+i,COURSES[c],seasonP(d,i),d,ctx);if(i>=6)tourTag(r,i);
   if(ctx.type==='tour'||ctx.type==='qual'){const sc=r.holes.reduce((t,h)=>t+h.s,0),ex=sc+sxRound(r,null).total;r.ctx.field=Math.round((ex+3.6+({windy:1.8,breezy:.7}[ctx.wind]||0)+((i*37)%9-4)/10)*10)/10}return r});enrichSample(R);return {sk:R}}
 const rds=sid=>{if(!S.rds){S.rds=FRESH?{}:roundsSample();S.se=null;S.arMode='adv'}return S.rds[sid]||(S.rds[sid]=[])};
 const findR=id=>{rds('sk');for(const w in S.rds){const r=S.rds[w].find(x=>x.id===id);if(r)return {r,w}}return {}};
 function rstat(r){let fwN=0,fwH=0,gir=0,putts=0,miss=0,saved=0,score=0,par=0;r.holes.forEach(h=>{score+=h.s;par+=h.p;putts+=h.pt;if(h.p>3&&h.fw){fwN++;if(h.fw==='hit')fwH++}if(h.s-h.pt<=h.p-2)gir++;else{miss++;if(h.s<=h.p)saved++}});return {fwN,fwH,gir,putts,miss,saved,score,par,n:r.holes.length}}
 function sgEst(r,bk){const B=BASE[bk],s=rstat(r),f=s.n/18;return {ott:(s.fwH-B.fw*s.fwN)*.25,app:(s.gir-B.gir*s.n)*.6,arg:(s.saved-B.scr*s.miss)*.8,putt:(B.putts*f-s.putts)*.9}}
 const sgOf=(r,bk)=>isSbs(r)?sxRound(r,sxH(bk)).cats:{ott:0,app:0,arg:0,putt:0};
-function sgAvg(sid,bk,n=5){const R=rds(sid).filter(isSbs).slice(-n);if(!R.length)return null;const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const g=sgOf(r,bk);for(const k in o)o[k]+=g[k]/R.length});return o}
+function sgAvg(sid,bk,n=5){const R=rds(sid).filter(isSbs).slice(-n);if(!R.length)return null;const o={ott:0,app:0,arg:0,putt:0};R.forEach(r=>{const g=sg18(r,bk);for(const k in o)o[k]+=g[k]/R.length});return o}
 const leak=g=>CATS.map(c=>[c,g[c[0]]]).sort((a,b)=>a[1]-b[1])[0];
 /* who we compare with: golfers at your level, unless you pick another */
 const BF_CACHE={};
-const nextUp=h=>h>7?'5':h>2?'0':h>-2?'-4':'tour';
-const baseFor=sid=>{const R=rds(sid).filter(isSbs);if(R.length>=3){const key=sid+R.length+R[R.length-1].id;if(BF_CACHE[sid]&&BF_CACHE[sid][0]===key)return BF_CACHE[sid][1];const sh=[];R.slice(-10).forEach(r=>sxRound(r,0).shots.forEach(x=>sh.push(x)));const b=nextUp(sxEquiv(sh,null));BF_CACHE[sid]=[key,b];return b}
- const s=stu(sid)||{},k=sid==='sk'?(S.golfer.level||s.levelK):s.levelK,m={new:'10','30':'10','20':'10','10':'5',single:'0',scratch:'-4',comp:'-4',pro:'tour'};if(k&&m[k])return m[k];const h=parseInt(String(s.level||'').replace(/\D/g,''),10);return h?(h>=10?'5':'0'):'0'};
+/* the best level at least two shots better than they play */
+const nextUp=h=>BENCH.filter(b=>b.h<=h-2).pop()?.k||'tour';
+/* the handicap someone gave at sign-up, or that the coach wrote on their page. Ages and other numbers are not handicaps */
+const LVL_H={new:32,'30':32,'20':24,'10':15,single:6,scratch:0,comp:-1,pro:-6};
+function levelHcp(sid){const s=stu(sid)||{},k=sid==='sk'?(S.golfer.level||s.levelK):s.levelK;if(k&&LVL_H[k]!=null)return LVL_H[k];const t=String(s.level||''),m=t.match(/(?:handicap|hcp)\s*(\+?)(\d+)/i)||t.match(/(\+)(\d+)/);return m?(m[1]?-1:1)*+m[2]:/begin|new/i.test(t)?32:18}
+/* the handicap they play to: from shots, else from scores, else the level they gave. Two rounds' worth of holes is the minimum */
+function golferH(sid){const R=rds(sid),sb=R.filter(isSbs).slice(-10),key=[R.length,R.length&&R[R.length-1].id,R.reduce((t,r)=>t+r.holes.length,0),levelHcp(sid)].join('|'),c=BF_CACHE[sid];if(c&&c[0]===key)return c[1];
+ const L=R.slice(-10),h=rN(sb)>=2?sxEquiv(sb.flatMap(r=>sxRound(r,0).shots),null):rN(L)>=2?hcpOfScore(avg18(L,s=>s.score-s.par)):levelHcp(sid);BF_CACHE[sid]=[key,h];return h}
+const baseFor=sid=>nextUp(golferH(sid));
 const rbase=(a,sid)=>(S.rbase||{})[a.role+sid]||baseFor(sid);
 ACT.rBase=(a,bk,L)=>{S.rbase=S.rbase||{};S.rbase[a.role+(L.p.sid||'sk')]=bk;a.refresh()};
 const meName=sid=>sid==='sk'?(S.golfer.first||(stu('sk')||{}).name||'You').split(' ')[0]:((stu(sid)||{}).name||'').split(' ')[0];
 
 /* ---------- shared pieces ---------- */
-const baseSeg=(a,sid)=>{const bk=rbase(a,sid);return `<div class="seg">${BK_ORDER.map(b=>[b,BASE[b]]).map(([b,o])=>`<button class="${bk===b?'on':''}" data-act="rBase" data-arg="${b}" aria-pressed="${bk===b}">${o.n.replace(' handicap','').replace('Tour pro','Tour')}</button>`).join('')}</div>`};
+const baseSeg=(a,sid)=>{const bk=rbase(a,sid);return `<div class="pills pf-fp">${BK_ORDER.map(b=>[b,BASE[b]]).map(([b,o])=>`<button class="pill sm ${bk===b?'on':''}" data-act="rBase" data-arg="${b}" aria-pressed="${bk===b}">${o.n.replace(' handicap','').replace('Tour pro','Tour')}</button>`).join('')}</div>`};
 function sgBars(g,sid,go=true){const M=Math.max(2,...Object.values(g).map(Math.abs));return `<div class="sgb">${CATS.map(([k,n])=>{const v=g[k],w=Math.abs(v)/M*50;return `<${go?'button':'div'} class="sgr" ${go?goA('sg',{id:k,sid}):''}><span class="t2" style="color:var(--ink);margin:0">${n}</span><span class="tr"><i class="${v>=0?'p':'n'}" style="width:${w}%;${v>=0?'left:50%':'right:50%'}"></i><u></u></span><b class="${v>=0?'sgp':'sgn'}">${sg1(v)}</b></${go?'button':'div'}>`}).join('')}</div>`}
 function scorecard(r){const cell=h=>{const d=h.s-h.p;return `<i class="${d<=-2?'eg':d===-1?'bd':d===1?'bg':d>=2?'db':''}"><span>${h.s}</span></i>`};
  const part=(a,lbl)=>{const hs=r.holes.slice(a,a+9);if(!hs.length)return '';return `<div class="scg"><b>Hole</b>${hs.map((h,i)=>`<b>${a+i+1}</b>`).join('')}<b>${lbl}</b><span>Par</span>${hs.map(h=>`<span>${h.p}</span>`).join('')}<span>${hs.reduce((x,h)=>x+h.p,0)}</span><span class="me">Score</span>${hs.map(cell).join('')}<b class="tot">${hs.reduce((x,h)=>x+h.s,0)}</b></div>`};
@@ -118,11 +121,13 @@ const dShort=s=>{const d=pdate(s);return d.getDate()+' '+MON[d.getMonth()]};
 function sxAll(R,bk){const h0=sxH(bk),per=R.map(r=>sxRound(r,h0)),shots=[];per.forEach((p,ri)=>p.shots.forEach(s=>shots.push({...s,ri})));return {per,shots,n:R.length}}
 function sxByHcp(R){const an=sxAll(R,'10'),eq=CATS.map(c=>[c,sxEquiv(an.shots,c[0])]).sort((a,b)=>a[1]-b[1]),ov=sxEquiv(an.shots,null),pos=h=>Math.max(0,Math.min(100,(h+5)/35*100));
  return `<div class="card" style="margin-top:12px"><div class="rcardh"><span class="t1">Your game, by handicap</span><span class="t3">${R.length} shot-by-shot round${R.length>1?'s':''}</span></div><p class="t3" style="margin:2px 0 14px">Each part of the game, rated as the handicap it plays like.</p><div class="sx-scale">${eq.map(([c,v])=>`<div class="sx-sr"><span class="t2" style="color:var(--ink);margin:0">${c[1]}</span><span class="sx-trk"><b style="left:${pos(v)}%;background:${v<=ov-1?'var(--green)':v>=ov+1?'var(--red)':'var(--muted)'}">${sxHc(v)}</b></span></div>`).join('')}<div class="sx-ix" style="left:calc(92px + (100% - 92px) * ${pos(ov)/100})"><span>Overall ${sxHc(ov)}</span></div><div class="sx-sr tk"><span></span><span class="sx-trk">${[-5,0,10,20,30].map(t=>`<i style="left:${pos(t)}%">${t<0?'+5':t}</i>`).join('')}</span></div></div></div>`}
-function sxFindings(R,bk){const an=sxAll(R,bk),n=an.n,sh=an.shots,out=[];
+/* where three-putts started, from their own holes */
+function threeWhy(R){const d=R.flatMap(r=>r.holes).filter(h=>h.pt>=3&&h.pos).map(h=>(h.pos.find(p=>p.lie==='G')||{}).d).filter(Boolean);return d.length<3?'Too few to say where they start.':`Half of them start from ${Math.round(qt(d,.5))} ft or more.`}
+function sxFindings(R,bk){const an=sxAll(R,bk),n=rN(R),sh=an.shots,out=[];
  const pens=sh.filter(s=>s.pen);if(pens.length){const c=pens.reduce((a,s)=>a+s.sg,0)/n;out.push([c,`Penalties cost ${Math.abs(c).toFixed(1)} a round`,`${(pens.length/n).toFixed(1)} penalty shots a round, most of them ${pens.filter(s=>s.cat==='ott').length>=pens.length/2?'off the tee':'on approaches'}.`])}
  const om=sh.filter(s=>s.cat==='ott'&&s.next&&s.next.side);if(om.length>=6){const Rr=om.filter(s=>s.next.side==='R'),Ll=om.filter(s=>s.next.side==='L'),dom=Rr.length>=Ll.length?Rr:Ll,c=dom.reduce((a,s)=>a+s.sg,0)/n;out.push([c,`${Math.round(dom.length/om.length*100)}% of missed fairways go ${dom===Rr?'right':'left'}`,`They cost ${Math.abs(c).toFixed(1)} a round. A one-sided miss is something a coach can fix.`])}
  const holes=[];an.per.forEach(p=>p.holes.forEach(h=>holes.push(h)));const bl=holes.filter(h=>h.s-h.p>=2),lost=holes.filter(h=>h.sg<0).reduce((a,h)=>a+h.sg,0),lb=bl.reduce((a,h)=>a+h.sg,0);if(bl.length&&lost<0)out.push([lb/n,`${Math.round(lb/lost*100)}% of lost strokes come on big numbers`,`${(bl.length/n).toFixed(1)} double bogeys or worse a round.`]);
- let three=0;R.forEach(r=>r.holes.forEach(h=>{if(h.pt>=3)three++}));out.push([-three/n*.8,`${(three/n).toFixed(1)} three-putts a round`,three/n<1?'Lag putting is a strength.':'They mostly start from 30 feet and beyond.']);
+ let three=0;R.forEach(r=>r.holes.forEach(h=>{if(h.pt>=3)three++}));out.push([-three/n*.8,`${(three/n).toFixed(1)} three-putts a round`,threeWhy(R)]);
  out.sort((a,b)=>a[0]-b[0]);return `<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">What else we found</h2></div><div class="card tight">${out.slice(0,4).map(([v,t,s])=>rowS(`<span class="ico ${v<-.3?'o':'g'} sm">${ic(v<-.3?'target':'check',17,2)}</span>`,t,s)).join('')}</div>`}
 function sxDesc(s,r){const h=r.holes[s.hole],from=s.lie==='T'?`Tee shot, par ${h.p}`:s.lie==='G'?`Putt from ${s.d} ft`:`${LIEN[s.lie]}, ${s.d} yd`;
  if(s.pen&&s.next&&s.next.lie===s.lie&&s.next.d===s.d)return [`${from} → penalty, replayed`,`Hole ${s.hole+1} · stroke and distance`];
