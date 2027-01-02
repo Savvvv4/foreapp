@@ -2,8 +2,8 @@
    Hero (one number and what it means) → key numbers → cards with their title inside. Scores across different courses are
    compared to par, never as raw averages. Small samples say Early sign. Observations, not advice. */
 const pmh=v=>v==null||isNaN(v)?'–':pm2(v);
-const relC=(v,b)=>v==null?'–':`<span class="${v-b<=-.03?'sgp':v-b>=.03?'sgn':''}">${pm2(v)}</span>`;
-const relD=(v,b)=>v==null?'–':`<span class="${v-b<=-.03?'sgp':v-b>=.03?'sgn':''}">${Math.abs(v-b)<.03?'level':(v>b?'+':'−')+Math.abs(v-b).toFixed(2)}</span>`;
+/* a part of the round against the golfer's own average hole: coloured only when n holes are enough to tell (evidence.js) */
+const relD=(v,b,n,sd)=>v==null?'–':`<span class="${!evPart(v-b,n,sd,6)?'':v<b?'sgp':'sgn'}">${Math.abs(v-b)<.03?'level':(v>b?'+':'−')+Math.abs(v-b).toFixed(2)}</span>`;
 const thinTag=(n,min)=>n<min?`<small class="ar-thin">Early sign · ${n}</small>`:'';
 function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===r.course);return c&&c.si?c.si:null}
 {const SS=SCREENS['g.scoring'];SS.note='L1. Scoring across the filtered rounds: average against the benchmark, best, worst and typical round, big numbers, par 3/4/5, hardest and easiest holes, birdie chances, front and back nine, how holes end, Tiger 5 and event rounds. Everything to par so different courses compare fairly.';
@@ -20,7 +20,7 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
   const cand=[];const dbRef=BASE[bk].doubles*1.25;if(dblX>=dbRef+.3)cand.push([dblX-dbRef,`Doubles or worse cost ${dblX.toFixed(1)} a round beyond bogey`,`${perR(h=>h.s>=h.p+2)} a round.`]);
   if(fr!=null&&bkn-fr>=.6)cand.push([bkn-fr,`The back nine is ${(bkn-fr).toFixed(1)} worse than the front`,`Front ${(fr>0?'+':fr<0?'−':'')+Math.abs(fr).toFixed(1)}, back ${(bkn>0?'+':bkn<0?'−':'')+Math.abs(bkn).toFixed(1)} to par on average, over ${R18.length} rounds.`]);
   const p5=H.filter(h=>h.p===5);if(p5.length>=10){const bo=p5.filter(h=>h.s>=6).length/p5.length;const pb=REF.bogeyPlus[0][BK_ORDER.indexOf(bk)]/100;if(bo>=pb+.1)cand.push([(bo-pb)*4,`Bogey or worse on ${Math.round(bo*100)}% of par 5s`,`${p5.filter(h=>h.s>=6).length} of ${p5.length} par 5s.`])}
-  const fd=cand.sort((x,y)=>y[0]-x[0])[0],find=fd?`<div class="card ar-find"><div class="grow"><span class="ar-ey">What stands out</span><b>${fd[1]}</b><span>${fd[2]}</span></div></div>`:'';
+  const fd=ADVICE&&cand.sort((x,y)=>y[0]-x[0])[0],find=fd?`<div class="card ar-find"><div class="grow"><span class="ar-ey">What stands out</span><b>${fd[1]}</b><span>${fd[2]}</span></div></div>`:'';
   const key=statCells([[perR(h=>h.s<h.p),'Birdies a round','birdies',null,null,null,n,3,'rounds'],[...bogCell(perR,bk),null,null,null,n,3,'rounds'],
    [perR(h=>h.s>=h.p+2),'Doubles+ a round','doubles',null,null,null,n,3,'rounds'],['±'+sd.toFixed(1),'Round to round',null,null,'Typical spread of scores',null,n,5,'rounds']],bk);
   const bi=t8.indexOf(Math.min(...t8)),wi=t8.indexOf(Math.max(...t8)),med=[...t8].map(Math.round).sort((x,y)=>x-y)[Math.floor(n/2)],tpS=v=>v>0?'+'+v:v===0?'level':'−'+(-v),
@@ -45,28 +45,28 @@ function siOf(r){if(r.play)return r.play.si||null;const c=COURSES.find(x=>x.n===
  if(!R.length)return SB()+H1('Under pressure')+SCROLL(`<div class="pad">${sgfBar(a)}<div class="empty" style="margin-top:80px">No rounds match these filters</div></div>`,102,'pb-tab');
  const P=pressStats(R,D),av=P.av,n=R.length,pct=v=>v==null?'–':Math.round(v*100)+'%',RH=R.map(r=>r.holes);
  /* the biggest signal, against the golfer's own average hole */
- const sig=[['the first hole',P.first],['the opening three holes',P.open],['the closing three holes',P.close]].map(([l,v])=>[l,v-av]).sort((x,y)=>y[1]-x[1])[0];
- const lead=sig&&sig[1]>=.05?`You play ${sig[0]} ${sig[1].toFixed(2)} a hole worse than your average hole.`:`No stretch of the round stands out: every part is within 0.05 of your average hole.`;
- const hero=`<div class="card ar-hero"><span class="ar-ey">Under pressure · ${n} round${n===1?'':'s'}</span><p class="ar-lead">${lead}</p><p class="ar-n" style="margin-top:6px">Everything here is compared with your own average hole (${pm2(av)} to par), so course difficulty cancels out.</p></div>`;
+ const sig=[['the first hole',P.first,P.nFirst],['the opening three holes',P.open,P.nOpen],['the closing three holes',P.close,P.nClose]].map(([l,v,c])=>[l,v-av,c]).filter(x=>evPart(x[1],x[2],P.sd,3)).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0],me=a.role==='golfer',who=me?'You play':esc(meName(sid))+' plays',own=me?'your':'their';
+ const lead=sig?`${who} ${sig[0]} ${Math.abs(sig[1]).toFixed(2)} a hole ${sig[1]>0?'worse':'better'} than ${own} average hole.`:`No clear difference between the start, the finish and the rest of ${own} rounds.`;
+ const hero=`<div class="card ar-hero"><span class="ar-ey">Under pressure · ${n} round${n===1?'':'s'}</span><p class="ar-lead">${lead}</p><p class="ar-n" style="margin-top:6px">Everything here is compared with ${own} own average hole (${pm2(av)} to par), so course difficulty cancels out.</p></div>`;
  const key=`<div class="card pf-acard solo" style="margin:0">${pressCells({...P,__full:true})}</div>`;
  /* closing out: under par through 15 */
  const co=RH.filter(h=>h.length===18&&h.slice(0,15).reduce((t,x)=>t+x.s-x.p,0)<15*av),coTp=co.length?toPar(co.flatMap(h=>h.slice(15))):null;
  /* after a double */
  let ad=[];RH.forEach(h=>{for(let i=1;i<h.length;i++)if(h[i-1].s>=h[i-1].p+2+P.std.e)ad.push(h[i])});
  const fin=R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.of>1&&r.ctx.rd===r.ctx.of),early=R.filter(r=>r.ctx&&r.ctx.rd&&r.ctx.of>1&&r.ctx.rd<r.ctx.of);
- let body=arCard('Starting',arTbl(['','To par','vs your hole','Holes'],'1.3fr .8fr .9fr .6fr',[['First hole',P.first,n],['Holes 1–3',P.open,n*3],['The middle',P.mid,RH.reduce((t,h)=>t+Math.max(0,h.length-6),0)]].map(([l,v,c])=>[l,`<b>${pm2(v)}</b>`,relD(v,av),c]))
-  +(P.ftN?`<div style="height:10px"></div>`+arRate([['First tee shot',pct(P.ft),`fairways · ${P.ftN} drives${P.ftN<10?' · early sign':''}`,P.ft!=null&&P.fwAll!=null&&P.ft<P.fwAll-.05?'big':''],['Every drive',pct(P.fwAll),'fairways','']]):''));
- body+=arCard('Finishing',arTbl(['','To par','vs your hole','Count'],'1.3fr .8fr .9fr .6fr',[['Last three holes',P.close,n+(n===1?' rnd':' rnds')],co.length?[`Ahead of your usual through 15${thinTag(co.length,5)}`,coTp,co.length+' rnds']:null,
-   fin.length?[`Final rounds of events${thinTag(fin.length,3)}`,toPar(fin.flatMap(r=>r.holes)),fin.length+' rnds']:null,early.length?[`Earlier event rounds${thinTag(early.length,3)}`,toPar(early.flatMap(r=>r.holes)),early.length+' rnds']:null].filter(Boolean).map(([l,v,c])=>[l,`<b>${pm2(v)}</b>`,relD(v,av),c])),'A hole');
+ let body=arCard('Starting',arTbl(['','To par','vs your hole','Holes'],'1.3fr .8fr .9fr .6fr',[['First hole',P.first,P.nFirst],['Holes 1–3',P.open,P.nOpen],['The middle',P.mid,P.nMid]].map(([l,v,c])=>[l,`<b>${pm2(v)}</b>`,relD(v,av,c,P.sd),c]))
+  +(P.ftN?`<div style="height:10px"></div>`+arRate([['First tee shot',pct(P.ft),`fairways · ${P.ftN} drives${P.ftN<10?' · early sign':''}`,P.ft!=null&&P.ft<P.fwAll&&evShares(P.fwAllN*P.fwAll,P.fwAllN,P.ftN*P.ft,P.ftN).sure?'big':''],['Every drive',pct(P.fwAll),'fairways','']]):''));
+ body+=arCard('Finishing',arTbl(['','To par','vs your hole','Count'],'1.3fr .8fr .9fr .6fr',[['Last three holes',P.close,n+(n===1?' rnd':' rnds'),P.nClose],co.length?[`Ahead of your usual through 15${thinTag(co.length,5)}`,coTp,co.length+' rnds',co.length*3]:null,
+   fin.length?[`Final rounds of events${thinTag(fin.length,3)}`,toPar(fin.flatMap(r=>r.holes)),fin.length+' rnds',fin.reduce((t,r)=>t+r.holes.length,0)]:null,early.length?[`Earlier event rounds${thinTag(early.length,3)}`,toPar(early.flatMap(r=>r.holes)),early.length+' rnds',early.reduce((t,r)=>t+r.holes.length,0)]:null].filter(Boolean).map(([l,v,c,h])=>[l,`<b>${pm2(v)}</b>`,relD(v,av,h,P.sd),c])),'A hole');
  body+=arCard('After a good or bad hole',arRate([['Bounce back',pct(P.bb),`${P.std.ok} or better after a ${P.std.bad} · ${P.bbN}`,'ok'],[`${cap1(P.std.bad)} again`,pct(P.dbl),`after a ${P.std.bad} · ${P.bbN}`,'big'],[`${cap1(P.std.bad)} after a ${P.std.gd}`,pct(P.hang),`${P.hangN} ${P.std.gd}s or better`,''],['After a blow-up',ad.length?pm2(toPar(ad)):'–',`next hole to par, after ${P.std.e?P.std.e+2+' over':'a double'} or worse · ${ad.length}`,'']]).replace('ar-bl c4','ar-bl c4 g2')
   +arNote(`${cap1(P.std.bad)} runs (two or more in a row): <b>${P.runs.toFixed(1)}</b> a round.`));
- if(RH.some(h=>h.length===18))body+=arCard('Protecting a good round',arTbl(['','Back nine','Rounds'],'1.5fr .9fr .7fr',[[`After a front nine better than your usual${thinTag(P.good,5)}`,P.goodBack==null?'–':relC(P.goodBack,P.allBack),P.good],['Every round of 18',`<b>${pmh(P.allBack)}</b>`,RH.filter(h=>h.length===18).length]]));
- if(P.spN)body+=arCard('Short putts',arRate([['Every hole',pct(P.sp),`${P.spN} putts from 4–6 ft`,''],['Last three holes',pct(P.spClose),`${P.spCloseN} putts${P.spCloseN<10?' · early sign':''}`,P.spClose!=null&&P.sp!=null&&P.spClose<P.sp-.05?'big':'']]));
+ if(RH.some(h=>h.length===18))body+=arCard('Protecting a good round',arTbl(['','Back nine','Rounds'],'1.5fr .9fr .7fr',[[`After a front nine better than your usual${thinTag(P.good,5)}`,P.goodBack==null?'–':`<b>${pm2(P.goodBack)}</b>`,P.good],['Every round of 18',`<b>${pmh(P.allBack)}</b>`,RH.filter(h=>h.length===18).length]]));
+ if(P.spN)body+=arCard('Short putts',arRate([['Every hole',pct(P.sp),`${P.spN} putts from 4–6 ft`,''],['Last three holes',pct(P.spClose),`${P.spCloseN} putts${P.spCloseN<10?' · early sign':''}`,P.spClose!=null&&P.spClose<P.sp&&evShares(P.sp*P.spN,P.spN,P.spClose*P.spCloseN,P.spCloseN).sure?'big':'']]));
  body+=procSeason(R,bk);
  /* mental tags from the review: where they happen */
  const mt=[];R.forEach(r=>{if(!r.rev||!r.rev.s)return;Object.entries(r.rev.s).forEach(([k,v])=>{if(v.c==='mental'){const h=+k.split('-')[0];mt.push({h,ev:isComp(r),d:v.d})}})});
  if(mt.length>=3){const cl=mt.filter(x=>x.h>=15).length,ev=mt.filter(x=>x.ev).length,dd={};mt.forEach(x=>{if(x.d)dd[x.d]=(dd[x.d]||0)+1});const top=Object.entries(dd).sort((x,y)=>y[1]-x[1])[0];
-  body+=arCard('Mental moments',arRate([['On the last three holes',arPct(cl,mt.length),`${cl} of ${mt.length}`,cl/mt.length>.25?'big':''],['In events',arPct(ev,mt.length),`${ev} of ${mt.length}`,'']])+arNote(`From shots you tagged Mental in your reviews.${top?` Most often: <b>${top[0].toLowerCase()}</b> (${top[1]}).`:''} `),`${mt.length} shots`)}
+  body+=arCard('Mental moments',arRate([['On the last three holes',`${cl} of ${mt.length}`,'',''],['In events',`${ev} of ${mt.length}`,'','']])+arNote(`From shots you put down to the mental side.${top?` Most often: <b>${top[0].toLowerCase()}</b> (${top[1]}).`:''} `),`${mt.length} shots`)}
  const comp=R.filter(isComp).length,prac=R.filter(r=>!isComp(r)).length,need=5;
  if(comp>=need&&prac>=need){const ps=pressureData(sid,bk);if(ps&&ps.gap){const cA=k=>inMean(ps.cp.map(x=>x.res.cats[k])),pA=k=>inMean(ps.pp.map(x=>x.res.cats[k]));
    body+=arCard('Events against practice',arTbl(['','Events','Practice'],'1.4fr .8fr .8fr',[...CATS.map(([k,l])=>[l,arSG(cA(k)),arSG(pA(k))]),['<b>Total</b>',arSG(ps.gap.c),arSG(ps.gap.p)]]),'Strokes gained a round')}}

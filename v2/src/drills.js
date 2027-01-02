@@ -107,10 +107,11 @@ const pct=v=>Math.round(v*100)+'%';
 
 /* ---------- ANALYSIS: the same for every drill ---------- */
 function drillStats(sid,id){const d=drill(id,sid),L=prSame(sid,id),v=L.map(s=>sOk(d,s)/s.reps.length),sc=L.map(s=>sScore(d,s)),n=L.length,o={d,n,best:n?Math.max(...sc):null,avg:n?inMean(sc.slice(-5)):null,last:n?sc[n-1]:null,rate:n?inMean(v.slice(-5)):null};
- const k=Math.min(5,Math.floor(n/2));o.trend=k>=3?{d:inMean(v.slice(-k))-inMean(v.slice(-2*k,-k)),n:k}:null;
+ const k=Math.min(10,Math.floor(n/2));o.trend=k>=5?{...evMeans(v.slice(-2*k,-k),v.slice(-k)),n:k}:null;
  const an=d.tpl.analysis||{},G={};L.slice(-10).forEach(s=>prStations(d,s.seed).forEach((l,i)=>{if(s.reps[i]===undefined)return;const x=G[l]||(G[l]={l,n:0,ok:0});x.n++;if(prOk(d,s.reps[i]))x.ok++}));
  const ord=d.rand||d.st.map(x=>x[0]);o.by=an.split==='station'&&ord.length>1?ord.map(l=>G[l]).filter(Boolean):[];
- const full=o.by.filter(x=>x.n>=(an.min||10)),all=full.reduce((t,x)=>[t[0]+x.ok,t[1]+x.n],[0,0]),w=full.slice().sort((x,y)=>x.ok/x.n-y.ok/y.n)[0];o.weak=full.length>1&&all[0]/all[1]-w.ok/w.n>=.1?w:null;
+ /* the lowest station is only named when it is clearly below the others, allowing for every station being a candidate */
+ const full=o.by.filter(x=>x.n>=Math.max(20,an.min||0)),all=full.reduce((t,x)=>[t[0]+x.ok,t[1]+x.n],[0,0]),w=full.slice().sort((x,y)=>x.ok/x.n-y.ok/y.n)[0],e=full.length>1?evShares(all[0]-w.ok,all[1]-w.n,w.ok,w.n,full.length):null;o.weak=e&&e.sure&&e.d<0?w:null;
  if(d.ty==='dir'){const r=L.slice(-10).flatMap(s=>s.reps);o.left=r.filter(x=>x==='L').length;o.right=r.filter(x=>x==='R').length}
  return o}
 /* ---------- COMPARISON: target and level (average, best and the course are on every drill) ---------- */

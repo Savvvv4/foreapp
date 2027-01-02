@@ -3,7 +3,7 @@
 import os,shutil
 here=os.path.dirname(os.path.abspath(__file__));src=os.path.join(here,'src');out=os.path.join(here,'..','dist')
 r=lambda f:open(os.path.join(src,f),encoding='utf-8').read()
-css=r('style.css');core=['core.js','shared.js','coach.js','golfer.js','ranges.js','onboard.js','bench.js','rounds.js','insights.js','review.js','fit.js','practice.js','drills.js','pictures.js','drillmake.js','perf.js','tiger.js','debt.js','area.js','scoring2.js','putt.js','shotedit.js','round1.js','courses.js','entry5.js','process.js']
+css=r('style.css');core=['core.js','shared.js','coach.js','golfer.js','ranges.js','onboard.js','bench.js','evidence.js','rounds.js','insights.js','review.js','fit.js','practice.js','drills.js','pictures.js','drillmake.js','perf.js','tiger.js','debt.js','area.js','scoring2.js','putt.js','shotedit.js','round1.js','courses.js','entry5.js','process.js']
 fix=lambda h:h.replace('assets/','img/')
 js=lambda fs:'{\n'+'\n'.join(r(f) for f in fs)+'\n}'
 os.makedirs(os.path.join(out,'img'),exist_ok=True)

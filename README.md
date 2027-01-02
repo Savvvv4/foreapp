@@ -23,7 +23,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - `v2/src/fit.js` (`golferFit`) is the golfer's own profile: the handicap they play to, driving distance, reach, the putts they hole and face, how close they finish. It uses their shots, then their scores, then the level they gave at sign-up.
   - **Every drill is one template** (`v2/src/drills.js`, reference in `docs/drill-template.md`): setup, scoring, analysis, comparison, as plain data. Fore!’s drills and the ones coaches and golfers make use the same one. The builder (`dr.make`), the coach’s library (Profile & settings › Drills) and results across students are in `v2/src/drillmake.js`. Pictures (`v2/src/pictures.js`) are illustrations drawn from the golfer’s numbers; photos use the same `media` list later.
   - Drills are recipes (`DRILL_BOOK`): distances, circles, fairway width, lies and names come from the profile. A drill that doesn't suit someone isn't offered. Best and average only compare sessions at the same distances.
-  - Recommendations pick the drills that cover the biggest loss. Scorecard-only golfers get an estimate from fairways, greens, saves and putts.
+  - Nothing is recommended for now: advice is designed last (see Corrections below).
   - Good and bad holes are judged from the golfer's normal hole (`holeStd`), and the Tiger 5 target is their own better third of rounds (`betterThird`). Driving distance and proximity are shown, never judged against a level.
   - The benchmark offered first is the best level at least two shots better than they play.
   - Yardages and stock shape start from the golfer's own distance; left-handed players are supported.
@@ -32,8 +32,8 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Three levels of entry detail: Score only (estimate), Shot by shot (exact strokes gained), Tour detail (adds the club for every full shot and how each putt missed).
   - One View control (a single line at the top of each analysis page) opens a sheet with which rounds, the benchmark and the level of detail.
   - Three levels of analysis, one switch on the round report and Your game: Essentials (the leak and one thing to practise), Full, Tour (the numbers with approximate tour averages, approach by distance and lie, putting by length against tour make rates, strokes gained by club, miss patterns, every shot of a round).
-  - Round report: a reveal right after saving, the worm (strokes gained hole by hole; tap a hole for its story), the bridge (benchmark average → your score), share card.
-  - Your game: Handicap DNA, Leak map (lie × distance), Under pressure, Course DNA and a game plan the coach can add to, findings labelled Early sign / Likely / Clear pattern, the Sunday digest and "Your 2026 in golf".
+  - Round report: score, the worm (strokes gained hole by hole; tap a hole for its shots), every part of the round, share card. No verdict from one round.
+  - Your game: Handicap DNA, Under pressure, Course DNA and the coach's game plan, What goes together.
   - Tournament golf: every round has a type (practice, casual, qualifier, tournament) with event, round number and wind, set when adding the round or later in Round details. (Field-adjusted strokes gained is switched off for now.) An All / Competitive / Practice filter applies to all the analysis. Under pressure compares competitive and practice rounds, the first tee, the closing three holes, final rounds, bouncing back, protecting a good round and short putts. The player profile is a shareable page of verified competitive results (the playing marker confirms the scorecard from a WhatsApp link), strokes gained against tour, the numbers and form, with privacy toggles.
   - Coach: the same pages from the student, a note on the course game plan, and a one-page monthly report sent into chat.
   - Sample data: Savdeep is now a competitive amateur (+1) with 16 simulated rounds, Aug–Nov 2026, including four events with markers (about 72 average); putting improves after Chiragh's 21 Nov putting lesson, and approach is the leak.
@@ -45,11 +45,17 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
     - **Under pressure:** built from the holes of every round, so it never waits on practice rounds. First hole, closing three holes, par or better after a bogey, bogey runs. Its page adds holes 1–3, the first tee shot, final rounds of events, bogey after a birdie, a good front nine, short putts on 16–18, and events against practice once there are 5 of each.
     - **Clubs:** clubs logged, the best and the costliest club, and Club stats.
     - **Scoring stats page:** par 3 / 4 / 5, how holes end, front and back nine, event rounds by round number, consistency.
+  - **Corrections after the audit (2 Jan 2027):**
+    - **One evidence test (`v2/src/evidence.js`).** Better, worse, weaker, linked: none of it is said unless the difference is bigger than that golfer's own normal variation (a 1 in 100 chance of a false call, stricter when several things are checked at once). Below that the numbers show with no colour, arrow or verdict. Trends need ten rounds.
+    - **No advice.** `ADVICE=false` in the same file. No recommended drills, biggest leak, what stands out, course tips or suggested causes, for golfer or coach. The calculators are kept for when advice is designed.
+    - **Saving a round confirms it and stops.** No reveal, review or verdict.
+    - **Scorecard:** blank to start, one tap each for score, putts and fairway, optional penalty shots, moves on by itself, can finish after any number of holes, and an unfinished card is offered everywhere a shot-by-shot round is.
+    - **Three modes that differ.** Shot debt from short-sided chips needs the pin, so it comes from Advanced rounds; recoveries and layups count in both.
   - **Shot review system (22 Dec 2026, spec: claude/fore-shot-review-system.md):**
     - **Yardages:** My golf › Yardages.
-    - **Add a round has three modes:** Scorecard (score, putts, fairways, greens), Strokes gained (every shot), Advanced (adds clubs, putt misses, pin, wind and intent). They replace the separate switches. The date, round type and event are asked when the round is saved. Wind is per hole only (Advanced): direction or Calm, then Light or Strong, carried over.
+    - **Add a round has three modes:** Scorecard (score, putts, fairways), Strokes gained (only what the calculation needs: where each shot finished and how far putts were) and Advanced (adds clubs, pin, break and slope, causes and process). A new golfer starts on Scorecard. They replace the separate switches. The date, round type and event are asked when the round is saved. Wind is per hole only (Advanced): direction or Calm, then Light or Strong, carried over.
     - **Entry:** club wheel predicted from yardages and wind; distance chips plus a fine wheel; pin and wind once a hole; Green / Layup / Recovery; flag any shot.
-    - **After saving:** What happened? review of up to 5 shots by Decision, Swing, Luck or Mental.
+    - **After saving:** a plain "Round saved". The golfer can add reasons for shots later from the round report; nothing is suggested.
     - **Analysis:** round debrief; Why shots were lost on the tab; Clubs against your yardages.
   - **Putting, saving par and links (27 Dec 2026, `v2/src/putt.js`):**
     - **Logging a missed putt (Advanced):** tap where it finished (past on the left, past on the right, or short), then how far it left. Short, or 2 ft or more past, is speed. Within a foot past is line, and one tap says start line, read or luck. From 20 ft, finishing within 10% of the length is a good putt.
@@ -75,7 +81,7 @@ foreapp.vercel.app is the redesign prototype with both sides of the app: Chiragh
   - Anything that used to open Your game, Practice or Swings now lands on the matching section. Their sub-pages open on top.
   - Home shows one Performance card in place of the separate cards.
 - Practice (`v2/src/practice.js`; golfer: Home card, Your game, each strokes gained page, avatar › My golf; coach: the student's game → their practice). One screen with four tabs:
-  - **Today:** one thing to do now, chosen in this order: the coach's drill, today's routine, or the biggest gain from your rounds, each with its reason. Below it: recommended drills ("approach from 100–150 yd costs you 1.3 shots a round"), this week as day dots, and recent scores.
+  - **Today:** the coach's drill, or today's routine, then this week as day dots, and recent scores.
   - **Drills:** search and filters, saved drills first, then by part of the game. There are 20 Fore! drills, five of them pressure drills; each golfer sees the ones that suit them. A recommendation only names drills made for the biggest loss (`prPick4`), the same ones on Practice and on each strokes gained page.
   - **Routines:** start any routine with one tap, or make a new one.
   - **Progress:** each drill matched to the same shots in your rounds, with bars for practice, rounds and tournaments and a plain status ("Better in practice than on the course", or the reverse). Like is compared with like: chips, bunkers and 100–150 yd have their own match, and shot-shaping drills have none. Below that, where your practice time goes compared with where you lose shots.

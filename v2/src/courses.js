@@ -78,7 +78,7 @@ ACT.tpHolesOk=(a,_,L)=>{const T=tpL(a);if(T){const r=T.p.rid?findR(T.p.rid).r:nu
 function playCourse(d,f){const cd=cardOf(d,f),y=todayY(cd,f);return {n:d.n,p:cd.p,si:cd.si,y,cy:cd.y,tee:cd.tee,cr:cd.cr,sl:cd.sl,nines:d.nines?f.nines:undefined,nl:cd.label,set:f.set,q:f.q,ov:f.ov,pins:f.pins}}
 const playOf=c=>c.tee===undefined?undefined:{tee:c.tee,p:c.p,si:c.si,y:c.y,cy:c.cy,cr:c.cr,sl:c.sl,nines:c.nines,nl:c.nl,set:c.set,q:c.q,ov:c.ov};
 ACT.tpStart=(a,_,L)=>{const d=crsDef(L.p.n),c=playCourse(d,L.f);if(!COURSES.some(x=>x.n===d.n))COURSES.push({n:d.n,p:c.p,y:c.cy,si:c.si,town:d.town,cc:d.cc,_user:1});S.teeLast={...S.teeLast,[d.n]:{tee:L.f.tee,nines:L.f.nines}};
- a.back();setTimeout(()=>{if(a.top().id==='g.addRound')a.back();setTimeout(()=>{if((S.arMode||'sbs')==='card'){S.ar={c,h:0,d:iso(NOW),holes:c.p.map(p=>({p,s:p,pt:2,fw:p>3?'hit':null}))};a.open('g.ar')}else{sxStart(c);a.open('g.se')}},280)},280)};
+ a.back();setTimeout(()=>{if(a.top().id==='g.addRound')a.back();setTimeout(()=>{if((S.arMode||'card')==='card'){S.ar={v:AR_V,c,h:0,d:iso(NOW),holes:c.p.map(p=>({p,s:null,pt:null,fw:null}))};a.open('g.ar')}else{sxStart(c);a.open('g.se')}},280)},280)};
 /* fixing a saved round: every hole still on the card's yardage moves; ones the golfer set stay */
 ACT.tpSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const c=playCourse(crsDef(r.course),L.f),old=JSON.stringify([r.play,r.holes]);let n=0;
  commit(()=>{r.play=playOf(c);r.playOk=1;if(isSbs(r))r.holes.forEach((h,i)=>{const P=h.pos;if(!P||!P[0]||P[0].ts==='set'||!c.y[i])return;const nx=P[1];if(nx&&nx.lie!=='G'&&!P[0].pen&&c.y[i]<=nx.d)return;if(P[0].d!==c.y[i]){P[0].d=c.y[i];n++}})});
@@ -91,7 +91,7 @@ def('g.teeOne',{lvl:'sheet',short:true,code:'NG24y',name:'This hole’s yardage'
 ACT.toN=(a,n,L)=>{L.f.v=String(Math.max(50,(+L.f.v||PAR_Y[S.se.c.p[S.se.h]-3])+ +n));a.paint(L)};
 function teeSet(v,k){const e=S.se;e.c={...e.c,y:e.c.y.map((x,i)=>i===k?v:x)};e.ts={...e.ts,[k]:1};const x=e.holes[k];x.P[0].d=v;x.P[0].ts='set'}
 ACT.toOk=(a,_,L)=>{const e=S.se,v=+L.f.v;if(!e||v<50)return;const x=e.holes[e.h],nx=x.P[1];if(nx&&nx.lie!=='G'&&!x.P[0].pen&&nx.d>=v){a.toast(`You had ${nx.d} yd left, so it can’t be shorter than that`);return}teeSet(v,e.h);x.tee=1;e.ln=null;if(e.s&&e.s.k==='len')e.s=e5Next();a.back();seRedraw(a)};
-ACT.e5Resume=a=>{a.back();setTimeout(()=>a.open('g.se'),280)};
+
 /* ---------- on the round report ---------- */
 function teeLine(r,me){const n=r.holes.length,pl=r.play,sb=isSbs(r);if(!sb&&!pl)return '';const y=sb?r.holes.map(h=>h.pos[0].d):pl.y,A=tot(y),cy=pl&&tot(pl.cy),df=cy&&pl.cy.length===n?A-cy:0;if(!A)return '';
  const t=`${pl&&pl.nl?esc(pl.nl)+' · ':''}${pl&&pl.tee?esc(pl.tee)+' tees · ':''}${nf(A)} yd${Math.abs(df)>=5?` · ${nf(Math.abs(df))} ${df<0?'shorter':'longer'} than the card`:''}`;

@@ -2,7 +2,7 @@
    Drills for every part of the game, each scored with one thumb (three trays: make or miss, zones, left / fairway / right).
    Routines, saved drills and drills the coach assigns. Every drill has a course twin: the same skill measured from logged
    shots (3–7 ft putts holed, lag putts left inside 3 ft, up and downs, greens from 150–200 yd, wedges inside 20 ft,
-   fairways), so practice, casual rounds and events sit side by side. Strokes gained picks the drills for the biggest leak.
+   fairways), so practice, casual rounds and events sit side by side. No drill is recommended yet (see ADVICE in evidence.js).
    Practice is scored in its own units and compared only with the player's own average and best, not with handicap levels
    or strokes gained. Four tabs: Today, Drills, Routines, Progress. */
 
@@ -16,13 +16,14 @@ const WN=['no','one','two','three','four','five','six','seven','eight','nine'];
 function linkPractice(sid,k){const ss=prS(sid).sessions.filter(s=>drill(s.d,sid).link===k).sort((x,y)=>x.date.localeCompare(y.date));
  const base=ss.filter(s=>!drill(s.d,sid).press),last=(base.length?base:ss).slice(-5),n=last.reduce((t,s)=>t+s.reps.length,0),ok=last.reduce((t,s)=>t+sOk(drill(s.d,sid),s),0);
  const pres=ss.filter(s=>drill(s.d,sid).press),pn=pres.slice(-5).reduce((t,s)=>t+s.reps.length,0);
- return {ss,N:n,rate:n?ok/n:null,press:pn?pres.slice(-5).reduce((t,s)=>t+sOk(drill(s.d,sid),s),0)/pn:null,first:ss[0]&&ss[0].date}}
+ return {ss,N:n,ok,rate:n?ok/n:null,press:pn?pres.slice(-5).reduce((t,s)=>t+sOk(drill(s.d,sid),s),0)/pn:null,first:ss[0]&&ss[0].date}}
 function linkView(sid,k){const P=linkPractice(sid,k),C=linkCourse(sid,k);let st=null;
  const bi=P.first?C.per.filter(x=>x.r.d<P.first):[],af=P.first?C.per.filter(x=>x.r.d>=P.first):[],rate=a=>a.map(x=>x.ok/x.n);
  const before=bi.length?bi.reduce((t,x)=>t+x.ok,0)/Math.max(1,bi.reduce((t,x)=>t+x.n,0)):null,after=af.length?af.reduce((t,x)=>t+x.ok,0)/Math.max(1,af.reduce((t,x)=>t+x.n,0)):null;
- const conf=inWelch(rate(bi),rate(af)),ref=C.all;
- if(P.rate!=null&&(P.N<20||C.N<15))st=['Too early','thin'];else if(P.rate!=null&&ref!=null&&P.rate-ref>=.1)st=['Not reaching the course','gap'];else if(before!=null&&after!=null&&after-before>=.04&&conf[1]!=='e')st=['Working','ok'];else if(P.rate!=null&&ref!=null&&ref-P.rate>=.1)st=['Ahead on the course','ahead'];else if(P.rate!=null&&ref!=null)st=['Holding','mute'];
- return {k,L:linkDef(sid,k),P,C,before,after,conf,bi,af,st,gap:P.rate!=null&&ref!=null?P.rate-ref:0}}
+ const ref=C.all,sum=(a,k)=>a.reduce((t,x)=>t+x[k],0),ch=evShares(sum(bi,'ok'),sum(bi,'n'),sum(af,'ok'),sum(af,'n')),pc=ref!=null&&P.N?evShares(ref*C.N,C.N,P.ok,P.N):null,conf=ch.sure?['Clear change','c']:['No clear change yet','e'];
+ /* practice against the course, and the course before against after: only called when the gap is bigger than chance (evidence.js) */
+ if(P.rate!=null&&(P.N<20||C.N<20))st=['Too early','thin'];else if(pc&&pc.sure)st=pc.d>0?['Better in practice','gap']:['Better on the course','ahead'];else if(pc)st=['No clear difference','mute'];
+ return {k,L:linkDef(sid,k),P,C,before,after,conf,sure:ch.sure,bi,af,st,gap:P.rate!=null&&ref!=null?P.rate-ref:0}}
 
 /* ---------- state: sessions, routines, saved drills, coach-assigned drills ---------- */
 function prSeed(){if(FRESH)return {fav:[],sessions:[],routines:[],assigned:[]};
@@ -44,7 +45,7 @@ const rtMin=rt=>rt.items.reduce((t,i)=>t+drill(i).min,0);
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 /* ---------- what strokes gained says to practise ---------- */
-function prRx(sid,a){const bk=rbase(a,sid),D=inData(sid,bk);if(!D.n)return prRxCards(sid,bk);
+function prRx(sid,a){if(!ADVICE)return null;const bk=rbase(a,sid),D=inData(sid,bk);if(!D.n)return prRxCards(sid,bk);
  const [c,v]=CATS.map(c=>[c,inMean(D.per.map(x=>x.res.cats[c[0]]))]).sort((x,y)=>x[1]-y[1])[0];
  return {k:c[0],l:c[1],v,early:D.n<3,nr:D.nr,sid,...prPick4(c[0],D,sid)}}
 /* scorecard rounds have no shots, so this is an estimate from fairways, greens, saves and putts against the level they compare with */
@@ -75,10 +76,10 @@ const prRow=(d,sid,right)=>row(prIco(d),esc(d.n)+(d.press?' <span class="pr-pt">
 function prSpark(vals,max,W=300,H=56){if(vals.length<2)return '';const x=i=>8+i*(W-16)/(vals.length-1),y=v=>H-8-(v/max)*(H-16);
  return `<svg class="pr-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===vals.length-1?4.5:2.5}" class="${i===vals.length-1?'last':''}"/>`).join('')}</svg>`}
 /* ---------- PRACTICE: one place, four tabs ----------
-   Today: the one thing to do now, then what your rounds recommend, this week and recent sessions.
+   Today: what your coach sent or today's routine, this week and recent sessions.
    Drills: the library. Routines: your saved sets. Progress: practice next to the course, skill by skill. */
 const PR_TABS=[['today','Today'],['drills','Drills'],['routines','Routines'],['progress','Progress']];
-const prPlain=v=>!v.st?'':v.st[1]==='thin'?'Too few shots to compare yet':v.st[1]==='gap'?'Better in practice than on the course':v.st[1]==='ok'?'Getting better on the course':v.st[1]==='ahead'?'Better on the course than in practice':'About the same in both';
+const prPlain=v=>!v.st?'':v.st[1]==='thin'?'Too few shots to compare yet':v.st[1]==='gap'?'Better in practice than on the course':v.st[1]==='ahead'?'Better on the course than in practice':'No clear difference between the two';
 const prScoreTxt=(d,s)=>`${s}<small>/${prMax(d)}</small>`;
 const prAsgN=(P,x)=>P.sessions.filter((s,i)=>s.d===x.d&&(x.at!=null?i>=x.at:s.date>=x.date)).length;
 const prOpen=P=>P.assigned.filter(x=>!prAsgN(P,x));
@@ -86,11 +87,11 @@ function prUpNext(sid,a){const P=prS(sid),dow=NOW.getDay(),asg=prOpen(P).pop(),r
  if(asg){const d=drill(asg.d,sid);return {ey:`From ${S.coach.first}`,t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:`“${asg.note}”`,go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
  if(rt)return {ey:`Your ${DAYN[dow]} routine`,t:rt.name,m:`${rt.items.length} drills · ${rtMin(rt)} min`,why:rt.items.map(i=>drill(i,sid).n).join(' · '),go:`data-act="prStartRt2" data-arg="${rt.id}"`,open:goA('pr.rt',{id:rt.id,sid})};
  if(rx){const d=rx.list[0];return {ey:'From your rounds',t:d.n,m:`${d.min} min · ${prTotal(d)} ${d.a==='putt'?'putts':'balls'}`,why:prFocusLine(rx,true),go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid}),rx:1}}
- const d=drill('p_clock',sid);return {ey:'A good place to start',t:d.n,m:`${d.min} min · ${prTotal(d)} putts`,why:'Every golfer plays this shot. Log a round and Fore! picks drills from where you lose shots.',go:goA('pr.run',{id:d.id}),open:goA('pr.drill',{id:d.id,sid})}}
+ return null}
 function prProgressCard(v,sid){const bar=(l,x,c)=>`<div class="pr-pb2"><span>${l}</span><div><i class="${c}" style="width:${x!=null?Math.round(x*100):0}%"></i></div><b>${x!=null?pct(x):'–'}</b></div>`;
  return `<button class="card pr-pc" ${goA('pr.link',{k:v.k,sid})}><span class="pr-pch"><span><b>${v.L.t}</b><span class="t2">${prPlain(v)}</span></span>${CHEV}</span>${bar('Practice',v.P.rate,'p')}${bar('Rounds',v.C.all,'r')}${bar('Tournaments',v.C.comp,'t')}</button>`}
 
-def('pr.hub',{code:'NG40',name:'Practice',note:'L1 with four tabs. Today: one thing to do now (coach’s drill, today’s routine, or the biggest gain from your rounds), recommended drills, this week, recent. Drills: the library. Routines. Progress: practice next to rounds and tournaments, skill by skill.',
+def('pr.hub',{code:'NG40',name:'Practice',note:'L1 with four tabs. Today: your coach’s drill or today’s routine, this week, recent. Nothing is recommended until advice is designed (evidence.js). Drills: the library. Routines. Progress: practice next to rounds and tournaments, skill by skill.',
  init:p=>({seg:p.seg||'today',cat:'all',q:''}),
  render(a,p,f){const sid=p.sid||'sk',me=a.role==='golfer',P=prS(sid),nm=meName(sid),rx=prRx(sid,a);let body='';
   if(f.seg==='today'){const up=me?prUpNext(sid,a):null;
@@ -111,7 +112,7 @@ def('pr.hub',{code:'NG40',name:'Practice',note:'L1 with four tabs. Today: one th
     <button class="pr-new" style="margin-top:10px" ${goA('dr.make',{sid})}>${ic('plus',20,2.2)}<span><b>Create a drill</b><span class="t2">Set the distances, the scoring and what it’s compared with</span></span></button>${L.length?groups.filter(g=>g[1].length).map(([l,ds])=>`${l?`<div class="lbl">${l}</div>`:''}<div class="card tight">${ds.map(d=>prRow(d,sid)).join('')}</div>`).join(''):`<div class="empty">${f.cat==='fav'?'Tap ♥ on a drill to save it here':'No drills match'}</div>`}`}
   else if(f.seg==='routines'){body=`${P.routines.length?`<div class="card tight">${P.routines.map(rt=>row(`<span class="ico o">${ic('repeat',18,2)}</span>`,esc(rt.name),`${rt.days.length?rt.days.map(d=>DAYN[d]).join(', '):rt.test?'Once a month':'Any day'} · ${rt.items.length} drills · ${rtMin(rt)} min`,me?`<span class="ico pr-go" role="button" data-act="prStartRt2" data-arg="${rt.id}" aria-label="Start ${esc(rt.name)}">${ic('play',14)}</span>`:CHEV,goA('pr.rt',{id:rt.id,sid}))).join('')}</div>`:''}
     ${me?`<button class="pr-new" data-act="prNewRt">${ic('plus',20,2.2)}<span><b>New routine</b><span class="t2">Pick drills, put them in order, choose the days</span></span></button>`:''}`}
-  else{const keys=linksFor(sid).filter(k=>P.sessions.some(s=>drill(s.d,sid).link===k)),V=keys.map(k=>linkView(sid,k)).sort((x,y)=>y.gap-x.gap);
+  else{const keys=linksFor(sid).filter(k=>P.sessions.some(s=>drill(s.d,sid).link===k)),V=keys.map(k=>linkView(sid,k));
    const since=new Date(NOW.getTime()-28*864e5),rec=P.sessions.filter(s=>pdate(s.date)>=since),mins={putt:0,arg:0,app:0,ott:0};rec.forEach(s=>mins[drill(s.d,sid).a]+=drill(s.d,sid).min);
    const tot=Object.values(mins).reduce((x,y)=>x+y,0);let bal='';
    if(tot&&rx&&rx.v<=-.05){const D=inData(sid,rbase(a,sid)),loss={};CATS.forEach(([k])=>loss[k]=Math.max(0,-inMean(D.per.map(x=>x.res.cats[k]))));const lt=Object.values(loss).reduce((x,y)=>x+y,0)||1,top=Object.keys(mins).sort((x,y)=>mins[y]-mins[x])[0];
@@ -210,9 +211,9 @@ def('pr.link',{code:'NG45',name:'Practice vs course',note:'L1. One skill in prac
    ${v.C.per.map(x=>`<circle cx="${X(x.r.d)}" cy="${Y(x.ok/x.n)}" r="${isComp(x.r)?5:4}" class="${isComp(x.r)?'ce':'cr'}"/>`).join('')}
    ${mons.map(d=>`<text x="${X(d)}" y="${H-4}" class="xl">${MON[pdate(d).getMonth()]}</text>`).join('')}</svg>
    <div class="pr-leg"><span><i class="pl"></i>Practice, each week</span><span><i class="cr"></i>Round</span><span><i class="ce"></i>Tournament round</span></div>`;
-  const ba=v.before!=null&&v.after!=null?`<div class="card"><span class="t1">On the course since ${me?'you':esc(nm)} started</span><span class="t2" style="display:block">${dShort(v.P.first)} · ${v.bi.length} rounds before, ${v.af.length} after</span><div class="pr-ba"><b class="disp">${pct(v.before)}</b><span class="t3" style="font-size:22px">→</span><b class="disp ${v.after>=v.before?'sgp':'sgn'}">${pct(v.after)}</b>${confChip(v.conf)}</div></div>`:'';
+  const ba=v.before!=null&&v.after!=null?`<div class="card"><span class="t1">On the course since ${me?'you':esc(nm)} started</span><span class="t2" style="display:block">${dShort(v.P.first)} · ${v.bi.length} rounds before, ${v.af.length} after</span><div class="pr-ba"><b class="disp">${pct(v.before)}</b><span class="t3" style="font-size:22px">→</span><b class="disp ${!v.sure?'':v.after>=v.before?'sgp':'sgn'}">${pct(v.after)}</b>${confChip(v.conf)}</div></div>`:'';
   const pd=drillsFor(sid).find(x=>x.press&&x.link===p.k)||drillsFor(sid).find(x=>x.press&&x.a===L.a);
-  const fix=v.st&&v.st[1]==='gap'&&pd?`<div class="in-focus"><div class="disp" style="font-size:26px;margin:0 0 4px">Make practice more like the course</div><p style="margin:0 0 12px;font-weight:600">On the course you get one go. Practise the same way: one ball, your full routine, a new ${L.a==='putt'?'distance':'target'} every time.</p><button class="btn ink w" ${goA('pr.drill',{id:pd.id,sid})}>Try ${esc(pd.n)}</button></div>`:'';
+  const fix=ADVICE&&v.st&&v.st[1]==='gap'&&pd?`<div class="in-focus"><div class="disp" style="font-size:26px;margin:0 0 4px">Make practice more like the course</div><p style="margin:0 0 12px;font-weight:600">On the course you get one go. Practise the same way: one ball, your full routine, a new ${L.a==='putt'?'distance':'target'} every time.</p><button class="btn ink w" ${goA('pr.drill',{id:pd.id,sid})}>Try ${esc(pd.n)}</button></div>`:'';
   const ds=drillsFor(sid).filter(d=>d.link===p.k);
   return SB()+H1(esc(L.t))+SCROLL(`<div class="pad"><div class="pr-lh"><div class="disp pr-lht">${head}</div><div class="pr-l3">${col('Practice',v.P.rate,'p')}${col('Rounds',v.C.all)}${col('Tournaments',v.C.comp)}</div><div class="t3" style="margin-top:8px">${esc(L.t)}, ${esc(L.u)}</div></div>
   <div class="card" style="padding:12px 12px 10px;margin-top:12px">${chart}</div>${ba?`<div style="margin-top:12px">${ba}</div>`:''}${fix}
@@ -223,7 +224,7 @@ def('pr.rt',{code:'NG46',name:'Routine',note:'L1. A routine: drills in order wit
   const last=id=>{const a2=prSess(sid,id);return a2.length?prScore(drill(id),a2[a2.length-1].reps):null};
   return SB()+H1('',me?`<button class="cbtn" data-act="prEditRt" data-arg="${rt.id}" aria-label="Edit routine">${ic('edit',18,2)}</button>`:'')+SCROLL(`<div class="pad"><div class="t3" style="margin:4px 2px 0">${rt.test?'Once a month':rt.days.length?'Every '+rt.days.map(d=>DAYN[d]).join(', '):'Any day'}</div><h1 class="disp pr-h">${esc(rt.name)}</h1><p class="pr-why">${rt.items.length} drills · ${rtMin(rt)} min</p>
    <div class="card tight">${rt.items.map((id,i)=>{const d=drill(id,sid),l=last(id);return row(`<span class="pr-n">${i+1}</span>`,esc(d.n),prMeta(d),l!=null?`<span class="pr-best"><small>Last</small><b>${prScoreTxt(d,l)}</b></span>`:CHEV,goA('pr.drill',{id,sid}))}).join('')}</div>
-   ${rt.test?`<div class="card" style="margin-top:12px"><span class="t1">One drill from each part of the game, the same every month.</span><span class="t2" style="display:block;margin-top:4px">Compare this month’s scores with last month’s.</span></div>`:''}</div>`,102,'pb-bar')
+   ${rt.test?`<div class="card" style="margin-top:12px"><span class="t1">One drill from each part of the game, the same every month.</span></div>`:''}</div>`,102,'pb-bar')
    +(me?ABAR('',`<button class="btn" data-act="prStartRt2" data-arg="${rt.id}">${ic('play',16)}Start routine</button>`):'')}});
 ACT.prStartRt2=(a,id)=>{S.pr.run={rt:id,ids:[]};const rt=prS('sk').routines.find(r=>r.id===id);a.open('pr.run',{id:rt.items[0],rt:id,k:0})};
 ACT.prNewRt=(a,id)=>{S.pr.draft={id:null,name:'',items:id?[id]:[],days:[]};a.open('pr.rEdit')};
@@ -232,7 +233,7 @@ def('pr.rEdit',{lvl:'sheet',code:'NG46a',name:'Edit routine',note:'L2. Name, dri
  render(a,p,f){const D=S.pr.draft;if(!D)return SHEET('Routine','');const min=D.items.reduce((t,i)=>t+drill(i).min,0);
   return SHEET(D.id?'Edit routine':'New routine',`<label class="lbl" style="margin-top:0" for="rtn">Name</label><input id="rtn" class="input" data-f="name" value="${esc(f.name!=null?f.name:D.name)}" placeholder="Putting before a round">
    <div class="lbl">Drills <span>· ${min} min</span></div><div class="card tight">${D.items.length?D.items.map((id,i)=>`<div class="row"><span class="pr-n">${i+1}</span><span class="grow"><span class="t1" style="display:block">${esc(drill(id).n)}</span><span class="t2">${drill(id).min} min</span></span><button class="cbtn sm" data-act="prMv" data-arg="${i}|-1" ${i?'':'disabled'} aria-label="Move up">${ic('back',15,2.4).replace('<path','<path transform="rotate(90 12 12)"')}</button><button class="cbtn sm" data-act="prMv" data-arg="${i}|1" ${i<D.items.length-1?'':'disabled'} aria-label="Move down">${ic('back',15,2.4).replace('<path','<path transform="rotate(-90 12 12)"')}</button><button class="cbtn sm" data-act="prRm" data-arg="${i}" aria-label="Remove">${ic('x',15,2.4)}</button></div>`).join(''):''}${row(`<span class="ico o">${ic('plus',18,2.2)}</span>`,'Add drills','',CHEV,'data-go="pr.pick"')}</div>
-   <div class="lbl">Repeat</div><div class="pr-days">${[1,2,3,4,5,6,0].map(d=>`<button class="${D.days.includes(d)?'on':''}" data-act="prDay" data-arg="${d}" aria-pressed="${D.days.includes(d)}">${DAYN[d][0]}</button>`).join('')}</div>${D.days.length?`<p class="t3" style="margin:8px 4px 0">A reminder at 7 AM on ${D.days.map(d=>DAYN[d]).join(', ')}.</p>`:''}
+   <div class="lbl">Repeat</div><div class="pr-days">${[1,2,3,4,5,6,0].map(d=>`<button class="${D.days.includes(d)?'on':''}" data-act="prDay" data-arg="${d}" aria-pressed="${D.days.includes(d)}">${DAYN[d][0]}</button>`).join('')}</div>${D.days.length?`<p class="t3" style="margin:8px 4px 0">Waiting at the top of Practice on ${D.days.map(d=>DAYN[d]).join(', ')}.</p>`:''}
    ${D.id?`<button class="in-link" style="margin:18px 4px 0;color:var(--red)" data-act="prDelRt">Delete routine</button>`:''}`,`<button class="btn w" data-act="prSaveRt" ${D.items.length?'':'disabled'}>Save routine</button>`)}});
 ACT.prMv=(a,arg,L)=>{const [i,dd]=arg.split('|').map(Number),it=S.pr.draft.items,j=i+dd;[it[i],it[j]]=[it[j],it[i]];a.paint(L)};
 ACT.prRm=(a,i,L)=>{S.pr.draft.items.splice(+i,1);a.paint(L)};
@@ -250,7 +251,7 @@ ACT.prAddTo=(a,arg)=>{const [r,id]=arg.split('|'),rt=prS('sk').routines.find(x=>
 ACT.prNewFrom=(a,id)=>{a.back();setTimeout(()=>ACT.prNewRt(a,id),60)};
 
 /* ---------- COACH: assign a drill ---------- */
-def('pr.assign',{lvl:'sheet',code:'NC40',name:'Send a drill',note:'L2. The coach picks a drill (strokes gained suggests one), adds a line, and it lands in the student’s Practice under “From Chiragh”.',
+def('pr.assign',{lvl:'sheet',code:'NC40',name:'Send a drill',note:'L2. The coach picks a drill, adds a line, and it lands in the student’s Practice under “From Chiragh”.',
  init:(p)=>({id:p.id||null,note:''}),
  render(a,p,f){const sid=p.sid||'sk',nm=meName(sid),rx=prRx(sid,a),sug=rx?rx.list.map(d=>d.id):[];
   return SHEET('Send a drill',`<button class="pr-new" style="margin:0 0 14px" ${goA('dr.make',{sid})}>${ic('plus',20,2.2)}<span><b>Create a drill</b><span class="t2">Your own, built for each student</span></span></button>${rx?`<div class="lbl" style="margin-top:0">For ${esc(nm)}’s ${rx.l.toLowerCase()}</div>`:''}<div class="card tight">${[...sug,...drillsFor(sid).map(d=>d.id).filter(i=>!sug.includes(i))].map(id=>{const d=drill(id,sid),on=f.id===id;return row(prIco(d),esc(d.n),prMeta(d),`<span class="pr-ck ${on?'on':''}">${on?ic('check',15,2.6):''}</span>`,`data-set="id=${id}" aria-pressed="${on}"`)}).join('')}</div>
@@ -270,7 +271,7 @@ function prGameCard(a,sid){const rx=prRx(sid,a);if(!rx)return '';const me=a.role
  const G=SCREENS.game,_g=G.render;G.render=function(a,p,f){let h=_g.apply(this,arguments);if(f.seg!=='over')return h;const sid=p.sid||'sk',c=prGameCard(a,sid);if(!c)return h;
   const fi=h.indexOf('<div class="in-focus">');if(fi>=0){let dep=0,j=fi;do{const o=h.indexOf('<div',j+1),cl=h.indexOf('</div>',j+1);if(o>=0&&o<cl){dep++;j=o}else{dep--;j=cl}}while(dep>=0&&j>0);return h.slice(0,fi)+`<div style="margin-top:12px">${c}</div>`+h.slice(j+6)}
   const ti=h.indexOf('<div class="in-tools">');return ti>=0?h.slice(0,ti)+`<div style="margin-top:12px">${c}</div>`+h.slice(ti):h};
- const SG=SCREENS.sg,_sg=SG.render;SG.render=function(a,p,f){let h=_sg.apply(this,arguments);const sid=p.sid||'sk',k=f.k||p.id,ds=PA[k]?prPick4(k,inData(sid,rbase(a,sid)),sid).list:[],i=h.lastIndexOf('<button class="btn w line" style="margin-top:18px"');
+ const SG=SCREENS.sg,_sg=SG.render;SG.render=function(a,p,f){let h=_sg.apply(this,arguments);const sid=p.sid||'sk',k=f.k||p.id,ds=ADVICE&&PA[k]?prPick4(k,inData(sid,rbase(a,sid)),sid).list:[],i=h.lastIndexOf('<button class="btn w line" style="margin-top:18px"');
   if(!ds.length||i<0)return h;return h.slice(0,i)+`<div class="sec"><h2 class="disp" style="margin:0;font-size:21px">Practise it</h2><button class="in-link" ${goA('pr.hub',{sid,seg:'drills'})}>All drills</button></div><div class="card tight">${ds.map(d=>prRow(d,sid)).join('')}</div>`+h.slice(i)};
  const GP=SCREENS['g.profile'],_gp=GP.render;GP.render=function(){return _gp.apply(this,arguments).replace('<div class="lbl">My golf</div><div class="card tight">','<div class="lbl">My golf</div><div class="card tight">'+row(`<span class="ico g">${ic('drill',18,2)}</span>`,'Practice',`${prS('sk').sessions.length} sessions · ${prS('sk').routines.length} routines`,CHEV,goA('pr.hub',{sid:'sk'}))).replace(/Drills, tee times/g,'Tee times')};
  const so=SCREENS['soon'],_so=so.render;so.render=function(){const h=_so.apply(this,arguments),k='<button class="opt" data-act="toggleNotify" data-arg="drills">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+h.slice(h.indexOf('</button>',i)+9)};
@@ -278,5 +279,5 @@ function prGameCard(a,sid){const rx=prRx(sid,a);if(!rx)return '';const me=a.role
  FLOWS.splice(gi<0?FLOWS.length:gi,0,
   {k:'g',t:'Practice: score a drill',d:'Home → Practice (Today) → Start → tap a button after each ball → result → Progress shows the same shots on the course',start:['golfer','pr.hub'],steps:[['pr.hub','Practice · Today'],['pr.drill','Drill'],['pr.run','Score it'],['pr.done','Result'],['pr.link','Practice vs course']]},
   {k:'g',t:'Practice: routines and saved drills',d:'Practice → Drills → save a drill → add it to a routine → run the routine back to back',start:['golfer','pr.hub'],sp:{seg:'drills'},steps:[['pr.hub','Practice · Drills'],['pr.addTo','Add to a routine'],['pr.rEdit','Edit routine'],['pr.rt','Routine'],['pr.run','Run it']]},
-  {k:'c',t:'Send a drill',d:'Student’s game → their practice → send the drill strokes gained suggests → it lands in their Practice',start:['coach','c.student'],sp:{id:'sk'},steps:[['c.student','Student page'],['game','Their game'],['pr.hub','Their practice'],['pr.assign','Send a drill']]});
+  {k:'c',t:'Send a drill',d:'Student’s game → their practice → pick a drill → it lands in their Practice',start:['coach','c.student'],sp:{id:'sk'},steps:[['c.student','Student page'],['game','Their game'],['pr.hub','Their practice'],['pr.assign','Send a drill']]});
 })();

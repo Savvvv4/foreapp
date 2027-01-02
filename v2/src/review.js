@@ -86,8 +86,8 @@ function reviewPicks(r,h){const own=sxRound(r,h!=null?h:ownH()),out=[];
   let sg=s.sg;const nx=own.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(nx&&nx.cat==='app'&&intentOf(nx,h.p)==='rec')sg+=nx.sg;
   if(s.flag||s.pen||sg<=-.4)out.push({...s,sgOwn:sg,rec:nx&&nx.cat==='app'&&intentOf(nx,h.p)==='rec'?nx:null})});
  return out.sort((a,b)=>(b.flag?1:0)-(a.flag?1:0)||a.sgOwn-b.sgOwn).slice(0,5).sort((a,b)=>a.hole-b.hole||a.i-b.i)}
-/* cause for a picked shot: what the golfer said, else the suggestion */
-const causeOf=(r,s)=>{const v=((r.rev||{}).s||{})[shotKey(s)];if(v)return {...v,d:v.c==='plan'?'':detFit(v.d,shotKind(s,r.holes[s.hole]),v.c)||'',src:v.src||'player'};const g=sugCause(s,r.holes[s.hole],r);return g?{c:g[0],d:g[1],src:'suggested'}:null};
+/* cause for a picked shot: only what the golfer said. Nothing is suggested or counted on their behalf */
+const causeOf=(r,s)=>{const v=((r.rev||{}).s||{})[shotKey(s)];if(v)return {...v,d:v.c==='plan'?'':detFit(v.d,shotKind(s,r.holes[s.hole]),v.c)||'',src:v.src||'player'};const g=ADVICE&&sugCause(s,r.holes[s.hole],r);return g?{c:g[0],d:g[1],src:'suggested'}:null};
 
 /* ---------- describing a shot in words ---------- */
 const SIDE_W={L:'left',R:'right',SH:'short',LG:'long'};
@@ -101,25 +101,22 @@ function shotWords(s,r){const h=r.holes[s.hole],n=s.next,w=[];
  return {from,ctx:w.join(' · '),res,kind,title,ctx2,res2}}
 
 /* ---------- POST-ROUND REVIEW ---------- */
-def('g.review',{code:'NG24r',name:'What happened?',note:'L1, straight after saving a round. Up to 5 shots that cost the most (and any you flagged). One tap each: As planned, Decision, Swing, Luck or Mental, with an optional detail. Suggestions are pre-filled; Looks right confirms them all.',
+def('g.review',{code:'NG24r',name:'What happened?',note:'L1, opened by the golfer from the round report, never after saving. Up to 5 shots: As planned, Decision, Swing, Luck or Mental, with an optional detail. Nothing is pre-filled.',
  init:p=>({sel:{},det:{}}),
  render(a,p,f){const {r}=findR(p.id);if(!r)return SB()+H1('What happened?');const picks=reviewPicks(r),bk=rbase(a,'sk');
-  const cards=picks.map((s,n)=>{const k=shotKey(s),h=r.holes[s.hole],g=sugCause(s,h,r),saved=((r.rev||{}).s||{})[k],W=shotWords(s,r),kind=W.kind,cur=f.sel[k]!==undefined?f.sel[k]:saved?saved.c:g?g[0]:null,det0=f.det[k]!==undefined?f.det[k]:saved?saved.d:g?g[1]:'',det=cur&&cur!=='plan'?detFit(det0,kind,cur):'',sug=g&&f.sel[k]===undefined&&!saved,nx=s.next;
+  const cards=picks.map((s,n)=>{const k=shotKey(s),h=r.holes[s.hole],g=ADVICE&&sugCause(s,h,r),saved=((r.rev||{}).s||{})[k],W=shotWords(s,r),kind=W.kind,cur=f.sel[k]!==undefined?f.sel[k]:saved?saved.c:g?g[0]:null,det0=f.det[k]!==undefined?f.det[k]:saved?saved.d:g?g[1]:'',det=cur&&cur!=='plan'?detFit(det0,kind,cur):'',sug=g&&f.sel[k]===undefined&&!saved,nx=s.next;
    return `<div class="card rv2"><div class="rv2-top"><span class="rv2-e">Hole ${s.hole+1} · ${KIND_L[kind]}</span>${s.flag?`<span class="rv-flag">${ic('flag',11,2.6)}You flagged it</span>`:''}<b class="sgn">${sx2(s.sgOwn)}</b></div>
     <div class="rv2-shot"><div class="rv2-row"><i style="background:${LIEC[s.lie]||'var(--muted2)'}"></i><div><b>${W.title}</b>${W.ctx2?`<span>${W.ctx2}</span>`:''}</div></div>
      <div class="rv2-row res"><i style="background:${nx?LIEC[nx.lie]||'var(--muted2)':'var(--ink)'}"></i><div><b>${W.res2}</b>${s.rec?`<span>Then a recovery, ${sx2(s.rec.sg)}</span>`:''}</div></div></div>
     <p class="rv2-q">What happened?</p>
     <div class="rv2-c">${['plan',...CAUSE_K].map(c=>`<button class="${cur===c?'on':''} ${c}" data-act="rvC" data-arg="${k}|${c}" aria-pressed="${cur===c}"><i></i>${causeName(c,kind)}${sug&&cur===c?'<small>Suggested</small>':''}</button>`).join('')}</div>
     ${cur&&cur!=='plan'?`<div class="rv2-d"><span>What exactly? <em>Optional</em></span><div>${DET[kind][cur].map(d=>`<button class="${det===d?'on':''}" data-act="rvD" data-arg="${k}|${d}" aria-pressed="${det===d}">${d}</button>`).join('')}</div></div>`:''}</div>`}).join('');
-  return SB()+H1('What happened?',`<button class="cbtn" data-act="rvLater" data-arg="${r.id}" aria-label="Later">${ic('x',18,2.4)}</button>`)+SCROLL(`<div class="pad"><p class="rv-intro">${picks.length?`The ${picks.length===1?'shot':picks.length+' shots'} that cost you most against your own level. Suggestions come from your numbers; change any that are wrong.`:'Nothing cost you much today. No review needed.'}</p>${cards}
-   <div class="rv-acts"><button class="btn w" data-act="rvSave" data-arg="${r.id}">${picks.length?'Looks right':'See your round'}</button>${picks.length?`<button class="btn w ghost" data-act="rvLater" data-arg="${r.id}">Later</button>`:''}</div></div>`,102,'pb-tab')}});
+  return SB()+H1('What happened?',`<button class="cbtn" data-act="rvLater" data-arg="${r.id}" aria-label="Close">${ic('x',18,2.4)}</button>`)+SCROLL(`<div class="pad"><p class="rv-intro">${picks.length?`Say what happened on ${picks.length===1?'this shot':'these shots'}, if you know. Leave any you don’t.`:'No shots to explain in this round.'}</p>${cards}
+   <div class="rv-acts"><button class="btn w" data-act="rvSave" data-arg="${r.id}">${picks.length?'Save':'See your round'}</button></div></div>`,102,'pb-tab')}});
 ACT.rvC=(a,arg,L)=>{const [k,c]=arg.split('|');L.f.sel[k]=c;L.f.det[k]='';a.paint(L)};
 ACT.rvD=(a,arg,L)=>{const [k,d]=arg.split('|');L.f.det[k]=L.f.det[k]===d?'':d;a.paint(L)};
-ACT.rvSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const picks=reviewPicks(r);commit(()=>{r.rev=r.rev||{s:{}};picks.forEach(s=>{const k=shotKey(s),g=sugCause(s,r.holes[s.hole],r),c=L.f.sel[k]!==undefined?L.f.sel[k]:(r.rev.s[k]||{}).c||(g&&g[0]),d=L.f.det[k]!==undefined?L.f.det[k]:(r.rev.s[k]||{}).d||(g&&g[1])||'';if(c)r.rev.s[k]={c,d:c==='plan'?'':detFit(d,shotKind(s,r.holes[s.hole]),c),src:L.f.sel[k]!==undefined?'player':(r.rev.s[k]||{}).src||'suggested'}});r.rev.done=true});S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRevealNext=false};
-ACT.rvLater=(a,id)=>{S.inRevealNext=true;a.replace('round',{id,sid:'sk'});S.inRevealNext=false;a.toast('We’ll remind you this evening')};
-/* after saving a shot-by-shot round, the review comes first */
-{const _save2=sxSave;sxSave=function(a){const before=(S.rds&&S.rds.sk||[]).length;_save2(a);const R=rds('sk'),r=R[R.length-1];if(R.length>before&&r&&isSbs(r)&&reviewPicks(r).length){setTimeout(()=>a.replace('g.review',{id:r.id}),60)}}}
-
+ACT.rvSave=(a,id,L)=>{const {r}=findR(id);if(!r)return;const picks=reviewPicks(r);commit(()=>{r.rev=r.rev||{s:{}};picks.forEach(s=>{const k=shotKey(s),g=ADVICE&&sugCause(s,r.holes[s.hole],r),c=L.f.sel[k]!==undefined?L.f.sel[k]:(r.rev.s[k]||{}).c||(g&&g[0]),d=L.f.det[k]!==undefined?L.f.det[k]:(r.rev.s[k]||{}).d||(g&&g[1])||'';if(c)r.rev.s[k]={c,d:c==='plan'?'':detFit(d,shotKind(s,r.holes[s.hole]),c),src:L.f.sel[k]!==undefined?'player':(r.rev.s[k]||{}).src||'suggested'}});r.rev.done=true});a.back()};
+ACT.rvLater=a=>a.back();
 /* ---------- THE DEBRIEF: one round ---------- */
 function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0},luck=[],cause=[];
  picks.forEach(s=>{const v=causeOf(r,s);if(!v)return;const b=res.shots.find(x=>x.hole===s.hole&&x.i===s.i);let sg=b?b.sg:0;if(s.rec){const b2=res.shots.find(x=>x.hole===s.hole&&x.i===s.i+1);if(b2)sg+=b2.sg}
@@ -132,30 +129,20 @@ function debriefData(r,bk){const res=sxRound(r,sxH(bk)),picks=reviewPicks(r),by=
 const MISTAKE_K=['decision','swing','mental'];
 function causeBar(by,cnt){const T=MISTAKE_K.reduce((t,k)=>t+by[k],0)||1,nm=[['luck','Luck'],['plan','As planned']].filter(([k])=>by[k]>.01);
  return `<div class="db-mh">Mistakes</div><div class="db-bar">${MISTAKE_K.filter(k=>by[k]>.01).map(k=>`<i class="${k}" style="flex:${by[k]/T}"></i>`).join('')}</div><div class="db-leg three">${MISTAKE_K.map(k=>`<div class="${by[k]>.01?'':'z'}"><span><i class="${k}"></i>${CAUSE[k][0]}</span><b>${by[k]>.01?'−'+by[k].toFixed(1):'0'}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></div>`).join('')}</div>${nm.length?`<div class="db-nm"><span>Not mistakes</span>${nm.map(([k,l])=>`<span class="db-nmc"><i class="${k}"></i>${l} <b>−${by[k].toFixed(1)}</b><small>${cnt[k]} shot${cnt[k]===1?'':'s'}</small></span>`).join('')}</div>`:''}`}
-function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),top=MISTAKE_K.slice().sort((x,y)=>D.by[y]-D.by[x])[0],obs=[];
- const areaOf=k=>{const c={};D.cause.filter(x=>x.v.c===k&&x.sg<0).forEach(x=>{const cat=x.s.lie==='G'?'putting':x.s.cat==='ott'?'off the tee':x.s.cat==='arg'?'around the greens':'into the greens';c[cat]=(c[cat]||0)-x.sg});return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]};
- const ar=areaOf(top),lead=(D.by[top]>.4?`Your costliest mistakes were ${({decision:'decisions',swing:'swing',mental:'mental'})[top]}${ar?' '+ar[0]:''}: ${D.by[top].toFixed(1)} strokes.`:'No mistake cost you more than half a shot.')+(D.by.luck>.4?` Bad luck cost another ${D.by.luck.toFixed(1)}.`:'');
+function debriefCard(r,bk,me){if(!isSbs(r))return '';const D=debriefData(r,bk),obs=[];if(!D.cause.length&&!D.cnt.plan)return '';
  const gm=D.miss.tee+D.miss.app+D.miss.lay;if(gm)obs.push(`Missed ${gm} green${gm>1?'s':''} in regulation: ${[D.miss.app?`${D.miss.app} approach${D.miss.app>1?'es':''} missed`:'',D.miss.tee?`${D.miss.tee} after the tee shot forced a recovery or layup`:'',D.miss.lay?`${D.miss.lay} by a planned layup`:''].filter(Boolean).join(', ')}.`);
  const cmN=D.cm.match+D.cm.under+D.cm.over;if(cmN>=3&&yardSet()||cmN>=3)obs.push(`Club against your yardages: matched the number on ${D.cm.match} of ${cmN} approaches${D.cm.under?`, under on ${D.cm.under}${D.cm.shortU?` (${D.cm.shortU} finished short)`:''}`:''}${D.cm.over?`, over on ${D.cm.over}`:''}.`);
  const mn=D.cause.filter(x=>x.v.c==='mental');if(mn.length){const late=mn.filter(x=>x.s.hole>=r.holes.length-3).length;obs.push(`Mental: ${mn.length} shot${mn.length>1?'s':''}${late?`, ${late} on the last three holes`:''}${isComp(r)?' in an event':''}.`)}
- const pat=patternsFor(r);if(pat[0])obs.unshift(`Recurring: ${pat[0].label} (${pat[0].rounds} of your last ${pat[0].of} rounds).`);
- return `<div class="card db"><div class="rcardh"><span class="t1">What happened</span>${D.reviewed?'':`<button class="in-link" ${goA('g.review',{id:r.id})}>Review shots</button>`}</div>
-  <p class="db-lead">${lead}</p>${causeBar(D.by,D.cnt)}<p class="db-cov">${D.expl>0?`The reviewed shots account for ${D.expl.toFixed(1)} of the ${D.lost.toFixed(1)} strokes lost on shots that cost you, against ${BASE[bk].n.toLowerCase()}.`:''}${D.reviewed?'':' Suggested causes until you review.'}</p>
+ return `<div class="card db"><div class="rcardh"><span class="t1">What happened</span>${D.reviewed?'':`<button class="in-link" ${goA('g.review',{id:r.id})}>Add more</button>`}</div>
+  ${causeBar(D.by,D.cnt)}<p class="db-cov">${D.expl>0?`Your answers cover ${D.expl.toFixed(1)} of the ${D.lost.toFixed(1)} strokes lost against a ${BASE[bk].n.toLowerCase()}.`:''}</p>
   ${obs.length?`<ul class="db-obs">${obs.slice(0,3).map(o=>`<li>${o}</li>`).join('')}</ul>`:''}
   ${D.luck.length?`<div class="db-one"><span class="t3">One-offs, left out</span>${D.luck.map(x=>`<p>Hole ${x.s.hole+1}: ${(x.v.d||'luck').toLowerCase()}, ${sx2(x.sg)}</p>`).join('')}</div>`:''}
   <div class="db-adj"><span>Strokes gained</span><b class="${sxCls(D.res.total)}">${sg1(D.res.total)}</b>${Math.abs(D.adj-D.res.total)>=.05?`<span>Without bad luck</span><b class="${sxCls(D.adj)}">${sg1(D.adj)}</b>`:''}</div></div>`}
 
-/* ---------- patterns across rounds: cause + detail + area in 3 or more of the last 10 ---------- */
-function patternsFor(r0,R){R=R||rds('sk').filter(x=>isSbs(x)&&x.rev).slice(-10);const M={};
- R.forEach(r=>{const seen={};reviewPicks(r).forEach(s=>{const v=causeOf(r,s);if(!v||v.c==='plan'||v.c==='luck')return;const area=s.lie==='G'?'putting':s.cat==='ott'?'off the tee':s.cat==='arg'?'around the greens':'approaches';const key=v.c+'|'+(v.d||'')+'|'+area;if(!seen[key]){seen[key]=1;(M[key]=M[key]||{n:0,key}).n++}})});
- return Object.values(M).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n).map(x=>{const [c,d,ar]=x.key.split('|');return {label:`${CAUSE[c][0]}${d?', '+d.toLowerCase():''} on ${ar}`,rounds:x.n,of:R.length,c}})}
-
 /* ---------- season card on the Strokes gained tab ---------- */
-function pfWhyCard(a,R,bk){const RR=R.filter(isSbs);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
+function pfWhyCard(a,R,bk){const RR=R.filter(r=>isSbs(r)&&r.rev&&Object.keys(r.rev.s||{}).length);if(!RR.length)return '';const by={decision:0,swing:0,luck:0,mental:0,plan:0},cnt={decision:0,swing:0,luck:0,mental:0,plan:0};let rv=0,lk=0;
  RR.forEach(r=>{const D=debriefData(r,bk);[...CAUSE_K,'plan'].forEach(k=>{by[k]+=D.by[k]/RR.length;cnt[k]+=D.cnt[k]});lk+=(D.adj-D.res.total)/RR.length;if(D.reviewed)rv++});
- const pat=patternsFor(null,RR.filter(r=>r.rev).slice(-10));
- return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from your reviewed shots</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}
-  ${pat[0]?`<p class="pf-pat"><b>Recurring</b> ${pat[0].label.charAt(0).toLowerCase()+pat[0].label.slice(1)} · ${pat[0].rounds} of ${pat[0].of} rounds</p>`:''}</div>`}
+ return `<div class="card pf-acard pf-why"><div class="pf-ach"><span class="t1">Why shots were lost</span></div><p class="pf-sub" style="margin:-6px 2px 10px">Strokes a round, from the reasons you gave in ${RR.length} round${RR.length===1?'':'s'}</p>${causeBar(by,cnt)}${lk>.05?`<p class="pf-luck">Bad luck cost you ${lk.toFixed(1)} a round. Without it, your strokes gained would be ${lk.toFixed(1)} better.</p>`:''}</div>`}
 
 /* ---------- YARDAGES ---------- */
 def('g.yard',{code:'NG24y',name:'Yardages',note:'L1. Carry for every club, set once and updated when it changes. Club predictions in round entry and the club-against-yardage checks use these. Each change is dated, so older shots are judged by the number you had then.',
